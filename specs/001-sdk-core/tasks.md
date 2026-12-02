@@ -341,10 +341,10 @@ within 100 ms; other waiters still get the token.
 
 ### Implementation (implementer)
 
-- [ ] T110 [P] Implement `digitsOnly` in src/helpers/format.ts and export from src/helpers.ts, per FR-038
-- [ ] T111 [P] Implement scripts/check-doc-examples.ts (extract fenced ts blocks from README.md and docs/guides/*.md, compile against dist declarations) and script `docs:check` with TypeDoc `treatWarningsAsErrors`, per research R17
-- [ ] T112 [P] Implement scripts/contract-drift.ts (fetch public specs into specs-vendor/, compare with field paths of src/types via the TypeScript compiler API, print field paths only) and script `contract-drift`, per research R18 (FR-041 part c)
-- [ ] T113 [P] Implement scripts/live-check.ts (opt-in, credentials file outside the repo, read and dry-run operations only, prints shapes, counts and error kinds) and script `live:check`, per FR-033; include one letters layout read and one example read to confirm their response shapes (phase-03 audit)
+- [x] T110 [P] Implement `digitsOnly` in src/helpers/format.ts and export from src/helpers.ts, per FR-038
+- [x] T111 [P] Implement scripts/check-doc-examples.ts (extract fenced ts blocks from README.md and docs/guides/*.md, compile against dist declarations) and script `docs:check` with TypeDoc `treatWarningsAsErrors`, per research R17
+- [x] T112 [P] Implement scripts/contract-drift.ts (fetch public specs into specs-vendor/, compare with field paths of src/types via the TypeScript compiler API, print field paths only) and script `contract-drift`, per research R18 (FR-041 part c)
+- [x] T113 [P] Implement scripts/live-check.ts (opt-in, credentials file outside the repo, read and dry-run operations only, prints shapes, counts and error kinds) and script `live:check`, per FR-033; include one letters layout read and one example read to confirm their response shapes (phase-03 audit)
 - [ ] T114 Write README.md (install, quickstart with fake values, credentials, PROD warning, errors and resend, link to guides) per FR-030 (FR-029: test-flag sends to PROD are processed for real; validate is the only side-effect-free check)
 - [ ] T115 [P] Write docs/guides/sending.md (idempotency, outcomes, receipts, archiving attachments before send keyed by digest and consignment id)
 - [ ] T116 [P] Write docs/guides/validation.md (automatic checks, rule-tree helper, dry run)

@@ -51,6 +51,9 @@ export type Criterion = {
 });
 
 // @public
+export const digitsOnly: (value: string) => string;
+
+// @public
 export interface EmbeddedDocumentBinaryObject {
     // (undocumented)
     filename?: string;

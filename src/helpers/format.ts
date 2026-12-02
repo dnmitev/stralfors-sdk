@@ -12,3 +12,6 @@ export const formatTimestamp = (d: Date): string => `${d.toISOString().slice(0, 
 export function pdfAttachment(bytes: Uint8Array, filename: string): { object: EmbeddedDocumentBinaryObject; sha256: string; size: number } {
   return { object: { filename, mimeCode: 'application/pdf', value: Buffer.from(bytes).toString('base64') }, sha256: sha256(bytes), size: bytes.length };
 }
+
+/** `value` with spaces and dashes removed, for postal zones, account numbers and organisation numbers (FR-038). */
+export const digitsOnly = (value: string): string => value.replace(/[\s-]/g, '');

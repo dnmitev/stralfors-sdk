@@ -55,9 +55,9 @@
     "safety": "node scripts/safety.ts",
     "commit-roles": "node scripts/check-commit-roles.ts",
     "mutation": "stryker run",
-    "docs:check": "echo 'docs:check: not implemented yet' && exit 0",
-    "contract-drift": "echo 'contract-drift: not implemented yet' && exit 0",
-    "live:check": "echo 'live:check: not implemented yet' && exit 0"
+    "docs:check": "npm run build && node scripts/check-doc-examples.ts && typedoc --emit none",
+    "contract-drift": "node scripts/contract-drift.ts",
+    "live:check": "npm run build && node scripts/live-check.ts"
   },
   "dependencies": {
     "undici": "^8.14.0",
@@ -75,6 +75,7 @@
     "publint": "^0.3.25",
     "tsup": "^9.0.0",
     "type-coverage": "^2.31.2",
+    "typedoc": "^0.28.20",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }

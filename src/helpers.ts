@@ -1,7 +1,7 @@
 // Optional helpers entry point (`@dnmitev/stralfors-sdk/helpers`).
 export type { CallOptions } from './config.js';
 export type { Violation } from './errors/error.js';
-export { formatTimestamp, pdfAttachment } from './helpers/format.js';
+export { digitsOnly, formatTimestamp, pdfAttachment } from './helpers/format.js';
 export { localCheck } from './helpers/local-check.js';
 export { mapExtendedLookup, mapLookup } from './helpers/lookup-map.js';
 export { hintsFor, parseRules } from './helpers/rules.js';
