@@ -52,13 +52,13 @@ export interface ResolvedOptions {
   onEvent?: (event: RequestEvent) => void;
 }
 
-const fail = (field: string): never => {
-  throw new StralforsError('config', { operation: 'createClient', field });
+const fail = (field: string, operation = 'createClient'): never => {
+  throw new StralforsError('config', { operation, field });
 };
 
 /** Throws `config` naming `field` unless `v` is undefined or a finite number above zero. */
-export function checkPositive(field: string, v: unknown): void {
-  if (v !== undefined && !(typeof v === 'number' && Number.isFinite(v) && v > 0)) fail(field);
+export function checkPositive(field: string, v: unknown, operation?: string): void {
+  if (v !== undefined && !(typeof v === 'number' && Number.isFinite(v) && v > 0)) fail(field, operation);
 }
 
 /** Validates options other than credentials (those go through `loadCredentials`). */

@@ -1,11 +1,6 @@
 // HTTP error response -> StralforsError (contracts/errors.md). Never throws on any input.
+import type { RawResponse } from '../transport/agent.js';
 import { StralforsError, type Violation } from './error.js';
-
-export interface HttpErrorResponse {
-  status: number;
-  headers: Record<string, string | string[] | undefined>;
-  body: string;
-}
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -41,14 +36,18 @@ function fieldNames(errors: Rec | undefined): string[] {
   return named.length > 0 ? named : names;
 }
 
-/** Retry-After as seconds or an HTTP date; a missing header reads as 'undefined', which parses to NaN. */
+// IMF-fixdate, e.g. `Sun, 06 Nov 1994 08:49:37 GMT`.
+// ponytail: the obsolete RFC 850 and asctime date forms read as no hint; add them if a server sends them.
+const HTTP_DATE = /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/;
+
+/** Retry-After as delta-seconds or an IMF-fixdate; anything else (including a missing header) is undefined. */
 function retryAfterMs(value: string): number | undefined {
-  const ms = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
+  const ms = /^\d+$/.test(value) ? Number(value) * 1000 : HTTP_DATE.test(value) ? Date.parse(value) - Date.now() : NaN;
   return Number.isNaN(ms) ? undefined : Math.max(0, ms);
 }
 
 /** Maps a non-2xx response; vendor text is kept only in non-enumerable fields. */
-export function mapHttpError(res: HttpErrorResponse, ctx: { operation: string; actionId?: string }): StralforsError {
+export function mapHttpError(res: RawResponse, ctx: { operation: string; actionId?: string }): StralforsError {
   let json: unknown;
   try {
     json = JSON.parse(res.body);

@@ -78,12 +78,18 @@ export function createTransport(o: TransportOptions): Transport {
 
   async function call<T>(req: TransportRequest<T>, opts: CallOptions, ev: { status?: number; retried: boolean }): Promise<T> {
     const { operation } = req;
-    checkPositive('timeoutMs', opts.timeoutMs);
-    checkPositive('maxBodyBytes', opts.maxBodyBytes);
+    checkPositive('timeoutMs', opts.timeoutMs, operation);
+    checkPositive('maxBodyBytes', opts.maxBodyBytes, operation);
+    let body: string | undefined;
+    try {
+      body = req.body === undefined ? undefined : JSON.stringify(req.body);
+    } catch {
+      // BigInt or a cycle: nothing was sent, not even the token request
+      throw new StralforsError('request_invalid', { operation, fields: [], ...(operation.endsWith('.send') ? { outcome: 'not_sent' } : {}) });
+    }
     const timeout = AbortSignal.timeout(opts.timeoutMs ?? o.timeoutMs);
     const waiter = opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout;
     const replayable = req.method === 'GET' || REPLAYABLE.has(operation);
-    const body = req.body === undefined ? undefined : JSON.stringify(req.body);
     for (;;) {
       const token = await tokens.get(waiter).catch((e: unknown) => {
         // the waiter's own abort: report it as the call's timeout or cancellation

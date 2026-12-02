@@ -43,9 +43,9 @@ function claims(access: string): Record<string, unknown> | undefined {
   }
 }
 
+// D-TOKEN-SCOPES: the `scope` claim arrives as an array or a space-delimited string (RFC 6749 3.3).
 const scopesOf = (v: unknown): string[] =>
-  // Stryker disable next-line Regex: /\s/ and /\s+/ differ only by empty pieces, which filter(Boolean) drops
-  isList(v) ? v.filter((s): s is string => typeof s === 'string') : typeof v === 'string' ? v.split(/\s+/).filter(Boolean) : [];
+  isList(v) ? v.filter((s): s is string => typeof s === 'string') : typeof v === 'string' ? v.split(' ').filter(Boolean) : [];
 
 export function createTokenSource(o: {
   dispatcher: Dispatcher;
