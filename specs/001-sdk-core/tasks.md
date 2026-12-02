@@ -297,7 +297,7 @@ electronic channel to paper, and an empty result; outcomes match Story 6.
 
 ### Audit and records
 
-- [X] T100 [US6] Phase-auditor: audit phase-08 into specs/001-sdk-core/audits/phase-08.md (mutation on src/helpers/tracking-map.ts)
+- [ ] T100 [US6] Phase-auditor: audit phase-08 into specs/001-sdk-core/audits/phase-08.md (mutation on src/helpers/tracking-map.ts)
 - [ ] T101 [US6] ADR-writer: record raw-vs-helper redaction split; add tracking outcome diagram
 
 **Checkpoint**: tracking usable independently.
