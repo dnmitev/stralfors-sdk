@@ -7,6 +7,8 @@ export interface LookupRequest {
   channels: LookupChannel[];
   /** 1 to 1000 personal or organisation numbers, each 1 to 40 characters; sent in the body only */
   candidates: string[];
+  /** sub-customers to look up under, when the client has them */
+  subCustomers?: string[];
 }
 
 /** Answer of a lookup start; read the result with this id. */
@@ -25,6 +27,7 @@ export type LookupRead =
   | {
       state: 'done';
       customerId?: string | null;
+      subCustomerId?: string | null;
       results: {
         channel: string;
         /** the input candidates the channel can reach, as the server spells them */

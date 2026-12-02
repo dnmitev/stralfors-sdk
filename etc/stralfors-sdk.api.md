@@ -70,6 +70,16 @@ export const API_LIFECYCLE_STATES: readonly ["active", "deprecated", "retired"];
 // @public
 export interface ApiInfo {
     // (undocumented)
+    contact?: {
+        name?: string | undefined;
+        email?: string | undefined;
+        url?: string | undefined;
+    } | undefined;
+    // (undocumented)
+    description?: string | undefined;
+    // (undocumented)
+    documentation?: string | undefined;
+    // (undocumented)
     name?: string | undefined;
     // (undocumented)
     status?: ApiLifecycle | undefined;
@@ -466,9 +476,9 @@ export interface Invoice {
     // (undocumented)
     accountingCost?: string;
     // (undocumented)
-    accountingCustomerParty?: Party;
+    accountingCustomerParty?: PartyItem;
     // (undocumented)
-    accountingSupplierParty?: Party;
+    accountingSupplierParty?: PartyItem;
     // (undocumented)
     additionalDocumentReference?: AdditionalDocumentReference[];
     // (undocumented)
@@ -478,7 +488,7 @@ export interface Invoice {
         invoiceDocumentReference?: IdRef;
     }[];
     // (undocumented)
-    buyerCustomerParty?: Party;
+    buyerCustomerParty?: PartyItem;
     // (undocumented)
     buyerReference?: string;
     // (undocumented)
@@ -531,9 +541,7 @@ export interface Invoice {
     // (undocumented)
     projectReference?: IdRef;
     // (undocumented)
-    sellerSupplierParty?: Party & {
-        accountingContact?: Contact;
-    };
+    sellerSupplierParty?: SellerSupplierParty;
     // (undocumented)
     taxCurrencyCode?: string;
     // (undocumented)
@@ -546,7 +554,7 @@ export interface Invoice {
     // (undocumented)
     taxPointDate?: IsoDate;
     // (undocumented)
-    taxRepresentativeParty?: Party;
+    taxRepresentativeParty?: PartyItem;
     // (undocumented)
     taxTotal?: TaxTotal[];
 }
@@ -653,6 +661,7 @@ export interface InvoiceTemplate {
     // (undocumented)
     type?: {
         name?: string | undefined;
+        value?: number | undefined;
     } | undefined;
 }
 
@@ -766,9 +775,9 @@ export interface Letter {
     // (undocumented)
     projectReference?: IdRef;
     // (undocumented)
-    receiverParty?: Party;
+    receiverParty?: PartyItem;
     // (undocumented)
-    senderParty?: Party;
+    senderParty?: PartyItem;
     TypeCode?: string;
 }
 
@@ -803,6 +812,7 @@ export type LookupRead = {
 } | {
     state: 'done';
     customerId?: string | null;
+    subCustomerId?: string | null;
     results: {
         channel: string;
         matchedCandidates: string[];
@@ -814,6 +824,7 @@ export type LookupRead = {
 export interface LookupRequest {
     candidates: string[];
     channels: LookupChannel[];
+    subCustomers?: string[];
 }
 
 // @public
@@ -887,6 +898,12 @@ export interface Party {
     partyTaxScheme?: PartyTaxScheme;
     // (undocumented)
     postalAddress?: Address;
+}
+
+// @public
+export interface PartyItem {
+    // (undocumented)
+    party: Party;
 }
 
 // @public
@@ -1062,6 +1079,12 @@ export interface SchemeId {
     schemeId?: string;
     // (undocumented)
     value?: string;
+}
+
+// @public
+export interface SellerSupplierParty extends PartyItem {
+    // (undocumented)
+    accountingContact?: Contact;
 }
 
 // @public

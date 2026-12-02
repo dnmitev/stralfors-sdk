@@ -12,6 +12,9 @@ export interface ApiInfo {
   name?: string | undefined;
   version?: string | undefined;
   status?: ApiLifecycle | undefined;
+  description?: string | undefined;
+  contact?: { name?: string | undefined; email?: string | undefined; url?: string | undefined } | undefined;
+  documentation?: string | undefined;
 }
 
 /** Channels of the client (no agreement id) or of one agreement; names outside the known set are in `unknown` (FR-011). */
@@ -27,7 +30,7 @@ export interface ChannelList {
 /** An invoice template; unknown fields are kept. */
 export interface InvoiceTemplate {
   standardId?: number | undefined;
-  type?: { name?: string | undefined } | undefined;
+  type?: { name?: string | undefined; value?: number | undefined } | undefined;
 }
 
 // ponytail: layouts are assumed to have the template shape until the live check reads one (R14).
@@ -116,7 +119,17 @@ export interface Party {
   contact?: Contact;
 }
 
-/** The payee when it differs from the supplier. */
+/** A party wrapped in `party`, as the API nests it (UBL). */
+export interface PartyItem {
+  party: Party;
+}
+
+/** The seller party: the wrapped party plus its accounting contact beside it. */
+export interface SellerSupplierParty extends PartyItem {
+  accountingContact?: Contact;
+}
+
+/** The payee when it differs from the supplier; flat, not wrapped in `party`. */
 export interface PayeeParty {
   partyIdentification?: { id?: SchemeId };
   partyName?: { name?: string }[];
@@ -420,12 +433,12 @@ export interface Invoice {
   contractDocumentReference?: IdRef;
   additionalDocumentReference?: AdditionalDocumentReference[];
   projectReference?: IdRef;
-  accountingSupplierParty?: Party;
-  accountingCustomerParty?: Party;
+  accountingSupplierParty?: PartyItem;
+  accountingCustomerParty?: PartyItem;
   payeeParty?: PayeeParty;
-  buyerCustomerParty?: Party;
-  sellerSupplierParty?: Party & { accountingContact?: Contact };
-  taxRepresentativeParty?: Party;
+  buyerCustomerParty?: PartyItem;
+  sellerSupplierParty?: SellerSupplierParty;
+  taxRepresentativeParty?: PartyItem;
   delivery?: { actualDeliveryDate?: IsoDate; actualDeliveryTime?: string; deliveryAddress?: Address; deliveryParty?: { partyName?: { name?: string } } };
   deliveryTerms?: { specialTerms?: string[] };
   paymentMeans?: PaymentMeans[];
@@ -445,8 +458,8 @@ export interface Letter {
   TypeCode?: string;
   additionalReference?: AdditionalDocumentReference[];
   projectReference?: IdRef;
-  receiverParty?: Party;
-  senderParty?: Party;
+  receiverParty?: PartyItem;
+  senderParty?: PartyItem;
 }
 
 /** An invoice document: header and invoice body. */

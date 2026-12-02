@@ -126,6 +126,7 @@ export type LookupRead = {
 } | {
     state: 'done';
     customerId?: string | null;
+    subCustomerId?: string | null;
     results: {
         channel: string;
         matchedCandidates: string[];
