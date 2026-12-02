@@ -35,8 +35,8 @@ trivial export.
 
 ### Tests (test-writer)
 
-- [ ] T001 [P] Write a smoke test that imports `VERSION` from the package root and expects a semver string in test/unit/smoke.test.ts
-- [ ] T002 [P] Write a CommonJS and an ESM consumer project that `require`/`import` the packed tarball and print `VERSION` in test/consumers/cjs/index.cjs and test/consumers/esm/index.mjs (each with its own package.json)
+- [X] T001 [P] Write a smoke test that imports `VERSION` from the package root and expects a semver string in test/unit/smoke.test.ts
+- [X] T002 [P] Write a CommonJS and an ESM consumer project that `require`/`import` the packed tarball and print `VERSION` in test/consumers/cjs/index.cjs and test/consumers/esm/index.mjs (each with its own package.json)
 
 ### Implementation (implementer)
 
@@ -58,7 +58,7 @@ trivial export.
 
 ### Audit and records
 
-- [ ] T018 Phase-auditor: audit phase-01 into specs/001-sdk-core/audits/phase-01.md
+- [X] T018 Phase-auditor: audit phase-01 into specs/001-sdk-core/audits/phase-01.md
 - [ ] T019 ADR-writer: write initial ADRs 0001+ from research R1–R19 and constitution structural choices in docs/adr/, docs/adr/README.md index, and planned-view diagrams (architecture, send sequence, phase workflow) in docs/diagrams/ (Mermaid; Archify view when available; check Archify's licence notices before committing its HTML)
 
 **Checkpoint**: gates run green on an empty package; consumer matrix passes for ESM and CJS.
