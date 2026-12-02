@@ -26,7 +26,7 @@ Non-enumerable (readable by name, absent from spread, `Object.keys`, `JSON.strin
 
 | Kind | Raised when | Retryable | Details |
 |---|---|---|---|
-| `config` | bad options or credentials at creation; unsupported runtime | no | `field` |
+| `config` | bad options or credentials at creation or in `setCredentials`; unsupported runtime; any call after `close()` (`field: 'client'`) | no | `field` |
 | `tls` | TLS/certificate failure; reset before the first successful response | no | |
 | `auth` | token endpoint refused (400/401/403); API 401 after the single replay | no | |
 | `forbidden` | API 403 | no | |

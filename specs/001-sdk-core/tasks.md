@@ -125,13 +125,13 @@ serves all calls; a bad certificate yields `tls` or `config`.
 
 - [X] T044 [P] [US1] Write hand-written public types for API info, channel list, templates, layouts and the invoice/letter document (header, invoice body, letter body) in src/types/omni.ts, per data-model.md ApiInfo.status, DocumentType, DocumentHeader.channelPriority, DocumentHeader.templateParameter, DocumentHeader.sTT.externalDocId, DocumentHeader.customData and FR-036
 - [X] T045 [P] [US1] Write zod schemas typed against src/types/omni.ts in src/schemas/omni.ts (lenient objects), per research R8
-- [X] T046 [US1] Implement apiInfo and the read operations of `OmniDocumentApi` (channels, templates/layouts, rules fetch with `templateStandardId` default 0 per FR-016, example) for `invoices` and `letters` in src/omni/documents.ts (depends on T044, T045)
+- [X] T046 [US1] Implement apiInfo and the read operations of `OmniDocumentApi` (channels, templates/layouts, example) for `invoices` and `letters` in src/omni/documents.ts (depends on T044, T045) (rules fetch moved to T076a per phase-03 audit)
 - [X] T047 [US1] Implement `createClient`, `scopes`, `setCredentials`, `close` in src/client.ts and export from src/index.ts (depends on T046)
 - [X] T048 [P] [US1] Add drift entries D-OMNI-CHANNELS-SCOPE (catalogue vs agreement) and D-OMNI-EXAMPLE-PLACEHOLDERS to docs/drift.md
 
 ### Audit and records
 
-- [ ] T049 [US1] Phase-auditor: audit phase-03 into specs/001-sdk-core/audits/phase-03.md
+- [X] T049 [US1] Phase-auditor: audit phase-03 into specs/001-sdk-core/audits/phase-03.md
 - [ ] T050 [US1] ADR-writer: record client shape and document-type sharing (letters) decisions; update the architecture diagram
 
 **Checkpoint**: MVP — a consumer can authenticate and read all Omni metadata.
@@ -151,11 +151,13 @@ to violations; no planted id leaks.
 - [ ] T051 [P] [US2] Write unit tests in test/unit/omni-checks.test.ts for the automatic checks (FR-008): data-model.md SendRequest.actionId (UUID, Story 2 #1, D-OMNI-MISSING-ACTION-ID), SendRequest.consignmentId (10–50, Story 2 #2), SendRequest.document.documentHeader and body part present, DocumentHeader.timeStamp (literal Z, no ms, no offset, D-OMNI-TIMESTAMP), date fields `YYYY-MM-DD`; error names fields only; plus one test that reads docs/drift.md, enumerates every entry marked `check: automatic` and asserts each has a passing and a failing case in this file (SC-002)
 - [ ] T052 [P] [US2] Write integration tests in test/integration/validate.test.ts for Story 2 #3–#10: generated throw-away consignment id reported (FR-007, D-OMNI-DRYRUN-RESERVES-ID), JSON-string answer unwrapped, violations mapped, problem-details mapped, agreement not found without id leaks, PROD answer without test proof → `not_dry_run` (FR-006), letters behave the same (#10); 401 replayed once for validate (FR-002)
 - [ ] T053 [P] [US2] Write type tests in test/types/validate.test-d.ts: `validate` without actionId or consignmentId does not compile (FR-031)
+- [ ] T053a [P] [US2] Write type tests in test/types/document.test-d.ts pinning the full v2 invoice and letter document types (FR-036): every field group of the header, invoice body and letter body is typed (`not.toBeAny()` / no index signature), and the IsoDate and timestamp fields used by FR-008 have their branded or string types (phase-03 audit)
 
 ### Implementation (implementer)
 
 - [ ] T054 [P] [US2] Implement the automatic checks in src/omni/checks.ts, per data-model.md SendRequest.actionId, SendRequest.consignmentId, DocumentHeader.timeStamp and the IsoDate fields of Invoice
 - [ ] T055 [US2] Implement `validate` (dry-run only, throw-away consignment id, `not_dry_run` on PROD) in src/omni/documents.ts and its result schema in src/schemas/omni.ts (depends on T054), per data-model.md ValidateResult
+- [ ] T055a [P] [US2] Complete the hand-written v2 document types in src/types/omni.ts and remove the index signature, per FR-036 (phase-03 audit)
 - [ ] T056 [P] [US2] Add drift entries D-OMNI-MISSING-ACTION-ID, D-OMNI-TIMESTAMP, D-OMNI-DRYRUN-RESERVES-ID, D-OMNI-LAYERED-FAULTS, D-OMNI-ENGINE-EXCEPTION to docs/drift.md
 
 ### Audit and records
@@ -217,6 +219,7 @@ exactly the planted violations and nothing for a .NET-only pattern.
 - [ ] T074 [P] [US4] Implement Rule and Criterion types in src/types/rules.ts, per data-model.md Rule.id, Rule.tag, Rule.parameter, Rule.jsonPath, Rule.criteria, Rule.dependencyOperator, Rule.dependsOn and Criterion
 - [ ] T075 [US4] Implement `parseRules` and `hintsFor` in src/helpers/rules.ts (depends on T074), per research R10
 - [ ] T076 [US4] Implement `localCheck` with pattern safety and time budget in src/helpers/local-check.ts (depends on T075), per research R10 and data-model.md Finding
+- [ ] T076a [US4] Implement `rules()` on `OmniDocumentApi` for invoices and letters with `templateStandardId` defaulting to 0 in src/omni/documents.ts (depends on T074), per FR-016 (moved from T046)
 - [ ] T077 [US4] Export helpers from src/helpers.ts; update etc/stralfors-sdk-helpers.api.md
 - [ ] T078 [P] [US4] Add drift entries D-RULES-FREE-TEXT, D-RULES-CONTRACT-SPECIFIC, D-RULES-TEMPLATE-HIDDEN, D-RULES-DOTNET-PATTERNS, D-RULES-UNKNOWN-KINDS, D-RULES-ARRAY-MARK, D-RULES-DECIMAL-BOUNDS to docs/drift.md
 
@@ -331,7 +334,7 @@ within 100 ms; other waiters still get the token.
 - [ ] T110 [P] Implement `digitsOnly` in src/helpers/format.ts and export from src/helpers.ts, per FR-038
 - [ ] T111 [P] Implement scripts/check-doc-examples.ts (extract fenced ts blocks from README.md and docs/guides/*.md, compile against dist declarations) and script `docs:check` with TypeDoc `treatWarningsAsErrors`, per research R17
 - [ ] T112 [P] Implement scripts/contract-drift.ts (fetch public specs into specs-vendor/, compare with field paths of src/types via the TypeScript compiler API, print field paths only) and script `contract-drift`, per research R18 (FR-041 part c)
-- [ ] T113 [P] Implement scripts/live-check.ts (opt-in, credentials file outside the repo, read and dry-run operations only, prints shapes, counts and error kinds) and script `live:check`, per FR-033
+- [ ] T113 [P] Implement scripts/live-check.ts (opt-in, credentials file outside the repo, read and dry-run operations only, prints shapes, counts and error kinds) and script `live:check`, per FR-033; include one letters layout read and one example read to confirm their response shapes (phase-03 audit)
 - [ ] T114 Write README.md (install, quickstart with fake values, credentials, PROD warning, errors and resend, link to guides) per FR-030 (FR-029: test-flag sends to PROD are processed for real; validate is the only side-effect-free check)
 - [ ] T115 [P] Write docs/guides/sending.md (idempotency, outcomes, receipts, archiving attachments before send keyed by digest and consignment id)
 - [ ] T116 [P] Write docs/guides/validation.md (automatic checks, rule-tree helper, dry run)
