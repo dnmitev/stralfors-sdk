@@ -123,6 +123,7 @@ describe('bad certificate (Story 1 Independent Test)', () => {
 
   it('FR-001: an expired certificate -> config at createClient', async () => {
     server = await startServer(pki);
-    narrow(fail(() => client(creds(pki.expiredClient))), 'config');
+    const e = narrow(fail(() => client(creds(pki.expiredClient))), 'config');
+    expect(e.kind).toBe('config');
   });
 });

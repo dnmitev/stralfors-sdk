@@ -66,7 +66,8 @@ describe('API Omni read types', () => {
   });
 
   it('FR-031: channels rejects a non-string agreement id', () => {
-    // @ts-expect-error actionId is a string
-    void client.omni.invoices.channels({ actionId: 1 });
+    type ChannelsQuery = NonNullable<Parameters<typeof client.omni.invoices.channels>[0]>;
+    expectTypeOf<{ actionId: number }>().not.toExtend<ChannelsQuery>();
+    expectTypeOf<{ actionId: string }>().toExtend<ChannelsQuery>();
   });
 });
