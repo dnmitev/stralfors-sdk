@@ -1,5 +1,5 @@
 # 0013. Local checks report only certain violations
-Status: Accepted   Date: 2026-12-02
+Status: Superseded by 0033, 0034   Date: 2026-12-02
 
 Context: The API enforces rules it does not document. Late rejections are costly; false
 rejections are worse (constitution IV; FR-013, FR-014). Vendor rule patterns are .NET regular

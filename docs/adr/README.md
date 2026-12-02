@@ -17,7 +17,7 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0010](0010-zod-schemas-typed-against-public-types.md) | Runtime schemas typed against hand-written public types | Accepted | 2026-12-02 |
 | [0011](0011-branded-error-with-stable-kinds.md) | One branded error class with stable kinds | Accepted | 2026-12-02 |
 | [0012](0012-send-never-retried.md) | Send is never retried and reports its outcome | Accepted | 2026-12-02 |
-| [0013](0013-local-checks-never-reject.md) | Local checks report only certain violations | Accepted | 2026-12-02 |
+| [0013](0013-local-checks-never-reject.md) | Local checks report only certain violations | Superseded by 0033, 0034 | 2026-12-02 |
 | [0014](0014-local-mtls-test-server.md) | Test against a local mTLS server with throwaway certificates | Accepted | 2026-12-02 |
 | [0015](0015-quality-gate-toolset.md) | Quality gate toolset | Accepted | 2026-12-02 |
 | [0016](0016-drift-record.md) | Record vendor drift as generic facts in one file | Accepted | 2026-12-02 |
@@ -37,3 +37,5 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0030](0030-automatic-request-checks.md) | Automatic request checks before validate and send | Accepted | 2026-12-02 |
 | [0031](0031-validate-throw-away-consignment-id.md) | Validate is a dry run with a throw-away consignment id | Accepted | 2026-12-02 |
 | [0032](0032-send-test-flag-path-segment.md) | Send test flag is a strict path segment, never a dry run | Accepted | 2026-12-02 |
+| [0033](0033-local-check-certainty-policy.md) | Local check certainty policy | Accepted | 2026-12-02 |
+| [0034](0034-pattern-checks-timed-sandbox.md) | Pattern checks screened and run under a time budget | Accepted | 2026-12-02 |
