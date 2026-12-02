@@ -366,3 +366,64 @@ Each entry has a `check:` field:
   them the server's answer is reported as an error.
 - tests: none
 - check: none
+
+## D-TT-NULL-DOCUMENTS
+
+- documented: a search answers a list of documents.
+- observed: a search that matches nothing answers `documents: null` instead of an empty list.
+- SDK handling: `tracking.search` returns `documents: []`; a missing `lastDocuments` is still a
+  `schema` error.
+- tests: test/integration/tracking.test.ts
+- check: mapping
+
+## D-TT-STATUS-VOCABULARIES
+
+- documented: one list of status names.
+- observed: channels report statuses from several vocabularies (delivery, payment, sign order,
+  print production, file-level failures), in varying letter case and spacing; names outside the
+  documented list appear.
+- SDK handling: `channelOutcome` classifies ignoring case and whitespace, groups the sign-order,
+  printing, enveloping, reprint and post-processing families by prefix, and reports any other name
+  as `unknown` with the raw status kept.
+- tests: test/unit/tracking-map.test.ts
+- check: mapping
+
+## D-TT-CHANNEL-NAMES
+
+- documented: channels are named.
+- observed: Track & Trace channel names are a vocabulary of their own and do not match the API
+  Omni channel names.
+- SDK handling: tracking channel names are passed through unchanged and never compared with or
+  mapped to API Omni names.
+- tests: test/unit/tracking-map.test.ts
+- check: none
+
+## D-TT-PAPER-INVISIBLE
+
+- documented: every channel's delivery is tracked.
+- observed: paper delivery has no delivered state; a printed document stays in a production state
+  after it leaves the print line.
+- SDK handling: print production states are `in_progress`; the SDK never infers delivery from them.
+- tests: test/unit/tracking-map.test.ts
+- check: none
+
+## D-TT-FALLBACK-LAST-WINS
+
+- documented: a document has a status.
+- observed: a document sent with fallback lists one entry per channel tried, in order; an earlier
+  channel can be rejected while a later one delivered.
+- SDK handling: `trackedDocument` takes the document outcome from the last channel; no channels is
+  `unknown`.
+- tests: test/unit/tracking-map.test.ts
+- check: mapping
+
+## D-TT-IDS-NOT-FROM-SEND
+
+- documented: a sent document can be tracked.
+- observed: the send answer does not carry the Track & Trace document id; documents are found by
+  invoice number or external document reference, and one invoice number can match several
+  documents (for example after a resend).
+- SDK handling: `tracking.search` accepts exactly one of the three keys and returns every match in
+  server order; callers pick the document.
+- tests: test/integration/tracking.test.ts
+- check: none

@@ -288,10 +288,10 @@ electronic channel to paper, and an empty result; outcomes match Story 6.
 
 ### Implementation (implementer)
 
-- [ ] T096 [P] [US6] Implement tracking types and schemas in src/types/tracking.ts and src/schemas/tracking.ts, per data-model.md TrackQuery, TrackPage.documents, TrackedDocumentRaw, DocumentHistory
-- [ ] T097 [US6] Implement `tracking.search/history` with the XOR check in src/tracking/api.ts and wire into src/client.ts (depends on T096)
-- [ ] T098 [P] [US6] Implement `channelOutcome` and `trackedDocument` in src/helpers/tracking-map.ts; export from src/helpers.ts
-- [ ] T099 [P] [US6] Add drift entries D-TT-NULL-DOCUMENTS, D-TT-STATUS-VOCABULARIES, D-TT-CHANNEL-NAMES, D-TT-PAPER-INVISIBLE, D-TT-FALLBACK-LAST-WINS, D-TT-IDS-NOT-FROM-SEND to docs/drift.md
+- [x] T096 [P] [US6] Implement tracking types and schemas in src/types/tracking.ts and src/schemas/tracking.ts, per data-model.md TrackQuery, TrackPage.documents, TrackedDocumentRaw, DocumentHistory
+- [x] T097 [US6] Implement `tracking.search/history` with the XOR check in src/tracking/api.ts and wire into src/client.ts (depends on T096)
+- [x] T098 [P] [US6] Implement `channelOutcome` and `trackedDocument` in src/helpers/tracking-map.ts; export from src/helpers.ts
+- [x] T099 [P] [US6] Add drift entries D-TT-NULL-DOCUMENTS, D-TT-STATUS-VOCABULARIES, D-TT-CHANNEL-NAMES, D-TT-PAPER-INVISIBLE, D-TT-FALLBACK-LAST-WINS, D-TT-IDS-NOT-FROM-SEND to docs/drift.md
 
 ### Audit and records
 

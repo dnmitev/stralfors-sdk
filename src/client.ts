@@ -6,6 +6,7 @@ import { StralforsError } from './errors/error.js';
 import { lookupApi, type LookupApi } from './lookup/api.js';
 import { omniDocuments, type OmniDocumentApi } from './omni/documents.js';
 import { apiInfoSchema, invoiceDocumentSchema, letterDocumentSchema, templatesSchema } from './schemas/omni.js';
+import { trackingApi, type TrackingApi } from './tracking/api.js';
 import { createTransport, type Transport, type TransportRequest } from './transport/request.js';
 import type { ApiInfo, InvoiceDocument, InvoiceTemplate, LetterDocument, LetterLayout } from './types/omni.js';
 
@@ -26,6 +27,8 @@ export interface StralforsClient {
   };
   /** Channel Lookup: start, then read until done (FR-017) */
   lookup: LookupApi;
+  /** Track & Trace: search and history, returned as received (FR-021, FR-023) */
+  tracking: TrackingApi;
 }
 
 /** Creates a client; throws `config` on invalid options or credentials. */
@@ -66,5 +69,6 @@ export function createClient(options: ClientOptions): StralforsClient {
       letters: omniDocuments(request, 'letters', resolved, { document: letterDocumentSchema, templates: templatesSchema }),
     },
     lookup: lookupApi(request),
+    tracking: trackingApi(request),
   };
 }

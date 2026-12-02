@@ -15,6 +15,9 @@ export interface CallOptions {
 }
 
 // @public
+export function channelOutcome(status: string): Outcome;
+
+// @public
 export type Criterion = {
     raw: string;
 } & ({
@@ -141,6 +144,9 @@ export function mapLookup(candidates: readonly string[], read: Extract<LookupRea
 };
 
 // @public
+export type Outcome = 'delivered' | 'in_progress' | 'refused' | 'failed' | 'unknown';
+
+// @public
 export function parseRules(res: RulesResponse): Rule[];
 
 // @public
@@ -203,6 +209,62 @@ export interface RulesResponse {
     rules?: readonly RuleNode[] | null;
     // (undocumented)
     templateStandardId?: number;
+}
+
+// @public
+export interface TrackedChannelRaw {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    channelId: number;
+    // (undocumented)
+    channelName: string;
+    // (undocumented)
+    status: string;
+    // (undocumented)
+    statusComments?: TrackStatusComment[] | null;
+}
+
+// @public
+export interface TrackedDocument {
+    // (undocumented)
+    channels: {
+        channelId: number;
+        channelName: string;
+        status?: string;
+        outcome: Outcome;
+    }[];
+    // (undocumented)
+    documentId?: string;
+    outcome: Outcome;
+}
+
+// @public
+export function trackedDocument(raw: TrackedDocumentRaw): TrackedDocument;
+
+// @public
+export interface TrackedDocumentRaw {
+    // (undocumented)
+    [key: string]: unknown;
+    channels: TrackedChannelRaw[];
+    // (undocumented)
+    documentId: string;
+    // (undocumented)
+    extDocumentId?: string | null;
+    // (undocumented)
+    invoiceNumber?: string | null;
+}
+
+// @public
+export interface TrackStatusComment {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    comment?: string;
+    // (undocumented)
+    dateTime?: string;
+    // (undocumented)
+    status?: string;
 }
 
 // @public

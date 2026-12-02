@@ -291,6 +291,30 @@ export interface DocumentHeader {
 }
 
 // @public
+export interface DocumentHistory {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    channels?: {
+        channelId?: number;
+        channelName?: string;
+        status?: string;
+        deliveryDocuments?: {
+            deliveryDocumentId?: string;
+            statusHistory?: {
+                dateTime?: string;
+                message?: string;
+                [key: string]: unknown;
+            }[];
+            [key: string]: unknown;
+        }[];
+        [key: string]: unknown;
+    }[];
+    // (undocumented)
+    status?: string;
+}
+
+// @public
 export type DocumentType = 'invoices' | 'letters';
 
 // @public
@@ -1072,6 +1096,7 @@ export interface StralforsClient {
     };
     scopes(opts?: CallOptions): Promise<string[]>;
     setCredentials(credentials: Credentials): void;
+    tracking: TrackingApi;
 }
 
 // @public
@@ -1199,7 +1224,81 @@ export type TemplateParameter = {
 });
 
 // @public
+export interface TrackedChannelRaw {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    channelId: number;
+    // (undocumented)
+    channelName: string;
+    // (undocumented)
+    status: string;
+    // (undocumented)
+    statusComments?: TrackStatusComment[] | null;
+}
+
+// @public
+export interface TrackedDocumentRaw {
+    // (undocumented)
+    [key: string]: unknown;
+    channels: TrackedChannelRaw[];
+    // (undocumented)
+    documentId: string;
+    // (undocumented)
+    extDocumentId?: string | null;
+    // (undocumented)
+    invoiceNumber?: string | null;
+}
+
+// @public
 export const TRACKING_STATUSES: readonly ["Registered", "RegisteredInFile", "Processing", "Test", "PrintFileCreated", "ProductionFileCreated", "Delivered", "VerifiedDelivered", "Opened", "PaymentRegistered", "PaymentRejected", "PaymentLinkOpened", "PaymentCancelled", "PaymentOpened", "ApprovedForPayment", "Paid", "FeedbackReceived", "Rejected", "Cancelled", "Deleted", "Error", "FileEmpty", "ValidationFailed"];
+
+// @public
+export interface TrackingApi {
+    history(documentId: string, opts?: CallOptions): Promise<DocumentHistory>;
+    search(query: TrackQuery, opts?: CallOptions): Promise<TrackPage>;
+}
+
+// @public
+export interface TrackPage {
+    // (undocumented)
+    [key: string]: unknown;
+    documents: TrackedDocumentRaw[];
+    lastDocuments: boolean;
+}
+
+// @public
+export interface TrackPaging {
+    channelId?: number;
+    lastDocumentId?: string;
+}
+
+// @public
+export type TrackQuery = TrackPaging & ({
+    invoiceNumber: string;
+    extDocumentId?: never;
+    documentId?: never;
+} | {
+    extDocumentId: string;
+    invoiceNumber?: never;
+    documentId?: never;
+} | {
+    documentId: string;
+    invoiceNumber?: never;
+    extDocumentId?: never;
+});
+
+// @public
+export interface TrackStatusComment {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    comment?: string;
+    // (undocumented)
+    dateTime?: string;
+    // (undocumented)
+    status?: string;
+}
 
 // @public
 export interface ValidateResult {

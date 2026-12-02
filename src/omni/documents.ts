@@ -40,7 +40,7 @@ export interface OmniDocumentApi<D, T> {
 const isKnown = (name: string): name is OmniChannelName => (OMNI_CHANNELS as readonly string[]).includes(name);
 
 /** `path` plus the defined query parameters. */
-const withQuery = (path: string, q: Record<string, string | number | undefined>): string => {
+export const withQuery = (path: string, q: Record<string, string | number | undefined>): string => {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(q)) if (v !== undefined) params.set(k, String(v));
   const qs = params.toString();
