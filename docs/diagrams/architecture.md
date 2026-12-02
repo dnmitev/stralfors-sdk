@@ -13,8 +13,8 @@ rule parser and offline check (`src/helpers/rules.ts`, `src/helpers/local-check.
 Shows: the consumer-facing entry points, the client and its modules, the transport layer, the
 error model and the vendor APIs it calls.
 
-Covers: FR-002, FR-003, FR-004, FR-009, FR-013, FR-014, FR-017..FR-023, FR-035..FR-039, SC-006; ADR 0002, 0003,
-0005, 0007, 0008, 0011, 0012, 0017, 0018, 0019, 0022, 0025, 0026, 0029, 0030, 0031, 0032, 0033, 0034, 0035, 0036, 0037, 0038, 0039, 0040, 0041.
+Covers: FR-002, FR-003, FR-004, FR-009, FR-013, FR-014, FR-017..FR-023, FR-026, FR-035..FR-039, SC-005, SC-006; ADR 0002, 0003,
+0005, 0007, 0008, 0011, 0012, 0017, 0018, 0019, 0022, 0025, 0026, 0029, 0030, 0031, 0032, 0033, 0034, 0035, 0036, 0037, 0038, 0039, 0040, 0041, 0042.
 
 Drawn from: `specs/001-sdk-core/plan.md` (Project Structure), `specs/001-sdk-core/contracts/public-api.md`,
 `specs/001-sdk-core/research.md` (R1, R4, R9, R16). Code paths: `src/client.ts`, `src/omni/documents.ts`, `src/omni/attachments.ts`, `src/omni/checks.ts`, `src/helpers/format.ts`, `src/helpers/rules.ts`, `src/helpers/local-check.ts`, `src/schemas/omni.ts`, `src/types/omni.ts`, `src/lookup/*`, `src/schemas/lookup.ts`, `src/helpers/lookup-map.ts`, `src/helpers/wait.ts`, `src/tracking/api.ts`, `src/schemas/tracking.ts`, `src/helpers/tracking-map.ts`,
@@ -39,7 +39,7 @@ flowchart LR
     end
 
     subgraph transport["Transport src/transport/*"]
-      req["request.ts<br/>serialise body, size limit, timeout, abort,<br/>401 replay allow-list, fallback hook,<br/>send outcome, onEvent"]
+      req["request.ts<br/>serialise body, size limit, timeout, abort,<br/>401 replay allow-list, fallback hook,<br/>abort check before body-sent mark,<br/>send outcome, onEvent"]
       token["token.ts<br/>shared cache, single in-flight fetch"]
       agent["agent.ts<br/>undici Agent with client certificate,<br/>size limit, reset classification"]
     end

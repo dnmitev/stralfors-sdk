@@ -46,3 +46,4 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0039](0039-tracking-redaction-split.md) | Tracking: raw operations return everything, the outcome helper copies an allow-list | Accepted | 2026-12-03 |
 | [0040](0040-tracking-outcome-classification.md) | Tracking outcomes: normalised names, prefix families, last channel decides | Accepted | 2026-12-03 |
 | [0041](0041-tracking-query-rules.md) | Tracking search takes exactly one key, checked at compile time and at run time | Accepted | 2026-12-03 |
+| [0042](0042-cancellation-guarantees.md) | Cancellation guarantees for every async operation | Accepted | 2026-12-03 |
