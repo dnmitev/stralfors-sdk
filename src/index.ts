@@ -30,6 +30,16 @@ export {
   type StralforsErrorKind,
   type Violation,
 } from './errors/error.js';
+export type { LookupApi } from './lookup/api.js';
+export type {
+  ExtendedLookupCandidate,
+  ExtendedLookupRead,
+  ExtendedLookupRecipients,
+  ExtendedLookupRequest,
+  LookupRead,
+  LookupRequest,
+  LookupStarted,
+} from './types/lookup.js';
 export type { OmniDocumentApi } from './omni/documents.js';
 export type { RuleNode, RulesResponse } from './types/rules.js';
 export type {

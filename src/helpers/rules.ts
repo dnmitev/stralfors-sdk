@@ -80,7 +80,7 @@ export function parseRules(res: RulesResponse): Rule[] {
       const raw = node['ruleCriterias'];
       const criteria = (isList(raw) ? raw : []).filter((c) => typeof c === 'string').map(parseCriterion);
       const expectedPattern = str(node['expectedPattern']);
-      // a rule-level pattern counts as a criterion when the list names none
+      // D-RULES-EXPECTED-PATTERN: a rule-level pattern counts as a criterion when the list names none
       if (expectedPattern && !criteria.some((c) => c.kind === 'pattern')) criteria.push({ raw: `ExpectedPattern: ${expectedPattern}`, kind: 'pattern', pattern: expectedPattern });
       const deps = node['dependencies'];
       const children = depth === 0 && isList(deps) ? deps.filter(isObj) : [];

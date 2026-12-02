@@ -3,7 +3,7 @@ import { StralforsError } from '../errors/error.js';
 import { rec } from '../errors/map.js';
 import type { DocumentType } from '../types/omni.js';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // D-OMNI-TIMESTAMP: literal `Z`, no milliseconds, no offset.
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

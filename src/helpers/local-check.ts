@@ -18,7 +18,7 @@ type Obj = Record<string, unknown>;
 const isList = (v: unknown): v is readonly unknown[] => Array.isArray(v);
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !isList(v);
 const get = (o: Obj, k: string): unknown => (Object.hasOwn(o, k) ? o[k] : ABSENT); // own properties only
-/** Own key, exact spelling first, else any casing: presence only, never for value checks. */
+/** Own key, exact spelling first, else any casing: presence only, never for value checks (D-RULES-KEY-CASING). */
 const find = (o: Obj, k: string): unknown => {
   if (Object.hasOwn(o, k)) return o[k];
   const lower = k.toLowerCase();

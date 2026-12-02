@@ -8,7 +8,7 @@ import { StralforsError, isStralforsError, type StralforsErrorKind } from '../er
 import { mapHttpError } from '../errors/map.js';
 import { attachmentDigests } from '../omni/attachments.js';
 import type { AttachmentDigest } from '../types/omni.js';
-import { createAgent, exchange } from './agent.js';
+import { createAgent, exchange, type RawResponse } from './agent.js';
 import { createTokenSource } from './token.js';
 
 export interface TransportOptions {
@@ -35,6 +35,8 @@ export interface TransportRequest<T> {
   maxRequestBytes?: number | undefined;
   /** send only: digests of the attachments, reported on the call's event (research R19) */
   attachments?: AttachmentDigest[];
+  /** answer for a non-2xx response that is not an error (such as a lookup's pending state); undefined maps it as an error */
+  fallback?: (res: RawResponse) => T | undefined;
 }
 
 export interface Transport {
@@ -134,6 +136,8 @@ export function createTransport(o: TransportOptions, credentialsOp?: string): Tr
       }
       if (res.status === 401) tokens.invalidate(token);
       if (res.status < 200 || res.status > 299) {
+        const fallback = req.fallback?.(res);
+        if (fallback !== undefined) return fallback;
         throw mapHttpError(res, { operation, ...(req.actionId === undefined ? {} : { actionId: req.actionId }) });
       }
       // FR-009: only 201 is a send receipt; another 2xx may or may not have been accepted

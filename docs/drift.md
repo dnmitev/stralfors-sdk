@@ -282,3 +282,87 @@ Each entry has a `check:` field:
   never floating point.
 - tests: test/unit/rules.test.ts
 - check: rule-tree
+
+## D-RULES-EXPECTED-PATTERN
+
+- documented: a rule node carries `ExpectedPattern` next to its criterion list.
+- observed: not observed. No rule tree seen so far has a rule-level pattern that differs from a
+  pattern criterion, and no dry run has been seen rejecting a value only for a rule-level pattern.
+- SDK handling: a rule-level pattern counts as a pattern criterion when the criterion list names
+  none, under the same screens as D-RULES-DOTNET-PATTERNS (an unsafe or .NET-only pattern gives no
+  finding). Low risk; revisit when a dry run shows the server ignoring a rule-level pattern.
+- tests: test/unit/local-check-details.test.ts
+- check: rule-tree
+
+## D-RULES-KEY-CASING
+
+- documented: request keys are camelCase; rule paths are PascalCase.
+- observed: not observed. Some documented keys are not camelCase (for example a letter's
+  `TypeCode`), and whether the server binds property names case-insensitively has not been seen.
+- SDK handling: the local check treats an own key in any casing as present for `Required`,
+  exclusivity and walking into containers; value checks run on the exact key only. This assumes
+  case-insensitive binding on the server; if the server binds exactly, a miscased key gives no local
+  finding and the dry run stays authoritative.
+- tests: test/unit/local-check-audit.test.ts
+- check: rule-tree
+
+## D-LOOKUP-PENDING-404
+
+- documented: reading a plain lookup result returns the result.
+- observed: while the result is not ready, and for an unknown id, the read answers 404 with a JSON
+  message that echoes the id. The two cases cannot be told apart.
+- SDK handling: a 404 with a JSON body is `{ state: 'pending' }` without the message; a 404 with a
+  non-JSON body is still `route_not_found` (D-ROUTE-404).
+- tests: test/integration/lookup.test.ts
+- check: mapping
+
+## D-LOOKUP-EXTENDED-PENDING-400
+
+- documented: reading an unknown extended lookup result answers 404.
+- observed: while the result is not ready, and for an unknown id, the read answers 400 with the text
+  "invalid lookup" (plain text or a JSON message). A 404 is not used.
+- SDK handling: a 400 whose whole message is "invalid lookup" is `{ state: 'pending' }`; any other
+  400 and any 404 are errors.
+- tests: test/integration/lookup.test.ts
+- check: mapping
+
+## D-LOOKUP-ID-FORMAT
+
+- documented: the result id is a string.
+- observed: the id is a UUID; a non-UUID id answers 400 "invalid lookup id". UUIDs are accepted in
+  any letter case.
+- SDK handling: a read refuses a non-UUID id locally with `request_invalid` naming `correlationId`;
+  the id is never placed in a URL unchecked.
+- tests: test/unit/lookup-checks.test.ts
+- check: automatic
+
+## D-LOOKUP-MATCHED-ONLY
+
+- documented: the plain lookup reports availability per candidate.
+- observed: each channel lists only the candidates it matched, spelled as the server normalised them
+  (for example without dashes or spaces, or in another letter case).
+- SDK handling: the raw read returns the answer as typed; `mapLookup` gives one boolean per input
+  candidate, comparing letters and digits only, ignoring case, and counts matched entries that
+  match no input as `unrecognised`.
+- tests: test/unit/lookup-map.test.ts
+- check: mapping
+
+## D-LOOKUP-NOT-CONFIGURED
+
+- documented: a channel error is free text.
+- observed: a channel that is not set up for the client carries a sentence saying the configuration
+  is missing; other failures carry other sentences. An empty or null error means success.
+- SDK handling: `mapLookup` and `mapExtendedLookup` report an error containing "configuration is
+  missing" (any case) as `not_configured`, any other non-empty error as `error`, and never return
+  the sentence.
+- tests: test/unit/lookup-map.test.ts
+- check: mapping
+
+## D-LOOKUP-EXTENDED-PROD-ONLY
+
+- documented: the extended lookup is part of the Channel Lookup API in every environment.
+- observed: the extended lookup is served only in PROD.
+- SDK handling: the operations exist in both environments; on an environment that does not serve
+  them the server's answer is reported as an error.
+- tests: none
+- check: none

@@ -3,6 +3,7 @@ import { resolveOptions, type CallOptions, type ClientOptions } from './config.j
 import { ENDPOINTS } from './constants.js';
 import type { Credentials } from './credentials.js';
 import { StralforsError } from './errors/error.js';
+import { lookupApi, type LookupApi } from './lookup/api.js';
 import { omniDocuments, type OmniDocumentApi } from './omni/documents.js';
 import { apiInfoSchema, invoiceDocumentSchema, letterDocumentSchema, templatesSchema } from './schemas/omni.js';
 import { createTransport, type Transport, type TransportRequest } from './transport/request.js';
@@ -23,6 +24,8 @@ export interface StralforsClient {
     invoices: OmniDocumentApi<InvoiceDocument, InvoiceTemplate>;
     letters: OmniDocumentApi<LetterDocument, LetterLayout>;
   };
+  /** Channel Lookup: start, then read until done (FR-017) */
+  lookup: LookupApi;
 }
 
 /** Creates a client; throws `config` on invalid options or credentials. */
@@ -62,5 +65,6 @@ export function createClient(options: ClientOptions): StralforsClient {
       invoices: omniDocuments(request, 'invoices', resolved, { document: invoiceDocumentSchema, templates: templatesSchema }),
       letters: omniDocuments(request, 'letters', resolved, { document: letterDocumentSchema, templates: templatesSchema }),
     },
+    lookup: lookupApi(request),
   };
 }

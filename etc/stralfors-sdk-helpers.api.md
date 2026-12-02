@@ -5,6 +5,16 @@
 ```ts
 
 // @public
+export interface CallOptions {
+    // (undocumented)
+    maxBodyBytes?: number;
+    // (undocumented)
+    signal?: AbortSignal;
+    // (undocumented)
+    timeoutMs?: number;
+}
+
+// @public
 export type Criterion = {
     raw: string;
 } & ({
@@ -47,6 +57,36 @@ export interface EmbeddedDocumentBinaryObject {
 }
 
 // @public
+export type ExtendedLookupRead = {
+    state: 'pending';
+} | {
+    state: 'done';
+    candidates: {
+        referenceId: string;
+        availableInChannels: string[];
+        notAvailableInChannels: string[];
+    }[];
+    channelErrors: {
+        channel: string;
+        error: string;
+    }[];
+};
+
+// @public
+export interface ExtendedLookupResult {
+    failedChannels: {
+        channel: string;
+        reason: LookupFailReason;
+    }[];
+    results: {
+        referenceId: string;
+        available: string[];
+        notAvailable: string[];
+        missing?: true;
+    }[];
+}
+
+// @public
 export interface Finding extends Violation {
     // (undocumented)
     message: string;
@@ -60,6 +100,45 @@ export const hintsFor: (rule: Rule) => string[];
 
 // @public
 export function localCheck(document: unknown, rules: readonly Rule[], today?: Date): Finding[];
+
+// @public
+export type LookupChannelResult = {
+    channel: string;
+    available: boolean[];
+} | {
+    channel: string;
+    failed: true;
+    reason: LookupFailReason;
+};
+
+// @public
+export type LookupFailReason = 'not_configured' | 'error';
+
+// @public
+export type LookupRead = {
+    state: 'pending';
+} | {
+    state: 'done';
+    customerId?: string | null;
+    results: {
+        channel: string;
+        matchedCandidates: string[];
+        error: string | null;
+    }[];
+};
+
+// @public
+export function mapExtendedLookup(referenceIds: readonly string[] | undefined, read: Extract<ExtendedLookupRead, {
+    state: 'done';
+}>): ExtendedLookupResult;
+
+// @public
+export function mapLookup(candidates: readonly string[], read: Extract<LookupRead, {
+    state: 'done';
+}>): {
+    results: LookupChannelResult[];
+    unrecognised: number;
+};
 
 // @public
 export function parseRules(res: RulesResponse): Rule[];
@@ -134,6 +213,13 @@ export interface Violation {
     serverFault?: true | undefined;
     tag?: string | undefined;
 }
+
+// @public
+export function waitForLookup<R extends LookupRead | ExtendedLookupRead>(read: (opts: CallOptions) => Promise<R>, o?: {
+    attempts?: number;
+    intervalMs?: number;
+    signal?: AbortSignal;
+}): Promise<R>;
 
 // (No @packageDocumentation comment for this package)
 

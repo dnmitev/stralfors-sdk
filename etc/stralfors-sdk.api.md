@@ -372,6 +372,66 @@ export const ENDPOINTS: Readonly<{
 export const ERROR_KINDS: readonly StralforsErrorKind[];
 
 // @public
+export type ExtendedLookupCandidate = {
+    referenceId: string;
+} & Partial<ExtendedLookupRecipients> & {
+    [K in keyof ExtendedLookupRecipients]: Pick<ExtendedLookupRecipients, K>;
+}[keyof ExtendedLookupRecipients];
+
+// @public
+export type ExtendedLookupRead = {
+    state: 'pending';
+} | {
+    state: 'done';
+    candidates: {
+        referenceId: string;
+        availableInChannels: string[];
+        notAvailableInChannels: string[];
+    }[];
+    channelErrors: {
+        channel: string;
+        error: string;
+    }[];
+};
+
+// @public
+export interface ExtendedLookupRecipients {
+    billoRecipient: {
+        ssn?: string;
+    };
+    einvoiceB2BRecipient: {
+        lookupId?: string;
+        format?: string;
+        iso6523Code?: string;
+    };
+    einvoiceB2CRecipient: {
+        ssn?: string;
+        issuerOrgNumber?: string;
+        customerReference?: string;
+        eInvoiceAddress?: string;
+        firstName?: string;
+        lastName?: string;
+        addressLine1?: string;
+        addressLine2?: string;
+        city?: string;
+        countryCode?: string;
+        zipCode?: string;
+        emailAddress?: string;
+        birthday?: string;
+        phoneNumber?: string;
+    };
+    kivraRecipient: {
+        ssn?: string;
+    };
+}
+
+// @public
+export interface ExtendedLookupRequest {
+    candidates: ExtendedLookupCandidate[];
+    subCustomers?: string[];
+}
+
+// @public
 export interface IdRef {
     // (undocumented)
     id?: string;
@@ -703,7 +763,39 @@ export type LetterLayout = InvoiceTemplate;
 export const LOOKUP_CHANNELS: readonly ["Kivra", "Billo", "eInvoiceB2C", "eInvoiceB2B"];
 
 // @public
+export interface LookupApi {
+    read(correlationId: string, opts?: CallOptions): Promise<LookupRead>;
+    readExtended(correlationId: string, opts?: CallOptions): Promise<ExtendedLookupRead>;
+    start(req: LookupRequest, opts?: CallOptions): Promise<LookupStarted>;
+    startExtended(req: ExtendedLookupRequest, opts?: CallOptions): Promise<LookupStarted>;
+}
+
+// @public
 export type LookupChannel = (typeof LOOKUP_CHANNELS)[number];
+
+// @public
+export type LookupRead = {
+    state: 'pending';
+} | {
+    state: 'done';
+    customerId?: string | null;
+    results: {
+        channel: string;
+        matchedCandidates: string[];
+        error: string | null;
+    }[];
+};
+
+// @public
+export interface LookupRequest {
+    candidates: string[];
+    channels: LookupChannel[];
+}
+
+// @public
+export interface LookupStarted {
+    correlationId: string;
+}
 
 // @public
 export interface MeterReading {
@@ -971,6 +1063,7 @@ export interface StralforsClient {
     close(): Promise<void>;
     // (undocumented)
     readonly environment: 'test' | 'prod';
+    lookup: LookupApi;
     // (undocumented)
     omni: {
         apiInfo(opts?: CallOptions): Promise<ApiInfo>;

@@ -255,11 +255,11 @@ not configured; read returns pending then done; mapping gives per-candidate bool
 
 ### Implementation (implementer)
 
-- [ ] T085 [P] [US5] Implement lookup types and schemas in src/types/lookup.ts and src/schemas/lookup.ts, per data-model.md LookupRequest, LookupStarted, LookupRead, ExtendedLookupRequest, ExtendedLookupRead, LookupChannel
-- [ ] T086 [P] [US5] Implement request checks in src/lookup/checks.ts, per data-model.md LookupRequest.channels, LookupRequest.candidates, ExtendedLookupRequest.candidates, LookupStarted.correlationId
-- [ ] T087 [US5] Implement `lookup.start/read/startExtended/readExtended` in src/lookup/api.ts and wire into src/client.ts (depends on T085, T086)
-- [ ] T088 [P] [US5] Implement `mapLookup`, `mapExtendedLookup` in src/helpers/lookup-map.ts and `waitForLookup` in src/helpers/wait.ts; export from src/helpers.ts
-- [ ] T089 [P] [US5] Add drift entries D-LOOKUP-PENDING-404, D-LOOKUP-EXTENDED-PENDING-400, D-LOOKUP-ID-FORMAT, D-LOOKUP-MATCHED-ONLY, D-LOOKUP-NOT-CONFIGURED, D-LOOKUP-EXTENDED-PROD-ONLY to docs/drift.md
+- [x] T085 [P] [US5] Implement lookup types and schemas in src/types/lookup.ts and src/schemas/lookup.ts, per data-model.md LookupRequest, LookupStarted, LookupRead, ExtendedLookupRequest, ExtendedLookupRead, LookupChannel
+- [x] T086 [P] [US5] Implement request checks in src/lookup/checks.ts, per data-model.md LookupRequest.channels, LookupRequest.candidates, ExtendedLookupRequest.candidates, LookupStarted.correlationId
+- [x] T087 [US5] Implement `lookup.start/read/startExtended/readExtended` in src/lookup/api.ts and wire into src/client.ts (depends on T085, T086)
+- [x] T088 [P] [US5] Implement `mapLookup`, `mapExtendedLookup` in src/helpers/lookup-map.ts and `waitForLookup` in src/helpers/wait.ts; export from src/helpers.ts
+- [x] T089 [P] [US5] Add drift entries D-LOOKUP-PENDING-404, D-LOOKUP-EXTENDED-PENDING-400, D-LOOKUP-ID-FORMAT, D-LOOKUP-MATCHED-ONLY, D-LOOKUP-NOT-CONFIGURED, D-LOOKUP-EXTENDED-PROD-ONLY to docs/drift.md
 
 ### Audit and records
 
