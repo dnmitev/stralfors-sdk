@@ -196,7 +196,7 @@ to violations; no planted id leaks.
 ### Audit and records
 
 - [X] T067 [US3] Phase-auditor: audit phase-05 into specs/001-sdk-core/audits/phase-05.md (mutation on src/omni/attachments.ts and the send outcome logic)
-- [ ] T068 [US3] ADR-writer: record send outcome model, receipt and no-storage decisions; finalise the send-sequence diagram
+- [X] T068 [US3] ADR-writer: record send outcome model, receipt and no-storage decisions; finalise the send-sequence diagram
 
 **Checkpoint**: P1 complete — authenticate, read, validate and send.
 

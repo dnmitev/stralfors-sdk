@@ -36,3 +36,4 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0029](0029-client-shape.md) | Client shape: one object per credential set, terminal close | Accepted | 2026-12-02 |
 | [0030](0030-automatic-request-checks.md) | Automatic request checks before validate and send | Accepted | 2026-12-02 |
 | [0031](0031-validate-throw-away-consignment-id.md) | Validate is a dry run with a throw-away consignment id | Accepted | 2026-12-02 |
+| [0032](0032-send-test-flag-path-segment.md) | Send test flag is a strict path segment, never a dry run | Accepted | 2026-12-02 |

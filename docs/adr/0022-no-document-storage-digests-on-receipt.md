@@ -16,4 +16,14 @@ archiving before send.
 Alternatives: Built-in object-store upload: cloud dependency, credentials, retention decided by a
 library. Storage-adapter interface: abstraction with no second implementation.
 
-Links: research R19; FR-042; contracts/public-api.md (`pdfAttachment`).
+Implemented (phase 05): `src/omni/attachments.ts`, `src/omni/documents.ts`,
+`src/transport/request.ts`, `src/helpers/format.ts`. Digests are computed once, before any check,
+so they are on the receipt, on every send error (local failures included) and on the call's
+`onEvent` record, which otherwise carries no payload data (amends ADR 0019). The same object
+referenced twice is digested twice. `maxRequestBytes` is off by default and applies to both send
+and validate; it counts the serialised UTF-8 body, and its `fields` name the attachments by
+filename and size, largest first, never their content. `pdfAttachment` returns the contract's
+`EmbeddedDocumentBinaryObject` with `sha256` and `size`, equal to the receipt digest.
+
+Links: research R19; FR-042; contracts/public-api.md (`pdfAttachment`); ADR 0019;
+diagrams/send-sequence.md; commits 546dfc9, 76bd687.

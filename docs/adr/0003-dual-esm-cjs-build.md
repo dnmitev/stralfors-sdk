@@ -14,4 +14,11 @@ cannot rely on `instanceof` (ADR 0011).
 Alternatives: `tsc` twice: extra scripts and manual `.d.cts` handling. `tsdown`: less proven.
 ESM only: rejected by the maintainer.
 
-Links: research R6; constitution II; plan Project Structure.
+Amended (phase 05): one JavaScript build for all entries, then one declaration-only build per
+entry, so each entry's declarations are self-contained and `./helpers` can use the public types.
+A single multi-entry declaration build moved shared types into a chunk outside the package
+layout. tsup writes ESM declarations as `.d.ts`; the `build` script renames them to `.d.mts`. The
+entry list is repeated in `tsup.config.ts` and that script and must stay in sync.
+
+Links: research R6; constitution II; plan Project Structure; `tsup.config.ts`; audits/phase-05.md;
+commit 76bd687.

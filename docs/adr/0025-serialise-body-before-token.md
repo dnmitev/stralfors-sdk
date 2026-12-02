@@ -16,5 +16,10 @@ fetch. The token is never requested for a call that cannot be sent.
 Alternatives: Rethrow the native `TypeError`: breaks "every failure is a `StralforsError`".
 Serialise inside the loop: repeats work on the 401 replay and mixes local and remote failures.
 
+Phase 05: the walkers that run before the transport (date check in `src/omni/checks.ts`,
+attachment digests in `src/omni/attachments.ts`) track their ancestors and skip a cycle instead
+of overflowing the stack. A self-referential body therefore reaches serialisation and fails here
+as `request_invalid` (send: `not_sent`, no request). Shared, non-cyclic objects are still walked.
+
 Links: FR-009, FR-025; contracts/errors.md (Send outcome); audits/phase-02.md; `src/transport/request.ts`;
-diagrams/error-kinds.md; commit 2cbf3b8.
+diagrams/error-kinds.md; commits 2cbf3b8, e5b49a5.

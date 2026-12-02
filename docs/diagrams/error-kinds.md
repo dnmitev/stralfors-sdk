@@ -1,16 +1,17 @@
 # Error kinds
 
 Status: **implemented** for transport and HTTP mapping (phase 02), and the automatic request
-checks (`request_invalid`) and `not_dry_run` (phase 04). `token_format`, the request size limit
-(`request_invalid`, FR-042) and the send `attachments` field are **planned** (later phases).
+checks (`request_invalid`) and `not_dry_run` (phase 04), the request size limit (`request_invalid`,
+FR-042), the send `outcome` and `attachments` fields and the non-201 send answer (phase 05).
+`token_format` is **planned**.
 
 Shows: which failure becomes which `StralforsError` kind, and whether it is retryable.
 
-Covers: FR-006, FR-008, FR-010, FR-024, FR-025, FR-027, FR-028, FR-032; ADR 0006, 0011, 0025, 0027, 0028, 0030, 0031;
-drift D-TLS-RESET, D-ROUTE-404, D-OMNI-FAULT-PARAMS, D-OMNI-PROBLEM-DETAILS, D-OMNI-TIMESTAMP.
+Covers: FR-006, FR-008, FR-009, FR-010, FR-024, FR-025, FR-027, FR-028, FR-032; ADR 0006, 0011, 0025, 0027, 0028, 0030, 0031, 0032;
+drift D-TLS-RESET, D-ROUTE-404, D-OMNI-FAULT-PARAMS, D-OMNI-PROBLEM-DETAILS, D-OMNI-TIMESTAMP, D-OMNI-SEND-NO-ID.
 
 Drawn from: `src/errors/error.ts`, `src/omni/checks.ts`, `src/omni/documents.ts`, `src/errors/map.ts`, `src/transport/agent.ts`,
-`src/transport/request.ts`, `src/transport/token.ts`, `specs/001-sdk-core/contracts/errors.md`.
+`src/omni/attachments.ts`, `src/transport/request.ts`, `src/transport/token.ts`, `specs/001-sdk-core/contracts/errors.md`.
 
 ```mermaid
 flowchart LR
@@ -18,6 +19,8 @@ flowchart LR
     opt[bad options or credentials] --> config
     body[body will not serialise] --> request_invalid
     chk["validate/send check fails<br/>(all failing field paths, no values)"] --> request_invalid
+    toobig["body over maxRequestBytes<br/>(attachments by name and size)"] --> request_invalid
+    testflag[send test flag not boolean] --> config
   end
 
   subgraph net["Connection"]
@@ -48,6 +51,7 @@ flowchart LR
     s429[429, strict Retry-After] --> rate_limited
     sother[5xx, 408, other] --> upstream
     shape[2xx shape mismatch] --> schema
+    send2xx[send answer 2xx but not 201] --> upstream
     prodtest["PROD validate answer<br/>without isTest === true"] --> not_dry_run
   end
 
@@ -59,3 +63,7 @@ Green kinds are `retryable: true`; all others are false. Every error carries a f
 `operation`, and `status` when there was a response. Raw vendor text (`faults`, `errors`, `detail`,
 `actionId`, `rawBody`) is non-enumerable. Recognise errors with `isStralforsError()`, which checks
 a `Symbol.for` brand and works across the ESM and CommonJS builds.
+
+Send errors also carry `outcome` and `attachments` (ADR 0012, 0022): `not_sent` for everything
+before the network and for a 4xx answer, `unknown` for any other failure after the token step.
+See [send-sequence.md](send-sequence.md).
