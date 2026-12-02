@@ -116,6 +116,20 @@ const automaticDriftIds = () =>
     .filter((s) => /^- check: automatic\s*$/m.test(s))
     .map((s) => s.split('\n')[0]!.trim());
 
+/** The `- tests:` line of a drift entry, or '' when absent. */
+const driftTestsLine = (id: string) =>
+  readFileSync(new URL('../../docs/drift.md', import.meta.url), 'utf8')
+    .split(/^## /m)
+    .find((s) => s.split('\n')[0]!.trim() === id)
+    ?.match(/^- tests:(.*)$/m)?.[1] ?? '';
+
+/** Automatic drift checks whose passing and failing cases live in their own test file. */
+const COVERED_ELSEWHERE: Record<string, string> = { 'D-LOOKUP-ID-FORMAT': 'test/unit/lookup-checks.test.ts' };
+
+/** Test titles (the string literal passed to `it(...)` or `it.each(...)(...)`) in a repository file. */
+const testTitles = (file: string) =>
+  [...readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').matchAll(/(?:\bit|\))\(\s*(['`])((?:(?!\1).)*)\1/g)].map((m) => m[2]!);
+
 describe('checkSendRequest (FR-008)', () => {
   it('FR-008: a valid invoice request passes', () => {
     expect(() => checkSendRequest('invoices', valid(), OP)).not.toThrow();
@@ -233,14 +247,28 @@ describe('checkSendRequest (FR-008)', () => {
   });
 });
 
+/** An automatic id is covered by CASES here, or by its own file listed on the drift entry with a refusing and an accepting test. */
+const driftCovered = (id: string) => {
+  if (CASES[id]?.pass.length && CASES[id]?.fail.length) return true;
+  const file = COVERED_ELSEWHERE[id];
+  if (file === undefined || !driftTestsLine(id).includes(file)) return false;
+  const titles = testTitles(file).filter((t) => t.includes(id));
+  return titles.some((t) => t.includes('request_invalid')) && titles.some((t) => t.includes('accepted') || t.includes('passes'));
+};
+
 describe('SC-002: automatic drift checks are covered', () => {
   it('SC-002: the drift record marks the actionId and timestamp checks automatic (D-OMNI-MISSING-ACTION-ID, D-OMNI-TIMESTAMP)', () => {
-    expect(automaticDriftIds()).toEqual(expect.arrayContaining(['D-OMNI-MISSING-ACTION-ID', 'D-OMNI-TIMESTAMP']));
+    expect(automaticDriftIds()).toEqual(expect.arrayContaining(['D-OMNI-MISSING-ACTION-ID', 'D-OMNI-TIMESTAMP', 'D-LOOKUP-ID-FORMAT']));
   });
 
-  it('SC-002: every `check: automatic` drift entry has a passing and a failing case in this file', () => {
-    const uncovered = automaticDriftIds().filter((id) => !(CASES[id]?.pass.length && CASES[id]?.fail.length));
-    expect(uncovered).toEqual([]);
+  it('SC-002: every `check: automatic` drift entry has a passing and a failing case', () => {
+    expect(automaticDriftIds().filter((id) => !driftCovered(id))).toEqual([]);
+  });
+
+  it('SC-002: every drift id with cases here or covered elsewhere is marked `check: automatic`', () => {
+    const automatic = new Set(automaticDriftIds());
+    const named = [...Object.keys(CASES).filter((k) => k.startsWith('D-')), ...Object.keys(COVERED_ELSEWHERE)];
+    expect(named.filter((id) => !automatic.has(id))).toEqual([]);
   });
 });
 

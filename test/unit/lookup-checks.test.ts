@@ -177,7 +177,7 @@ describe('lookup result id (Story 5 #8, D-LOOKUP-ID-FORMAT)', () => {
   ];
 
   describe.each(READS)('%s', (op, segment, operation) => {
-    it.each(BAD)(`Story 5 #8: an id that is %s -> request_invalid naming correlationId, nothing sent`, async (_label, id) => {
+    it.each(BAD)(`Story 5 #8, D-LOOKUP-ID-FORMAT: an id that is %s -> request_invalid naming correlationId, nothing sent`, async (_label, id) => {
       server = await startServer(pki);
       const e = narrow(await rejection(client().lookup[op](id as string)), 'request_invalid');
       expect(e.fields).toEqual(['correlationId']);
@@ -188,7 +188,7 @@ describe('lookup result id (Story 5 #8, D-LOOKUP-ID-FORMAT)', () => {
     it.each([
       ['lowercase', randomUUID()],
       ['uppercase', randomUUID().toUpperCase()],
-    ])('Story 5 #8: a %s UUID is accepted and read from its own path', async (_label, id) => {
+    ])('Story 5 #8, D-LOOKUP-ID-FORMAT: a %s UUID is accepted and read from its own path', async (_label, id) => {
       server = await startServer(pki);
       server.route(`GET ${LOOKUP}/${segment}/${id}`, (_q, res) => json(res, 404, { message: 'not found' }));
       await client().lookup[op](id).catch(() => undefined);
