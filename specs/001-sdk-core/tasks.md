@@ -182,6 +182,7 @@ to violations; no planted id leaks.
 - [X] T060 [P] [US3] Write tests in test/unit/request-size.test.ts for data-model.md ClientOptions.maxRequestBytes (FR-042): off by default; over the limit → `request_invalid` naming largest attachments, no request; the same limit applies to `validate` for invoices and letters (FR-042, phase-04 audit)
 - [X] T061 [P] [US3] Write type tests in test/types/send.test-d.ts: `send` returns `SendReceipt`; send errors expose `outcome` and `attachments` (FR-031)
 - [X] T062 [P] [US3] Write unit tests in test/unit/format.test.ts for FR-015 and FR-038: `formatTimestamp` gives `YYYY-MM-DDTHH:mm:ssZ` (literal Z, no ms); `pdfAttachment` returns object, sha256 and size, and its sha256 equals the receipt digest for the same bytes (Story 3 #7)
+- [ ] T062a [US3] Phase-05 audit gaps in test/integration/send.test.ts and test/integration/transport.test.ts: a 2xx send answer other than 201 is not a receipt (`upstream`, outcome `unknown`, FR-009); send `RequestEvent.attachments` equals the receipt digests (data-model.md RequestEvent, R19); one object referenced twice in the body; abort, timeout or token-endpoint failure during the token step gives `not_sent`; request.ts survivors
 
 ### Implementation (implementer)
 
@@ -189,10 +190,12 @@ to violations; no planted id leaks.
 - [X] T064 [P] [US3] Implement attachment digesting (SHA-256 and decoded size of every embeddedDocumentBinaryObject.value) in src/omni/attachments.ts, per data-model.md AttachmentDigest and research R19
 - [X] T065 [US3] Implement `send` (no replay, body-sent tracking for outcome, receipt, `maxRequestBytes`, `test` flag path) in src/omni/documents.ts (depends on T064), per data-model.md SendReceipt and contracts/errors.md "Send outcome"; apply the same `maxRequestBytes` check in `validate` (FR-042, phase-04 audit)
 - [X] T066 [P] [US3] Add drift entries D-OMNI-DUPLICATE-WINDOW (35/7 days, test-flag sends included), D-OMNI-PROD-TEST-FLAG-REAL, D-OMNI-SEND-NO-ID to docs/drift.md
+- [ ] T066a [US3] Accept only 201 as a send receipt (FR-009) and fix D-OMNI-SEND-NO-ID; add `attachments` to send RequestEvents; cite D-OMNI-DUPLICATE-WINDOW in src/errors/map.ts
+- [ ] T066b Build: emit one declaration bundle per entry point (or allow and name the shared chunk) so helpers can import public types; then make `pdfAttachment` return the contract's `EmbeddedDocumentBinaryObject` type (contracts/public-api.md); must land before phase 06 helpers
 
 ### Audit and records
 
-- [ ] T067 [US3] Phase-auditor: audit phase-05 into specs/001-sdk-core/audits/phase-05.md (mutation on src/omni/attachments.ts and the send outcome logic)
+- [X] T067 [US3] Phase-auditor: audit phase-05 into specs/001-sdk-core/audits/phase-05.md (mutation on src/omni/attachments.ts and the send outcome logic)
 - [ ] T068 [US3] ADR-writer: record send outcome model, receipt and no-storage decisions; finalise the send-sequence diagram
 
 **Checkpoint**: P1 complete — authenticate, read, validate and send.
