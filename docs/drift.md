@@ -123,3 +123,58 @@ Each entry has a `check:` field:
   the document as given. It is a shape reference; the SDK never uses it to fill a request.
 - tests: test/integration/omni-reads.test.ts
 - check: none
+
+## D-OMNI-MISSING-ACTION-ID
+
+- documented: `actionId` is a required UUID naming the agreement.
+- observed: validate checks the agreement before the body. A request without `actionId` is not
+  refused as malformed; the server fills in a random id and answers 404 agreement not found, so the
+  caller is told about a wrong agreement instead of a missing field.
+- SDK handling: validate and send refuse a missing or non-UUID `actionId` locally with
+  `request_invalid` naming `actionId`, before any request.
+- tests: test/unit/omni-checks.test.ts, test/integration/validate.test.ts
+- check: automatic
+
+## D-OMNI-TIMESTAMP
+
+- documented: the header `timeStamp` is a string in `yyyy-MM-ddTHH:mm:ssZ` form.
+- observed: only that exact form is accepted: a literal `Z`, no milliseconds, no offset.
+  `Date.toISOString()` output (with milliseconds) is refused. Date fields accept `YYYY-MM-DD` only.
+- SDK handling: validate and send refuse any other header timestamp, and any body date field typed
+  `IsoDate` that is not `YYYY-MM-DD`, with `request_invalid` naming the field.
+- tests: test/unit/omni-checks.test.ts
+- check: automatic
+
+## D-OMNI-DRYRUN-RESERVES-ID
+
+- documented: validate checks a document without creating anything.
+- observed: the server reserves every consignment id it receives, dry runs included, so a later
+  real send with the same consignment id and agreement can be refused as a duplicate.
+- SDK handling: validate never sends the caller's consignment id. It sends a freshly generated
+  throw-away id and reports it as `consignmentIdUsed`; the caller's request object is not changed.
+- tests: test/integration/validate.test.ts
+- check: none
+
+## D-OMNI-LAYERED-FAULTS
+
+- documented: validate reports the faults of a document.
+- observed: faults are reported in layers. A document with gaps in its header gets only the header
+  faults; the body, template and attachment faults appear on a later call once the header is fixed.
+  One clean-looking fault list does not mean the rest of the document is valid.
+- SDK handling: `validation_failed` reports the faults of one answer as given. Only a validate
+  that resolves proves the document passes; the optional rule-tree helper can find more faults
+  before the first call.
+- tests: none; faults are passed through as given (see D-OMNI-FAULT-PARAMS)
+- check: rule-tree
+
+## D-OMNI-ENGINE-EXCEPTION
+
+- documented: each fault names the rule the document breaks.
+- observed: when the vendor's rule engine fails while evaluating a rule (for example on a missing
+  object it expected), the fault's criteria end with an `Unexpected error occurred ...` exception
+  text, which may embed request identifiers. The fault reflects an engine failure, not
+  necessarily a broken rule.
+- SDK handling: the exception text is removed from `criteria` and the violation is flagged
+  `serverFault: true` (see D-OMNI-FAULT-PARAMS); the raw faults stay non-enumerable.
+- tests: test/unit/errors.map.test.ts, test/integration/validate.test.ts
+- check: mapping

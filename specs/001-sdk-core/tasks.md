@@ -155,10 +155,10 @@ to violations; no planted id leaks.
 
 ### Implementation (implementer)
 
-- [ ] T054 [P] [US2] Implement the automatic checks in src/omni/checks.ts, per data-model.md SendRequest.actionId, SendRequest.consignmentId, DocumentHeader.timeStamp and the IsoDate fields of Invoice
-- [ ] T055 [US2] Implement `validate` (dry-run only, throw-away consignment id, `not_dry_run` on PROD) in src/omni/documents.ts and its result schema in src/schemas/omni.ts (depends on T054), per data-model.md ValidateResult
-- [ ] T055a [P] [US2] Complete the hand-written v2 document types in src/types/omni.ts and remove the index signature, per FR-036 (phase-03 audit)
-- [ ] T056 [P] [US2] Add drift entries D-OMNI-MISSING-ACTION-ID, D-OMNI-TIMESTAMP, D-OMNI-DRYRUN-RESERVES-ID, D-OMNI-LAYERED-FAULTS, D-OMNI-ENGINE-EXCEPTION to docs/drift.md
+- [X] T054 [P] [US2] Implement the automatic checks in src/omni/checks.ts, per data-model.md SendRequest.actionId, SendRequest.consignmentId, DocumentHeader.timeStamp and the IsoDate fields of Invoice
+- [X] T055 [US2] Implement `validate` (dry-run only, throw-away consignment id, `not_dry_run` on PROD) in src/omni/documents.ts and its result schema in src/schemas/omni.ts (depends on T054), per data-model.md ValidateResult
+- [X] T055a [P] [US2] Complete the hand-written v2 document types in src/types/omni.ts and remove the index signature, per FR-036 (phase-03 audit)
+- [X] T056 [P] [US2] Add drift entries D-OMNI-MISSING-ACTION-ID, D-OMNI-TIMESTAMP, D-OMNI-DRYRUN-RESERVES-ID, D-OMNI-LAYERED-FAULTS, D-OMNI-ENGINE-EXCEPTION to docs/drift.md
 
 ### Audit and records
 

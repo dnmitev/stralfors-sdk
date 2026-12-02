@@ -59,8 +59,8 @@ export function createClient(options: ClientOptions): StralforsClient {
     close: () => (closing ??= current.transport.close()),
     omni: {
       apiInfo: (opts) => request({ operation: 'omni.apiInfo', method: 'GET', path: ENDPOINTS.omni.apiInfo, schema: apiInfoSchema }, opts),
-      invoices: omniDocuments(request, 'invoices', { document: invoiceDocumentSchema, templates: templatesSchema }),
-      letters: omniDocuments(request, 'letters', { document: letterDocumentSchema, templates: templatesSchema }),
+      invoices: omniDocuments(request, 'invoices', resolved.environment, { document: invoiceDocumentSchema, templates: templatesSchema }),
+      letters: omniDocuments(request, 'letters', resolved.environment, { document: letterDocumentSchema, templates: templatesSchema }),
     },
   };
 }

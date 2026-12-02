@@ -19,3 +19,8 @@ export const templatesSchema: z.ZodType<InvoiceTemplate[]> = z.array(
 const part = z.looseObject({});
 export const invoiceDocumentSchema = z.looseObject({ documentHeader: part, invoice: part }) as z.ZodType<InvoiceDocument>;
 export const letterDocumentSchema = z.looseObject({ documentHeader: part, letter: part }) as z.ZodType<LetterDocument>;
+
+/** Validate answer; empty on some answers. `isTest` is read strictly by validate (FR-006). */
+export const validateAnswerSchema = z
+  .looseObject({ guid: z.string().optional(), isTest: z.unknown().optional(), document: z.looseObject({}).optional() })
+  .optional();

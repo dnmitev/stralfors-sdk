@@ -5,6 +5,66 @@
 ```ts
 
 // @public
+export interface AdditionalDocumentReference {
+    // (undocumented)
+    attachment?: Attachment;
+    // (undocumented)
+    documentType?: string;
+    // (undocumented)
+    id?: SchemeId;
+}
+
+// @public
+export interface Address {
+    // (undocumented)
+    additionalStreetName?: string;
+    // (undocumented)
+    addressLine?: {
+        line?: string[];
+    };
+    // (undocumented)
+    cityName?: string;
+    // (undocumented)
+    country?: {
+        identificationCode?: string;
+    };
+    // (undocumented)
+    id?: string;
+    // (undocumented)
+    postalZone?: string;
+    // (undocumented)
+    postbox?: string;
+    // (undocumented)
+    streetName?: string;
+}
+
+// @public
+export interface AllowanceCharge {
+    // (undocumented)
+    allowanceChargeReason?: string;
+    // (undocumented)
+    allowanceChargeReasonCode?: string;
+    // (undocumented)
+    amount?: Amount;
+    // (undocumented)
+    baseAmount?: Amount;
+    // (undocumented)
+    chargeIndicator?: boolean;
+    // (undocumented)
+    multiplierFactorNumeric?: string;
+    // (undocumented)
+    taxCategory?: TaxCategory;
+}
+
+// @public
+export interface Amount {
+    // (undocumented)
+    currencyId?: string;
+    // (undocumented)
+    value?: number;
+}
+
+// @public
 export const API_LIFECYCLE_STATES: readonly ["active", "deprecated", "retired"];
 
 // @public
@@ -19,6 +79,20 @@ export interface ApiInfo {
 
 // @public
 export type ApiLifecycle = 'active' | 'deprecated' | 'retired' | (string & {});
+
+// @public
+export interface Attachment {
+    // (undocumented)
+    embeddedDocumentBinaryObject?: {
+        filename?: string;
+        mimeCode?: string;
+        value?: string;
+    };
+    // (undocumented)
+    externalReference?: {
+        uRI?: string;
+    };
+}
 
 // @public
 export const BASE_URLS: {
@@ -44,6 +118,103 @@ export interface ChannelList {
 }
 
 // @public
+export interface ChannelMetadata {
+    // (undocumented)
+    custom?: CustomMetadata;
+    // (undocumented)
+    digipost?: {
+        deliveryDue?: string;
+        digipostAddress?: string;
+        subject?: string;
+        clientReference?: string;
+        debtCollection?: {
+            deadline?: string;
+            buttonText?: string;
+            description?: string;
+            targetUrl?: string;
+        };
+    };
+    // (undocumented)
+    eBrevWeMail?: {
+        deliveryDue?: string;
+        enclosure?: Enclosures;
+        color?: boolean;
+        duplex?: boolean; /** `POSTAL_CLASSES` */
+        postalClass?: string;
+    };
+    // (undocumented)
+    edi?: {
+        senderEdiAddressId?: SchemeId;
+    };
+    // (undocumented)
+    eInvoice?: {
+        deliveryDue?: string;
+        coAdress?: string;
+        stralforsBankAgreement?: boolean;
+        additionalLookupParameters?: {
+            firstName?: string;
+            lastName?: string;
+            eInvoiceAddress?: string;
+            birthdate?: string;
+            telephone?: string;
+            electronicMail?: string;
+            additionalStreetName?: string;
+            postalZone?: string;
+        };
+    };
+    // (undocumented)
+    eMail?: EmailMetadata;
+    // (undocumented)
+    kivra?: KivraMetadata;
+    // (undocumented)
+    minaMeddelanden?: {
+        contentType?: string;
+        recipient?: string;
+        subject?: string;
+        messageBody?: string;
+        attachmentFileName?: string;
+        language?: string;
+        deliveryDue?: string;
+        invoiceInfo?: {
+            dueDate?: string;
+            totalAmount?: Amount;
+            paymentMethod?: string;
+            account?: string;
+            paymentReference?: string;
+        };
+        supportInfo?: {
+            text?: string;
+            URL?: string;
+            phoneNumber?: string;
+            emailAddress?: string;
+        };
+    };
+    // (undocumented)
+    physicalMail?: {
+        deliveryDue?: string;
+        printLocation?: string;
+        color?: boolean;
+        duplex?: boolean;
+        postalClass?: string;
+        distributor?: string;
+        enclosure?: Enclosures;
+        printReference?: string;
+        coEnvelopingId?: string;
+        printInstructions?: string;
+    };
+    // (undocumented)
+    sms?: {
+        deliveryDue?: string;
+        message?: string;
+    };
+    // (undocumented)
+    weMailNO?: {
+        deliveryDue?: string;
+        color?: boolean;
+    };
+}
+
+// @public
 export interface ClientOptions {
     baseUrl?: string;
     ca?: string | Uint8Array;
@@ -54,6 +225,18 @@ export interface ClientOptions {
     maxRequestBytes?: number;
     onEvent?: (event: RequestEvent) => void;
     timeoutMs?: number;
+}
+
+// @public
+export interface Contact {
+    // (undocumented)
+    electronicMail?: string;
+    // (undocumented)
+    name?: string;
+    // (undocumented)
+    telefax?: string;
+    // (undocumented)
+    telephone?: string;
 }
 
 // @public
@@ -71,17 +254,32 @@ export interface Credentials {
 }
 
 // @public
+export interface CustomMetadata {
+    // (undocumented)
+    purpose?: string;
+}
+
+// @public
 export interface DocumentHeader {
     // (undocumented)
-    [field: string]: unknown;
-    channelMetadata?: Partial<Record<OmniChannelName, Record<string, unknown>>>;
+    channelMetadata?: ChannelMetadata;
     channelPriority?: OmniChannelName[];
     customData?: {
         key: string;
         value: string;
     }[];
+    // (undocumented)
+    internalCustomer?: {
+        internalCustomerNr?: string;
+        customerName?: string;
+    };
     sTT?: {
         externalDocId?: string;
+    };
+    // (undocumented)
+    subCustomer?: {
+        subcustomerNr?: string;
+        subcustomerName?: string;
     };
     // (undocumented)
     templateParameter?: TemplateParameter;
@@ -90,6 +288,38 @@ export interface DocumentHeader {
 
 // @public
 export type DocumentType = 'invoices' | 'letters';
+
+// @public
+export interface EmailMetadata {
+    // (undocumented)
+    deliveryDue?: string;
+    // (undocumented)
+    emailBody?: string;
+    // (undocumented)
+    emailSignatureFileName?: string;
+    // (undocumented)
+    emailSignatureText?: string;
+    // (undocumented)
+    subject?: string;
+    // (undocumented)
+    template?: {
+        standardId?: number;
+    };
+    // (undocumented)
+    useLayoutAsAttachment?: boolean;
+}
+
+// @public
+export interface Enclosures {
+    // (undocumented)
+    enclosure1?: boolean;
+    // (undocumented)
+    enclosure2?: boolean;
+    // (undocumented)
+    enclosure3?: boolean;
+    // (undocumented)
+    enclosure4?: boolean;
+}
 
 // @public
 export const ENDPOINTS: Readonly<{
@@ -129,13 +359,99 @@ export const ENDPOINTS: Readonly<{
 export const ERROR_KINDS: readonly StralforsErrorKind[];
 
 // @public
+export interface IdRef {
+    // (undocumented)
+    id?: string;
+}
+
+// @public
 export interface Invoice {
     // (undocumented)
-    [field: string]: unknown;
+    accountingCost?: string;
     // (undocumented)
+    accountingCustomerParty?: Party;
+    // (undocumented)
+    accountingSupplierParty?: Party;
+    // (undocumented)
+    additionalDocumentReference?: AdditionalDocumentReference[];
+    // (undocumented)
+    allowanceCharge?: AllowanceCharge[];
+    // (undocumented)
+    billingReference?: {
+        invoiceDocumentReference?: IdRef;
+    }[];
+    // (undocumented)
+    buyerCustomerParty?: Party;
+    // (undocumented)
+    buyerReference?: string;
+    // (undocumented)
+    contractDocumentReference?: IdRef;
+    // (undocumented)
+    delivery?: {
+        actualDeliveryDate?: IsoDate;
+        actualDeliveryTime?: string;
+        deliveryAddress?: Address;
+        deliveryParty?: {
+            partyName?: {
+                name?: string;
+            };
+        };
+    };
+    // (undocumented)
+    deliveryTerms?: {
+        specialTerms?: string[];
+    };
+    // (undocumented)
+    despatchDocumentReference?: {
+        id?: string;
+        documentType?: string;
+    };
+    // (undocumented)
+    documentCurrencyCode?: string;
+    // (undocumented)
+    id?: string;
+    // (undocumented)
+    invoiceContentTypeCode?: string;
+    // (undocumented)
+    invoiceLine?: InvoiceLine[];
+    // (undocumented)
+    invoicePeriod?: Period;
     invoiceTypeCode?: string;
     // (undocumented)
-    issueDate?: string;
+    issueDate?: IsoDate;
+    // (undocumented)
+    legalMonetaryTotal?: LegalMonetaryTotal;
+    // (undocumented)
+    note?: string;
+    // (undocumented)
+    orderReference?: IdRef;
+    // (undocumented)
+    payeeParty?: PayeeParty;
+    // (undocumented)
+    paymentMeans?: PaymentMeans[];
+    // (undocumented)
+    paymentTerms?: PaymentTerms;
+    // (undocumented)
+    projectReference?: IdRef;
+    // (undocumented)
+    sellerSupplierParty?: Party & {
+        accountingContact?: Contact;
+    };
+    // (undocumented)
+    taxCurrencyCode?: string;
+    // (undocumented)
+    taxExchangeRate?: {
+        sourceCurrencyCode?: string;
+        targetCurrencyCode?: string;
+        calculationRate?: number;
+        date?: IsoDate;
+    };
+    // (undocumented)
+    taxPointDate?: IsoDate;
+    // (undocumented)
+    taxRepresentativeParty?: Party;
+    // (undocumented)
+    taxTotal?: TaxTotal[];
 }
 
 // @public
@@ -150,6 +466,90 @@ export interface InvoiceDocument {
 }
 
 // @public
+export interface InvoiceLine {
+    // (undocumented)
+    accountingCost?: number;
+    // (undocumented)
+    allowanceCharge?: AllowanceCharge[];
+    // (undocumented)
+    consumptionPoint?: {
+        id?: SchemeId;
+        description?: string;
+        utilityMeter?: {
+            meterReading?: MeterReading;
+        };
+    }[];
+    // (undocumented)
+    creditReasonCode?: string;
+    // (undocumented)
+    delivery?: {
+        actualDeliveryDate?: IsoDate;
+        actualDeliveryTime?: string;
+    };
+    // (undocumented)
+    deliveryPeriod?: Period;
+    // (undocumented)
+    despatchLineReference?: {
+        lineId?: string;
+        documentReference?: {
+            id?: SchemeId;
+        };
+    };
+    // (undocumented)
+    documentReference?: {
+        id?: SchemeId;
+    }[];
+    // (undocumented)
+    id?: number;
+    // (undocumented)
+    invoicedQuantity?: Quantity;
+    // (undocumented)
+    invoicePeriod?: Period;
+    // (undocumented)
+    item?: Item;
+    // (undocumented)
+    lineExtensionAmount?: Amount;
+    // (undocumented)
+    meter?: {
+        meterReading?: MeterReading;
+    };
+    // (undocumented)
+    note?: {
+        value?: string;
+        qualifier?: string;
+    };
+    // (undocumented)
+    orderLineReference?: {
+        lineId?: string;
+        orderReference?: IdRef;
+    };
+    // (undocumented)
+    originatorParty?: {
+        partyIdentification?: {
+            id?: SchemeId;
+        };
+        partyName?: {
+            name?: string;
+        };
+        postalAddress?: Address;
+    };
+    // (undocumented)
+    price?: {
+        priceAmount?: Amount;
+        baseQuantity?: Quantity;
+        priceTypeCode?: string;
+        priceType?: string;
+        priceChangeReason?: string;
+    };
+    // (undocumented)
+    taxExclusiveAmount?: Amount;
+    // (undocumented)
+    taxInclusiveAmount?: Amount;
+    // (undocumented)
+    taxTotal?: TaxTotal[];
+}
+
+// @public
 export interface InvoiceTemplate {
     // (undocumented)
     standardId?: number | undefined;
@@ -160,12 +560,119 @@ export interface InvoiceTemplate {
 }
 
 // @public
+export type IsoDate = string;
+
+// @public
 export function isStralforsError(e: unknown): e is StralforsError;
+
+// @public
+export interface Item {
+    // (undocumented)
+    additionalItemProperty?: {
+        name?: string;
+        value?: string;
+    }[];
+    // (undocumented)
+    buyersItemIdentification?: IdRef;
+    // (undocumented)
+    classifiedTaxCategory?: TaxCategory;
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    manufacturorParty?: {
+        name?: {
+            name?: string;
+        };
+        legalInformation?: PartyLegalEntity;
+    };
+    // (undocumented)
+    name?: string;
+    // (undocumented)
+    sellersItemIdentification?: IdRef;
+    // (undocumented)
+    standardItemIdentification?: {
+        id?: SchemeId;
+    };
+}
+
+// @public
+export interface KivraMetadata {
+    // (undocumented)
+    booking?: {
+        title?: string;
+        startTime?: string;
+        endTime?: string;
+        location?: string;
+        description?: string;
+        infoURL?: string;
+    };
+    // (undocumented)
+    deliveryDue?: string;
+    // (undocumented)
+    inviteResearch?: {
+        surveyName?: string;
+        vatNumber?: string;
+        expiresAt?: string;
+        description?: string;
+        uri?: string;
+        title?: string;
+    };
+    // (undocumented)
+    multiplePaymentOptions?: {
+        amount?: number;
+        title?: string;
+        reference?: string;
+        dueDate?: string;
+        description?: string;
+        iconId?: string;
+    }[];
+    // (undocumented)
+    payable?: boolean;
+    // (undocumented)
+    retain?: boolean;
+    // (undocumented)
+    subject?: string;
+    // (undocumented)
+    swishAlias?: string;
+}
+
+// @public
+export interface LegalMonetaryTotal {
+    // (undocumented)
+    allowanceTotalAmount?: Amount;
+    // (undocumented)
+    chargeTotalAmount?: Amount;
+    // (undocumented)
+    lineExtensionAmount?: Amount;
+    // (undocumented)
+    minimumAmount?: Amount;
+    // (undocumented)
+    payableAmount?: Amount;
+    // (undocumented)
+    payableRoundingAmount?: Amount;
+    // (undocumented)
+    prepaidAmount?: Amount;
+    // (undocumented)
+    taxExclusiveAmount?: Amount;
+    // (undocumented)
+    taxInclusiveAmount?: Amount;
+}
 
 // @public
 export interface Letter {
     // (undocumented)
-    [field: string]: unknown;
+    additionalReference?: AdditionalDocumentReference[];
+    // (undocumented)
+    id?: string;
+    // (undocumented)
+    issueDate?: IsoDate;
+    // (undocumented)
+    projectReference?: IdRef;
+    // (undocumented)
+    receiverParty?: Party;
+    // (undocumented)
+    senderParty?: Party;
+    TypeCode?: string;
 }
 
 // @public
@@ -186,6 +693,22 @@ export const LOOKUP_CHANNELS: readonly ["Kivra", "Billo", "eInvoiceB2C", "eInvoi
 export type LookupChannel = (typeof LOOKUP_CHANNELS)[number];
 
 // @public
+export interface MeterReading {
+    // (undocumented)
+    deliveredQuantity?: Quantity;
+    // (undocumented)
+    estimatedConsumedQuantity?: Quantity;
+    // (undocumented)
+    latestMeterQuantity?: Quantity;
+    // (undocumented)
+    latestMeterReadingDate?: IsoDate;
+    // (undocumented)
+    previousMeterQuantity?: Quantity;
+    // (undocumented)
+    previousMeterReadingDate?: IsoDate;
+}
+
+// @public
 export const OMNI_CHANNELS: readonly ["Print", "MinaMeddelanden", "Kivra", "Custom", "PFP", "eArchive", "eInvoice", "eBrev", "eBrevWeMail", "eMail", "eBoks", "SMS", "DynCom", "EDI", "WeMailNO", "Digipost", "Vipps", "MobileInvoice", "MobilePay", "MobilePayID", "ValidationErrors", "Avy", "WPS", "PhysicalMail", "PaymentService", "AvtaleGiro"];
 
 // @public
@@ -203,10 +726,111 @@ export interface OmniDocumentApi<D, T> {
     }, opts?: CallOptions): Promise<D>;
     // (undocumented)
     templates(opts?: CallOptions): Promise<T[]>;
+    validate(req: SendRequest<D>, opts?: CallOptions): Promise<ValidateResult>;
+}
+
+// @public
+export interface Party {
+    // (undocumented)
+    contact?: Contact;
+    // (undocumented)
+    endpointId?: SchemeId;
+    // (undocumented)
+    partyIdentification?: {
+        id?: SchemeId;
+    }[];
+    // (undocumented)
+    partyLegalEntity?: PartyLegalEntity;
+    // (undocumented)
+    partyName?: {
+        name?: string;
+    }[];
+    // (undocumented)
+    partyTaxScheme?: PartyTaxScheme;
+    // (undocumented)
+    postalAddress?: Address;
+}
+
+// @public
+export interface PartyLegalEntity {
+    // (undocumented)
+    companyId?: SchemeId;
+    // (undocumented)
+    exemptionReason?: string;
+    // (undocumented)
+    registrationAddress?: {
+        cityName?: string;
+        country?: {
+            identificationCode?: string;
+        };
+    };
+    // (undocumented)
+    registrationName?: string;
+}
+
+// @public
+export interface PartyTaxScheme {
+    // (undocumented)
+    companyId?: SchemeId;
+    // (undocumented)
+    taxScheme?: IdRef;
+}
+
+// @public
+export interface PayeeParty {
+    // (undocumented)
+    contact?: Contact;
+    // (undocumented)
+    partyIdentification?: {
+        id?: SchemeId;
+    };
+    // (undocumented)
+    partyLegalEntity?: PartyLegalEntity;
+    // (undocumented)
+    partyName?: {
+        name?: string;
+    }[];
+    // (undocumented)
+    partyTaxScheme?: PartyTaxScheme;
+    // (undocumented)
+    postalAddress?: Address;
 }
 
 // @public
 export const PAYMENT_MEANS_CODES: readonly ["2", "3", "30", "31", "49", "59"];
+
+// @public
+export interface PaymentMeans {
+    // (undocumented)
+    payeeFinancialAccount?: {
+        id?: SchemeId;
+        accountHolderName?: string[];
+        financialInstitutionBranch?: {
+            name?: string;
+            financialInstitution?: {
+                id?: SchemeId;
+            };
+        };
+    };
+    // (undocumented)
+    paymentDueDate?: IsoDate;
+    // (undocumented)
+    paymentId?: string;
+    // (undocumented)
+    paymentMeansCode?: string;
+}
+
+// @public
+export interface PaymentTerms {
+    // (undocumented)
+    collectionFeeAmount?: string;
+    // (undocumented)
+    note?: string;
+    // (undocumented)
+    penaltyAmount?: string;
+    // (undocumented)
+    penaltySurchargePercent?: number;
+}
 
 // @public
 export type PemSource = {
@@ -214,7 +838,27 @@ export type PemSource = {
 } | string | Uint8Array;
 
 // @public
+export interface Period {
+    // (undocumented)
+    endDate?: IsoDate;
+    // (undocumented)
+    endTime?: string;
+    // (undocumented)
+    startDate?: IsoDate;
+    // (undocumented)
+    startTime?: string;
+}
+
+// @public
 export const POSTAL_CLASSES: readonly ["A", "B", "Q"];
+
+// @public
+export interface Quantity {
+    // (undocumented)
+    unitCode?: string;
+    // (undocumented)
+    value?: number;
+}
 
 // @public
 export interface RequestEvent {
@@ -236,6 +880,22 @@ export const SCHEME_IDS: Readonly<{
     readonly financialInstitution: readonly ["BIC"];
     readonly documentReference: readonly ["ANP", "VN", "ACD", "IT", "AVE", "AVP"];
 }>;
+
+// @public
+export interface SchemeId {
+    // (undocumented)
+    schemeId?: string;
+    // (undocumented)
+    value?: string;
+}
+
+// @public
+export interface SendRequest<D> {
+    actionId: string;
+    consignmentId: string;
+    // (undocumented)
+    document: D;
+}
 
 // @public
 export interface StralforsClient {
@@ -332,11 +992,41 @@ export type StralforsErrorInit<K extends StralforsErrorKind = StralforsErrorKind
 export type StralforsErrorKind = 'config' | 'tls' | 'auth' | 'forbidden' | 'agreement_not_found' | 'route_not_found' | 'bad_request' | 'validation_failed' | 'conflict' | 'rate_limited' | 'upstream' | 'timeout' | 'too_large' | 'schema' | 'token_format' | 'request_invalid' | 'not_dry_run' | 'cancelled';
 
 // @public
+export interface TaxCategory {
+    // (undocumented)
+    id?: string;
+    // (undocumented)
+    percent?: number;
+    // (undocumented)
+    taxExemptionReason?: string;
+    // (undocumented)
+    taxScheme?: IdRef;
+}
+
+// @public
+export interface TaxTotal {
+    // (undocumented)
+    roundingAmount?: Amount;
+    // (undocumented)
+    taxAmount?: Amount;
+    // (undocumented)
+    taxSubtotal?: {
+        taxableAmount?: Amount;
+        taxAmount?: Amount;
+        transactionCurrencyTaxAmount?: Amount;
+        taxCategory?: TaxCategory;
+    }[];
+}
+
+// @public
 export const TEMPLATE_STANDARD_IDS: readonly [0, 2, 3];
 
 // @public
 export type TemplateParameter = {
     logotype?: string;
+    layoutId?: number;
+    invoiceHeaderText?: string;
+    headerTextDescription?: string;
 } & ({
     standardId?: 0 | 2 | 3;
     customId?: never;
@@ -347,6 +1037,17 @@ export type TemplateParameter = {
 
 // @public
 export const TRACKING_STATUSES: readonly ["Registered", "RegisteredInFile", "Processing", "Test", "PrintFileCreated", "ProductionFileCreated", "Delivered", "VerifiedDelivered", "Opened", "PaymentRegistered", "PaymentRejected", "PaymentLinkOpened", "PaymentCancelled", "PaymentOpened", "ApprovedForPayment", "Paid", "FeedbackReceived", "Rejected", "Cancelled", "Deleted", "Error", "FileEmpty", "ValidationFailed"];
+
+// @public
+export interface ValidateResult {
+    consignmentIdUsed: string;
+    document?: object | undefined;
+    // (undocumented)
+    guid?: string | undefined;
+    isTest?: boolean | undefined;
+    // (undocumented)
+    ok: true;
+}
 
 // @public
 export const VERSION: string;

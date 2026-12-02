@@ -34,14 +34,352 @@ export interface InvoiceTemplate {
 /** A letter layout; unknown fields are kept. */
 export type LetterLayout = InvoiceTemplate;
 
-/** Template choice of a document: a standard template or a customer template, not both. */
-export type TemplateParameter = { logotype?: string } & (
-  | { standardId?: 0 | 2 | 3; customId?: never }
-  | { customId: string; standardId?: never }
-);
+/** A calendar date, `YYYY-MM-DD` (checked before validate and send, FR-008). */
+export type IsoDate = string;
 
-// ponytail: header and bodies name the fields the SDK checks; other v2 fields pass through the
-// index signature untyped. Type them out (FR-036) as the checks and helpers reach them.
+/**
+ * Template choice of a document: a standard template or a customer template, not both.
+ * `layoutId` applies to letters.
+ */
+export type TemplateParameter = {
+  logotype?: string;
+  layoutId?: number;
+  invoiceHeaderText?: string;
+  headerTextDescription?: string;
+} & ({ standardId?: 0 | 2 | 3; customId?: never } | { customId: string; standardId?: never });
+
+/** An identifier with its scheme, for example an organisation number or an account. */
+export interface SchemeId {
+  schemeId?: string;
+  value?: string;
+}
+
+/** A plain identifier. */
+export interface IdRef {
+  id?: string;
+}
+
+/** A monetary amount. */
+export interface Amount {
+  value?: number;
+  currencyId?: string;
+}
+
+/** A quantity with its unit code. */
+export interface Quantity {
+  value?: number;
+  unitCode?: string;
+}
+
+/** A postal address. */
+export interface Address {
+  id?: string;
+  streetName?: string;
+  additionalStreetName?: string;
+  postbox?: string;
+  postalZone?: string;
+  cityName?: string;
+  country?: { identificationCode?: string };
+  addressLine?: { line?: string[] };
+}
+
+/** A contact person or desk. */
+export interface Contact {
+  name?: string;
+  telephone?: string;
+  telefax?: string;
+  electronicMail?: string;
+}
+
+/** Legal registration of a party. */
+export interface PartyLegalEntity {
+  companyId?: SchemeId;
+  registrationName?: string;
+  registrationAddress?: { cityName?: string; country?: { identificationCode?: string } };
+  exemptionReason?: string;
+}
+
+/** Tax registration of a party. */
+export interface PartyTaxScheme {
+  companyId?: SchemeId;
+  taxScheme?: IdRef;
+}
+
+/** A party of an invoice or a letter. */
+export interface Party {
+  endpointId?: SchemeId;
+  partyIdentification?: { id?: SchemeId }[];
+  partyName?: { name?: string }[];
+  postalAddress?: Address;
+  partyTaxScheme?: PartyTaxScheme;
+  partyLegalEntity?: PartyLegalEntity;
+  contact?: Contact;
+}
+
+/** The payee when it differs from the supplier. */
+export interface PayeeParty {
+  partyIdentification?: { id?: SchemeId };
+  partyName?: { name?: string }[];
+  postalAddress?: Address;
+  partyTaxScheme?: PartyTaxScheme;
+  partyLegalEntity?: PartyLegalEntity;
+  contact?: Contact;
+}
+
+/** A start and end date or time. */
+export interface Period {
+  startDate?: IsoDate;
+  startTime?: string;
+  endDate?: IsoDate;
+  endTime?: string;
+}
+
+/** An attachment: embedded content or an external reference. */
+export interface Attachment {
+  embeddedDocumentBinaryObject?: {
+    filename?: string;
+    mimeCode?: string;
+    /** base64 content */
+    value?: string;
+  };
+  externalReference?: { uRI?: string };
+}
+
+/** A referenced or attached document. */
+export interface AdditionalDocumentReference {
+  id?: SchemeId;
+  documentType?: string;
+  attachment?: Attachment;
+}
+
+/** A tax category with its rate. */
+export interface TaxCategory {
+  id?: string;
+  percent?: number;
+  taxExemptionReason?: string;
+  taxScheme?: IdRef;
+}
+
+/** An allowance (discount) or a charge. */
+export interface AllowanceCharge {
+  chargeIndicator?: boolean;
+  allowanceChargeReasonCode?: string;
+  allowanceChargeReason?: string;
+  multiplierFactorNumeric?: string;
+  amount?: Amount;
+  baseAmount?: Amount;
+  taxCategory?: TaxCategory;
+}
+
+/** Tax total with its subtotals per category. */
+export interface TaxTotal {
+  taxAmount?: Amount;
+  roundingAmount?: Amount;
+  taxSubtotal?: {
+    taxableAmount?: Amount;
+    taxAmount?: Amount;
+    transactionCurrencyTaxAmount?: Amount;
+    taxCategory?: TaxCategory;
+  }[];
+}
+
+/** Document-level monetary totals. */
+export interface LegalMonetaryTotal {
+  lineExtensionAmount?: Amount;
+  taxExclusiveAmount?: Amount;
+  taxInclusiveAmount?: Amount;
+  allowanceTotalAmount?: Amount;
+  chargeTotalAmount?: Amount;
+  prepaidAmount?: Amount;
+  payableRoundingAmount?: Amount;
+  payableAmount?: Amount;
+  minimumAmount?: Amount;
+}
+
+/** How the invoice is paid; codes in `PAYMENT_MEANS_CODES`. */
+export interface PaymentMeans {
+  paymentMeansCode?: string;
+  paymentDueDate?: IsoDate;
+  paymentId?: string;
+  payeeFinancialAccount?: {
+    /** scheme ids in `SCHEME_IDS.account` */
+    id?: SchemeId;
+    accountHolderName?: string[];
+    financialInstitutionBranch?: {
+      name?: string;
+      /** scheme ids in `SCHEME_IDS.financialInstitution` */
+      financialInstitution?: { id?: SchemeId };
+    };
+  };
+}
+
+/** Payment terms. */
+export interface PaymentTerms {
+  note?: string;
+  penaltySurchargePercent?: number;
+  penaltyAmount?: string;
+  collectionFeeAmount?: string;
+}
+
+/** A meter reading of a consumption point. */
+export interface MeterReading {
+  previousMeterReadingDate?: IsoDate;
+  previousMeterQuantity?: Quantity;
+  latestMeterReadingDate?: IsoDate;
+  latestMeterQuantity?: Quantity;
+  deliveredQuantity?: Quantity;
+  estimatedConsumedQuantity?: Quantity;
+}
+
+/** The item of an invoice line. */
+export interface Item {
+  name?: string;
+  description?: string;
+  buyersItemIdentification?: IdRef;
+  sellersItemIdentification?: IdRef;
+  standardItemIdentification?: { id?: SchemeId };
+  classifiedTaxCategory?: TaxCategory;
+  additionalItemProperty?: { name?: string; value?: string }[];
+  manufacturorParty?: { name?: { name?: string }; legalInformation?: PartyLegalEntity };
+}
+
+/** One invoice line. */
+export interface InvoiceLine {
+  id?: number;
+  note?: { value?: string; qualifier?: string };
+  invoicedQuantity?: Quantity;
+  lineExtensionAmount?: Amount;
+  taxExclusiveAmount?: Amount;
+  taxInclusiveAmount?: Amount;
+  accountingCost?: number;
+  creditReasonCode?: string;
+  item?: Item;
+  price?: {
+    priceAmount?: Amount;
+    baseQuantity?: Quantity;
+    priceTypeCode?: string;
+    priceType?: string;
+    priceChangeReason?: string;
+  };
+  consumptionPoint?: { id?: SchemeId; description?: string; utilityMeter?: { meterReading?: MeterReading } }[];
+  meter?: { meterReading?: MeterReading };
+  invoicePeriod?: Period;
+  deliveryPeriod?: Period;
+  orderLineReference?: { lineId?: string; orderReference?: IdRef };
+  despatchLineReference?: { lineId?: string; documentReference?: { id?: SchemeId } };
+  documentReference?: { id?: SchemeId }[];
+  originatorParty?: { partyIdentification?: { id?: SchemeId }; partyName?: { name?: string }; postalAddress?: Address };
+  delivery?: { actualDeliveryDate?: IsoDate; actualDeliveryTime?: string };
+  allowanceCharge?: AllowanceCharge[];
+  taxTotal?: TaxTotal[];
+}
+
+/** Paper-channel enclosures. */
+export interface Enclosures {
+  enclosure1?: boolean;
+  enclosure2?: boolean;
+  enclosure3?: boolean;
+  enclosure4?: boolean;
+}
+
+/** E-mail channel settings. */
+export interface EmailMetadata {
+  subject?: string;
+  deliveryDue?: string;
+  useLayoutAsAttachment?: boolean;
+  emailBody?: string;
+  emailSignatureText?: string;
+  emailSignatureFileName?: string;
+  template?: { standardId?: number };
+}
+
+/** Kivra channel settings. */
+export interface KivraMetadata {
+  subject?: string;
+  payable?: boolean;
+  deliveryDue?: string;
+  retain?: boolean;
+  swishAlias?: string;
+  multiplePaymentOptions?: {
+    amount?: number;
+    title?: string;
+    reference?: string;
+    dueDate?: string;
+    description?: string;
+    iconId?: string;
+  }[];
+  booking?: { title?: string; startTime?: string; endTime?: string; location?: string; description?: string; infoURL?: string };
+  inviteResearch?: { surveyName?: string; vatNumber?: string; expiresAt?: string; description?: string; uri?: string; title?: string };
+}
+
+/** Custom channel settings. */
+export interface CustomMetadata {
+  purpose?: string;
+}
+
+/**
+ * Per-channel settings. Keys are the API's metadata keys, which start lowercase and differ from
+ * the channel names (`kivra` for the `Kivra` channel). Invoices take `eBrevWeMail` to `edi`;
+ * letters take `physicalMail`, `minaMeddelanden`, `eMail`, `kivra` and `custom`.
+ */
+export interface ChannelMetadata {
+  eBrevWeMail?: { deliveryDue?: string; enclosure?: Enclosures; color?: boolean; duplex?: boolean; /** `POSTAL_CLASSES` */ postalClass?: string };
+  weMailNO?: { deliveryDue?: string; color?: boolean };
+  eMail?: EmailMetadata;
+  eInvoice?: {
+    deliveryDue?: string;
+    coAdress?: string;
+    stralforsBankAgreement?: boolean;
+    additionalLookupParameters?: {
+      firstName?: string;
+      lastName?: string;
+      eInvoiceAddress?: string;
+      birthdate?: string;
+      telephone?: string;
+      electronicMail?: string;
+      additionalStreetName?: string;
+      postalZone?: string;
+    };
+  };
+  kivra?: KivraMetadata;
+  digipost?: {
+    deliveryDue?: string;
+    digipostAddress?: string;
+    subject?: string;
+    clientReference?: string;
+    debtCollection?: { deadline?: string; buttonText?: string; description?: string; targetUrl?: string };
+  };
+  custom?: CustomMetadata;
+  sms?: { deliveryDue?: string; message?: string };
+  edi?: { senderEdiAddressId?: SchemeId };
+  physicalMail?: {
+    deliveryDue?: string;
+    printLocation?: string;
+    color?: boolean;
+    duplex?: boolean;
+    /** `POSTAL_CLASSES` */
+    postalClass?: string;
+    distributor?: string;
+    enclosure?: Enclosures;
+    printReference?: string;
+    coEnvelopingId?: string;
+    printInstructions?: string;
+  };
+  minaMeddelanden?: {
+    contentType?: string;
+    recipient?: string;
+    subject?: string;
+    messageBody?: string;
+    attachmentFileName?: string;
+    language?: string;
+    deliveryDue?: string;
+    invoiceInfo?: { dueDate?: string; totalAmount?: Amount; paymentMethod?: string; account?: string; paymentReference?: string };
+    supportInfo?: { text?: string; URL?: string; phoneNumber?: string; emailAddress?: string };
+  };
+}
+
+// ponytail: one header type for both document types (the read types pin it); the channel metadata
+// and template keys each document type accepts are named in their doc comments, not enforced.
 /** Document header shared by invoices and letters. */
 export interface DocumentHeader {
   /** `YYYY-MM-DDTHH:mm:ssZ`, no milliseconds, no offset (D-OMNI-TIMESTAMP) */
@@ -49,25 +387,62 @@ export interface DocumentHeader {
   /** channels in order of preference; exact casing, the agreement decides validity (D-OMNI-CHANNEL-CASING) */
   channelPriority?: OmniChannelName[];
   templateParameter?: TemplateParameter;
-  /** per-channel settings, keyed by channel name */
-  channelMetadata?: Partial<Record<OmniChannelName, Record<string, unknown>>>;
+  channelMetadata?: ChannelMetadata;
   /** Track & Trace reference; `externalDocId` matches `^[a-zA-Z0-9-_.]+$` */
   sTT?: { externalDocId?: string };
   /** unique keys matching `^[a-zA-Z0-9_]+$` */
   customData?: { key: string; value: string }[];
-  [field: string]: unknown;
+  internalCustomer?: { internalCustomerNr?: string; customerName?: string };
+  subCustomer?: { subcustomerNr?: string; subcustomerName?: string };
 }
 
-/** Invoice body. Date fields are `YYYY-MM-DD`. */
+/** Invoice body. */
 export interface Invoice {
+  id?: string;
+  issueDate?: IsoDate;
+  /** `INVOICE_TYPE_CODES` */
   invoiceTypeCode?: string;
-  issueDate?: string;
-  [field: string]: unknown;
+  invoiceContentTypeCode?: string;
+  note?: string;
+  taxPointDate?: IsoDate;
+  documentCurrencyCode?: string;
+  taxCurrencyCode?: string;
+  accountingCost?: string;
+  buyerReference?: string;
+  invoicePeriod?: Period;
+  orderReference?: IdRef;
+  billingReference?: { invoiceDocumentReference?: IdRef }[];
+  despatchDocumentReference?: { id?: string; documentType?: string };
+  contractDocumentReference?: IdRef;
+  additionalDocumentReference?: AdditionalDocumentReference[];
+  projectReference?: IdRef;
+  accountingSupplierParty?: Party;
+  accountingCustomerParty?: Party;
+  payeeParty?: PayeeParty;
+  buyerCustomerParty?: Party;
+  sellerSupplierParty?: Party & { accountingContact?: Contact };
+  taxRepresentativeParty?: Party;
+  delivery?: { actualDeliveryDate?: IsoDate; actualDeliveryTime?: string; deliveryAddress?: Address; deliveryParty?: { partyName?: { name?: string } } };
+  deliveryTerms?: { specialTerms?: string[] };
+  paymentMeans?: PaymentMeans[];
+  paymentTerms?: PaymentTerms;
+  allowanceCharge?: AllowanceCharge[];
+  taxExchangeRate?: { sourceCurrencyCode?: string; targetCurrencyCode?: string; calculationRate?: number; date?: IsoDate };
+  taxTotal?: TaxTotal[];
+  legalMonetaryTotal?: LegalMonetaryTotal;
+  invoiceLine?: InvoiceLine[];
 }
 
 /** Letter body (invoice-observed behaviour assumed, R14). */
 export interface Letter {
-  [field: string]: unknown;
+  id?: string;
+  issueDate?: IsoDate;
+  /** spelled with a capital T by the API */
+  TypeCode?: string;
+  additionalReference?: AdditionalDocumentReference[];
+  projectReference?: IdRef;
+  receiverParty?: Party;
+  senderParty?: Party;
 }
 
 /** An invoice document: header and invoice body. */
@@ -80,4 +455,25 @@ export interface InvoiceDocument {
 export interface LetterDocument {
   documentHeader: DocumentHeader;
   letter: Letter;
+}
+
+/** Request of validate and send (FR-008, FR-031). */
+export interface SendRequest<D> {
+  /** agreement id, a UUID (D-OMNI-MISSING-ACTION-ID) */
+  actionId: string;
+  /** 10 to 50 characters; validate replaces it with a throw-away id (FR-007) */
+  consignmentId: string;
+  document: D;
+}
+
+/** Result of a validate dry run (FR-007). */
+export interface ValidateResult {
+  ok: true;
+  /** the throw-away consignment id validate sent instead of the caller's */
+  consignmentIdUsed: string;
+  guid?: string | undefined;
+  /** the API's dry-run flag; always `true` on PROD (FR-006) */
+  isTest?: boolean | undefined;
+  /** the document as the API read it */
+  document?: object | undefined;
 }
