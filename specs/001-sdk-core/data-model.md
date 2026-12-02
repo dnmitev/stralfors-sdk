@@ -73,7 +73,7 @@ time per client (SC-006).
 | `timeStamp` | `string` | `YYYY-MM-DDTHH:mm:ssZ`, no ms, no offset (FR-008; D-OMNI-TIMESTAMP) |
 | `channelPriority` | `OmniChannel[]` | exact casing; contract decides validity (D-OMNI-CHANNEL-CASING) |
 | `templateParameter` | `{ standardId?: 0 \| 2 \| 3; customId?; logotype? }` | `standardId` and `customId` exclusive |
-| `channelMetadata` | per-channel objects (eBrevWeMail, Kivra, Digipost, eInvoice, …) | channel rules via rule tree |
+| `channelMetadata` | per-channel objects keyed by lowerCamelCase metadata keys, not channel names (invoice: eBrevWeMail, weMailNO, eMail, eInvoice, kivra, digipost, custom, sms, edi; letter: physicalMail, custom, minaMeddelanden, eMail, kivra) | channel rules via rule tree |
 | `sTT.externalDocId` | `string` | `^[a-zA-Z0-9-_.]+$`; the caller's tracking reference (Story 3 #6) |
 | `customData` | `{ key; value }[]` | key `^[a-zA-Z0-9_]+$`, unique |
 
