@@ -41,6 +41,7 @@ const letter = (channel: OmniChannelName, n: number): LetterDocument => ({
   letter: {
     id: `LTR-${1000 + n}`,
     issueDate: '2026-05-30',
+    TypeCode: 'LTR',
     receiverParty: { partyName: [{ name: 'Example Receiver' }], postalAddress: { postalZone: '11122', cityName: 'Göteborg' } },
     additionalReference: [{ attachment: { embeddedDocumentBinaryObject: { filename: 'letter.pdf', mimeCode: 'application/pdf', value: PDF } } }],
   },

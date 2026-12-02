@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createClient, type StralforsClient } from '../../src/index.ts';
+import { parseRules } from '../../src/helpers.ts';
 import { corpusRules } from '../helpers/fixtures/rules.ts';
 import { generatePki, type Pki } from '../helpers/pki.ts';
 import { json, startServer, type TestServer } from '../helpers/server.ts';
@@ -63,5 +64,21 @@ describe.each(TYPES)('%s rules', (type) => {
   it('FR-005: the rules answer is returned as received', async () => {
     await serve();
     await expect(client().omni[type].rules({ channel: 'Kivra' })).resolves.toMatchObject({ channel: 'Kivra', rules: corpusRules(type, 'Kivra').rules });
+  });
+});
+
+describe('nullable rules answer fields (FR-016, Story 4 #5)', () => {
+  const NULL_NODE = { id: null, tag: null, parameter: null, ruleCriterias: ['Required'], expectedPattern: null, exampleValue: null, hasDependencies: false, dependencyOperator: null, dependencies: null };
+  const bodies = {
+    'null id, parameter and dependencies': { channel: 'Kivra', templateStandardId: 0, emailTemplateStandardId: 0, rules: [NULL_NODE] },
+    'null rules': { channel: 'Kivra', templateStandardId: 0, emailTemplateStandardId: 0, rules: null },
+  };
+
+  it.each(Object.entries(bodies))('FR-016: %s -> returned as received, no schema error, and parseRules does not throw', async (_name, body) => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/invoices/rules`, (_q, res) => json(res, 200, body));
+    const answer = await client().omni.invoices.rules({ channel: 'Kivra' });
+    expect(answer).toEqual(body);
+    expect(() => parseRules(answer)).not.toThrow();
   });
 });

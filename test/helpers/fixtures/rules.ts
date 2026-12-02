@@ -145,6 +145,8 @@ export const corpusRules = (type: 'invoices' | 'letters', channel = 'Print'): Ra
       rawRule('9303', 'Document.Letter.ReceiverParty.PostalAddress.PostalZone', ['NumericExpected']),
       rawRule('9304', 'Document.Letter.ReceiverParty.PartyName[].Name', ['Required', UNKNOWN_CRITERION]),
       rawRule('9305', 'Document.Letter.AdditionalReference[].Attachment.EmbeddedDocumentBinaryObject.Filename', ['ArrayExpected', 'FileNameExpected', 'ValidationCriteria: (VPDF) print criteria']),
+      // the letter body spells this key with a capital T; presence is matched case-insensitively
+      rawRule('9306', 'Document.Letter.TypeCode', ['Required']),
     ], channel);
   }
   return rulesResponse([
