@@ -110,6 +110,7 @@ describe('tracking search field checks (FR-021)', () => {
     ['an object documentId', { documentId: { planted } }, 'documentId'],
     ['an empty lastDocumentId', { invoiceNumber: planted, lastDocumentId: '' }, 'lastDocumentId'],
     ['a numeric lastDocumentId', { invoiceNumber: planted, lastDocumentId: 7 }, 'lastDocumentId'],
+    ['a whitespace-only lastDocumentId', { invoiceNumber: planted, lastDocumentId: ' \t ' }, 'lastDocumentId'],
     ['a fractional channelId', { invoiceNumber: planted, channelId: 9.5 }, 'channelId'],
     ['a string channelId', { invoiceNumber: planted, channelId: '9' }, 'channelId'],
   ])('FR-021: %s -> request_invalid naming only that field, nothing sent', async (_label, q, field) => {
@@ -126,6 +127,7 @@ describe('tracking history id (FR-021)', () => {
 
   it.each<[string, unknown]>([
     ['an empty id', ''],
+    ['a whitespace-only id', '  \n'],
     ['a numeric id', 42],
     ['null', null],
     ['undefined', undefined],

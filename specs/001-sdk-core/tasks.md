@@ -313,7 +313,7 @@ within 100 ms; other waiters still get the token.
 
 ### Tests (test-writer)
 
-- [ ] T102 [P] [US7] Write integration tests in test/integration/cancel.test.ts for Story 7 #1–#3, FR-026, SC-005: every public operation (table from contracts/public-api.md) rejects with `cancelled` within 100 ms of abort; shared token fetch continues; send carries the right outcome
+- [x] T102 [P] [US7] Write integration tests in test/integration/cancel.test.ts for Story 7 #1–#3, FR-026, SC-005: every public operation (table from contracts/public-api.md) rejects with `cancelled` within 100 ms of abort; shared token fetch continues; send carries the right outcome
 
 ### Implementation (implementer)
 

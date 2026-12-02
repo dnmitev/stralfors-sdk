@@ -163,9 +163,7 @@ describe('raw operations never run the helper (FR-034)', () => {
     expect(JSON.stringify(page)).toContain(comment);
     expect(JSON.stringify(trackedDocument(page.documents[0]!))).not.toContain(comment);
   });
-});
 
-describe('tracking 401 replay', () => {
   it('Story 6 #7, FR-034: a free-text channel status is returned unchanged by the raw search', async () => {
     server = await startServer(pki);
     const status = freeText();
@@ -174,7 +172,9 @@ describe('tracking 401 replay', () => {
     const page = await client().tracking.search({ invoiceNumber: doc.invoiceNumber });
     expect(page.documents[0]!.channels![0]!.status).toBe(status);
   });
+});
 
+describe('tracking 401 replay', () => {
   it.each(['search', 'history'] as const)('FR-021: %s answered 401 then 200 -> resolves after one GET replay', async (op) => {
     server = await startServer(pki);
     const id = randomUUID();
