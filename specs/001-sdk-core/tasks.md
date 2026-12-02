@@ -123,11 +123,11 @@ serves all calls; a bad certificate yields `tls` or `config`.
 
 ### Implementation (implementer)
 
-- [ ] T044 [P] [US1] Write hand-written public types for API info, channel list, templates, layouts and the invoice/letter document (header, invoice body, letter body) in src/types/omni.ts, per data-model.md ApiInfo.status, DocumentType, DocumentHeader.channelPriority, DocumentHeader.templateParameter, DocumentHeader.sTT.externalDocId, DocumentHeader.customData and FR-036
-- [ ] T045 [P] [US1] Write zod schemas typed against src/types/omni.ts in src/schemas/omni.ts (lenient objects), per research R8
-- [ ] T046 [US1] Implement apiInfo and the read operations of `OmniDocumentApi` (channels, templates/layouts, rules fetch with `templateStandardId` default 0 per FR-016, example) for `invoices` and `letters` in src/omni/documents.ts (depends on T044, T045)
-- [ ] T047 [US1] Implement `createClient`, `scopes`, `setCredentials`, `close` in src/client.ts and export from src/index.ts (depends on T046)
-- [ ] T048 [P] [US1] Add drift entries D-OMNI-CHANNELS-SCOPE (catalogue vs agreement) and D-OMNI-EXAMPLE-PLACEHOLDERS to docs/drift.md
+- [X] T044 [P] [US1] Write hand-written public types for API info, channel list, templates, layouts and the invoice/letter document (header, invoice body, letter body) in src/types/omni.ts, per data-model.md ApiInfo.status, DocumentType, DocumentHeader.channelPriority, DocumentHeader.templateParameter, DocumentHeader.sTT.externalDocId, DocumentHeader.customData and FR-036
+- [X] T045 [P] [US1] Write zod schemas typed against src/types/omni.ts in src/schemas/omni.ts (lenient objects), per research R8
+- [X] T046 [US1] Implement apiInfo and the read operations of `OmniDocumentApi` (channels, templates/layouts, rules fetch with `templateStandardId` default 0 per FR-016, example) for `invoices` and `letters` in src/omni/documents.ts (depends on T044, T045)
+- [X] T047 [US1] Implement `createClient`, `scopes`, `setCredentials`, `close` in src/client.ts and export from src/index.ts (depends on T046)
+- [X] T048 [P] [US1] Add drift entries D-OMNI-CHANNELS-SCOPE (catalogue vs agreement) and D-OMNI-EXAMPLE-PLACEHOLDERS to docs/drift.md
 
 ### Audit and records
 

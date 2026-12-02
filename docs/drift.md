@@ -92,3 +92,34 @@ Each entry has a `check:` field:
   response schema runs (FR-010).
 - tests: test/integration/transport.test.ts
 - check: mapping
+
+## D-OMNI-CHANNELS-SCOPE
+
+- documented: the channels endpoint lists the channels available to the caller; the agreement id
+  is optional.
+- observed: without an agreement id the answer is the client-wide catalogue, which can be wider
+  than what any single agreement allows; with an agreement id it lists the channels that agreement
+  may use.
+- SDK handling: `channels()` labels its result `scope: 'client'` without `actionId` and
+  `scope: 'agreement'` with it. Only the agreement list answers "can this agreement send here".
+- tests: test/integration/omni-reads.test.ts
+- check: mapping
+
+## D-OMNI-CHANNEL-CASING
+
+- documented: channel names are listed as identifiers.
+- observed: channel names are case-sensitive; a name with different casing is not the same channel.
+- SDK handling: channel names are compared exactly. A listed name that matches a known name only
+  when case is ignored is kept as given in `unknown`, never corrected.
+- tests: test/integration/omni-reads.test.ts
+- check: mapping
+
+## D-OMNI-EXAMPLE-PLACEHOLDERS
+
+- documented: the example document endpoint returns an example document for the given channels.
+- observed: the example's values are placeholders (pattern texts, generic strings, placeholder
+  ids); it is not a valid document and its leaves need not match their field types.
+- SDK handling: `example()` checks only that the header and the body part are objects and returns
+  the document as given. It is a shape reference; the SDK never uses it to fill a request.
+- tests: test/integration/omni-reads.test.ts
+- check: none

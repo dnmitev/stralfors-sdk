@@ -33,6 +33,8 @@ export interface TransportRequest<T> {
 
 export interface Transport {
   request<T = unknown>(req: TransportRequest<T>, opts?: CallOptions): Promise<T>;
+  /** scopes of the cached token, fetching one if none is cached (FR-003) */
+  scopes(signal?: AbortSignal): Promise<string[]>;
   close(): Promise<void>;
 }
 
@@ -149,6 +151,7 @@ export function createTransport(o: TransportOptions): Transport {
         });
       }
     },
+    scopes: async (signal) => [...(await tokens.get(signal)).scopes],
     close: () => dispatcher.close(),
   };
 }

@@ -8,6 +8,19 @@
 export const API_LIFECYCLE_STATES: readonly ["active", "deprecated", "retired"];
 
 // @public
+export interface ApiInfo {
+    // (undocumented)
+    name?: string | undefined;
+    // (undocumented)
+    status?: ApiLifecycle | undefined;
+    // (undocumented)
+    version?: string | undefined;
+}
+
+// @public
+export type ApiLifecycle = 'active' | 'deprecated' | 'retired' | (string & {});
+
+// @public
 export const BASE_URLS: {
     readonly test: string;
     readonly prod: string;
@@ -24,6 +37,13 @@ export interface CallOptions {
 }
 
 // @public
+export interface ChannelList {
+    channels: OmniChannelName[];
+    scope: 'client' | 'agreement';
+    unknown: string[];
+}
+
+// @public
 export interface ClientOptions {
     baseUrl?: string;
     ca?: string | Uint8Array;
@@ -37,6 +57,9 @@ export interface ClientOptions {
 }
 
 // @public
+export function createClient(options: ClientOptions): StralforsClient;
+
+// @public
 export interface Credentials {
     cert: PemSource;
     // (undocumented)
@@ -46,6 +69,27 @@ export interface Credentials {
     key: PemSource;
     passphrase?: string;
 }
+
+// @public
+export interface DocumentHeader {
+    // (undocumented)
+    [field: string]: unknown;
+    channelMetadata?: Partial<Record<OmniChannelName, Record<string, unknown>>>;
+    channelPriority?: OmniChannelName[];
+    customData?: {
+        key: string;
+        value: string;
+    }[];
+    sTT?: {
+        externalDocId?: string;
+    };
+    // (undocumented)
+    templateParameter?: TemplateParameter;
+    timeStamp?: string;
+}
+
+// @public
+export type DocumentType = 'invoices' | 'letters';
 
 // @public
 export const ENDPOINTS: Readonly<{
@@ -85,10 +129,55 @@ export const ENDPOINTS: Readonly<{
 export const ERROR_KINDS: readonly StralforsErrorKind[];
 
 // @public
+export interface Invoice {
+    // (undocumented)
+    [field: string]: unknown;
+    // (undocumented)
+    invoiceTypeCode?: string;
+    // (undocumented)
+    issueDate?: string;
+}
+
+// @public
 export const INVOICE_TYPE_CODES: readonly ["71", "80", "81", "82", "83", "84", "102", "218", "219", "331", "380", "381", "382", "383", "386", "388"];
 
 // @public
+export interface InvoiceDocument {
+    // (undocumented)
+    documentHeader: DocumentHeader;
+    // (undocumented)
+    invoice: Invoice;
+}
+
+// @public
+export interface InvoiceTemplate {
+    // (undocumented)
+    standardId?: number | undefined;
+    // (undocumented)
+    type?: {
+        name?: string | undefined;
+    } | undefined;
+}
+
+// @public
 export function isStralforsError(e: unknown): e is StralforsError;
+
+// @public
+export interface Letter {
+    // (undocumented)
+    [field: string]: unknown;
+}
+
+// @public
+export interface LetterDocument {
+    // (undocumented)
+    documentHeader: DocumentHeader;
+    // (undocumented)
+    letter: Letter;
+}
+
+// @public
+export type LetterLayout = InvoiceTemplate;
 
 // @public
 export const LOOKUP_CHANNELS: readonly ["Kivra", "Billo", "eInvoiceB2C", "eInvoiceB2B"];
@@ -101,6 +190,20 @@ export const OMNI_CHANNELS: readonly ["Print", "MinaMeddelanden", "Kivra", "Cust
 
 // @public
 export type OmniChannelName = (typeof OMNI_CHANNELS)[number];
+
+// @public
+export interface OmniDocumentApi<D, T> {
+    channels(q?: {
+        actionId?: string;
+    }, opts?: CallOptions): Promise<ChannelList>;
+    example(q: {
+        channels: string | string[];
+        defaultChannel?: string;
+        templateStandardId?: number;
+    }, opts?: CallOptions): Promise<D>;
+    // (undocumented)
+    templates(opts?: CallOptions): Promise<T[]>;
+}
 
 // @public
 export const PAYMENT_MEANS_CODES: readonly ["2", "3", "30", "31", "49", "59"];
@@ -133,6 +236,21 @@ export const SCHEME_IDS: Readonly<{
     readonly financialInstitution: readonly ["BIC"];
     readonly documentReference: readonly ["ANP", "VN", "ACD", "IT", "AVE", "AVP"];
 }>;
+
+// @public
+export interface StralforsClient {
+    close(): Promise<void>;
+    // (undocumented)
+    readonly environment: 'test' | 'prod';
+    // (undocumented)
+    omni: {
+        apiInfo(opts?: CallOptions): Promise<ApiInfo>;
+        invoices: OmniDocumentApi<InvoiceDocument, InvoiceTemplate>;
+        letters: OmniDocumentApi<LetterDocument, LetterLayout>;
+    };
+    scopes(opts?: CallOptions): Promise<string[]>;
+    setCredentials(credentials: Credentials): void;
+}
 
 // @public
 export type StralforsError<K extends StralforsErrorKind = StralforsErrorKind> = K extends keyof StralforsErrorDetails ? StralforsErrorBase<K> & StralforsErrorDetails[K] : StralforsErrorBase<K>;
@@ -215,6 +333,17 @@ export type StralforsErrorKind = 'config' | 'tls' | 'auth' | 'forbidden' | 'agre
 
 // @public
 export const TEMPLATE_STANDARD_IDS: readonly [0, 2, 3];
+
+// @public
+export type TemplateParameter = {
+    logotype?: string;
+} & ({
+    standardId?: 0 | 2 | 3;
+    customId?: never;
+} | {
+    customId: string;
+    standardId?: never;
+});
 
 // @public
 export const TRACKING_STATUSES: readonly ["Registered", "RegisteredInFile", "Processing", "Test", "PrintFileCreated", "ProductionFileCreated", "Delivered", "VerifiedDelivered", "Opened", "PaymentRegistered", "PaymentRejected", "PaymentLinkOpened", "PaymentCancelled", "PaymentOpened", "ApprovedForPayment", "Paid", "FeedbackReceived", "Rejected", "Cancelled", "Deleted", "Error", "FileEmpty", "ValidationFailed"];
