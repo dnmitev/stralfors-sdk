@@ -231,7 +231,7 @@ exactly the planted violations and nothing for a .NET-only pattern.
 
 ### Audit and records
 
-- [ ] T079 [US4] Phase-auditor: audit phase-06 into specs/001-sdk-core/audits/phase-06.md (mutation on src/helpers/rules.ts and src/helpers/local-check.ts)
+- [X] T079 [US4] Phase-auditor: audit phase-06 into specs/001-sdk-core/audits/phase-06.md (mutation on src/helpers/rules.ts and src/helpers/local-check.ts)
 - [ ] T080 [US4] ADR-writer: record the local-check certainty policy and pattern-safety decisions
 
 **Checkpoint**: rules and offline check usable independently of US2/US3.
