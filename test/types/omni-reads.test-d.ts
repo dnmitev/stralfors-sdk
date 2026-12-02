@@ -1,0 +1,72 @@
+import { describe, expectTypeOf, it } from 'vitest';
+import {
+  createClient,
+  type ApiInfo,
+  type ApiLifecycle,
+  type CallOptions,
+  type ChannelList,
+  type ClientOptions,
+  type DocumentHeader,
+  type InvoiceDocument,
+  type InvoiceTemplate,
+  type LetterDocument,
+  type LetterLayout,
+  type OmniChannelName,
+  type StralforsClient,
+} from '../../src/index.js';
+
+declare const client: StralforsClient;
+
+describe('API Omni read types', () => {
+  it('FR-030: createClient takes ClientOptions and returns StralforsClient', () => {
+    expectTypeOf(createClient).parameters.toEqualTypeOf<[ClientOptions]>();
+    expectTypeOf(createClient).returns.toEqualTypeOf<StralforsClient>();
+  });
+
+  it('FR-030: scopes resolves to string[]', () => {
+    expectTypeOf(client.scopes).returns.resolves.toEqualTypeOf<string[]>();
+  });
+
+  it('FR-030: apiInfo resolves to ApiInfo', () => {
+    expectTypeOf(client.omni.apiInfo).returns.resolves.toEqualTypeOf<ApiInfo>();
+    expectTypeOf(client.omni.apiInfo).parameter(0).toEqualTypeOf<CallOptions | undefined>();
+  });
+
+  it('FR-037: ApiLifecycle names the known states and keeps unknown strings', () => {
+    expectTypeOf<ApiLifecycle>().toEqualTypeOf<'active' | 'deprecated' | 'retired' | (string & {})>();
+    expectTypeOf<ApiInfo['status']>().toEqualTypeOf<ApiLifecycle | undefined>();
+    expectTypeOf<'sunset-announced'>().toExtend<ApiLifecycle>();
+  });
+
+  it('FR-011: ChannelList is labelled by scope and splits known from unknown names', () => {
+    expectTypeOf<ChannelList>().toEqualTypeOf<{ scope: 'client' | 'agreement'; channels: OmniChannelName[]; unknown: string[] }>();
+    expectTypeOf(client.omni.invoices.channels).returns.resolves.toEqualTypeOf<ChannelList>();
+    expectTypeOf(client.omni.letters.channels).returns.resolves.toEqualTypeOf<ChannelList>();
+    expectTypeOf(client.omni.invoices.channels).parameter(0).toEqualTypeOf<{ actionId?: string } | undefined>();
+  });
+
+  it('FR-005: invoices.templates resolves to InvoiceTemplate[], letters.templates to LetterLayout[]', () => {
+    expectTypeOf(client.omni.invoices.templates).returns.resolves.toEqualTypeOf<InvoiceTemplate[]>();
+    expectTypeOf(client.omni.letters.templates).returns.resolves.toEqualTypeOf<LetterLayout[]>();
+  });
+
+  it('FR-005: example resolves to the document type of its endpoint', () => {
+    expectTypeOf(client.omni.invoices.example).returns.resolves.toEqualTypeOf<InvoiceDocument>();
+    expectTypeOf(client.omni.letters.example).returns.resolves.toEqualTypeOf<LetterDocument>();
+    expectTypeOf(client.omni.invoices.example).parameter(0).toHaveProperty('channels').toEqualTypeOf<string | string[]>();
+  });
+
+  it('FR-031: an invoice document has an invoice body, a letter document a letter body', () => {
+    expectTypeOf<InvoiceDocument['documentHeader']>().toEqualTypeOf<DocumentHeader>();
+    expectTypeOf<LetterDocument['documentHeader']>().toEqualTypeOf<DocumentHeader>();
+    expectTypeOf<InvoiceDocument>().toHaveProperty('invoice');
+    expectTypeOf<LetterDocument>().toHaveProperty('letter');
+    expectTypeOf<LetterDocument>().not.toHaveProperty('invoice');
+    expectTypeOf<InvoiceDocument>().not.toHaveProperty('letter');
+  });
+
+  it('FR-031: channels rejects a non-string agreement id', () => {
+    // @ts-expect-error actionId is a string
+    void client.omni.invoices.channels({ actionId: 1 });
+  });
+});

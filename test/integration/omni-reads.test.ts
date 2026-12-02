@@ -1,0 +1,147 @@
+// API Omni read operations through the public client against the local mTLS server
+// (Story 1 #1-#7, FR-005, FR-010, FR-011, FR-037). Rules defaults (FR-016) are pinned in phase 06.
+import { randomUUID } from 'node:crypto';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { API_LIFECYCLE_STATES, createClient, type StralforsClient } from '../../src/index.ts';
+import { generatePki, type Pki } from '../helpers/pki.ts';
+import { json, startServer, type TestServer } from '../helpers/server.ts';
+
+const OMNI = '/rest/outputmanagement/apiomni/v2';
+const TYPES = ['invoices', 'letters'] as const;
+const BODY = { invoices: 'invoice', letters: 'letter' } as const;
+
+let pki: Pki;
+let server: TestServer;
+const open: StralforsClient[] = [];
+
+const client = () => {
+  const c = createClient({
+    environment: 'test',
+    baseUrl: server.url,
+    ca: pki.ca,
+    timeoutMs: 5_000,
+    credentials: {
+      clientId: `client-${randomUUID()}`,
+      clientSecret: `secret-${randomUUID()}`,
+      cert: pki.client.cert,
+      key: pki.client.key,
+      passphrase: pki.client.passphrase,
+    },
+  });
+  open.push(c);
+  return c;
+};
+const query = (i: number) => new URL(server.apiRequests()[i]!.url, 'https://x').searchParams;
+
+// Synthetic example document; the field values are placeholders, not vendor data.
+const exampleOf = (type: (typeof TYPES)[number]) => ({
+  documentHeader: { timeStamp: '2026-01-01T00:00:00Z', channelPriority: ['Print'], sTT: { externalDocId: 'ext-0001' } },
+  [BODY[type]]: { id: 'example-0001', note: 'placeholder' },
+});
+
+beforeAll(async () => {
+  pki = generatePki();
+});
+afterAll(() => pki.cleanup());
+afterEach(async () => {
+  await Promise.all(open.splice(0).map((c) => c.close()));
+  await server?.close();
+});
+
+describe('API info', () => {
+  it.each(['active', 'deprecated', 'retired', 'sunset-announced'])('Story 1 #7, FR-037: lifecycle status %s is returned as given', async (status) => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/apiinfo`, (_q, res) => json(res, 200, { name: 'apiomni', version: '2.0.0', status }));
+    const info = await client().omni.apiInfo();
+    expect(info).toMatchObject({ name: 'apiomni', version: '2.0.0', status });
+    expect((API_LIFECYCLE_STATES as readonly string[]).includes(status)).toBe(status !== 'sunset-announced');
+  });
+});
+
+describe.each(TYPES)('%s reads (FR-005)', (type) => {
+  const CHANNELS = `${OMNI}/${type}/channels`;
+
+  it('Story 1 #1: listing channels twice uses exactly one token', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${CHANNELS}`, (_q, res) => json(res, 200, ['Print', 'Kivra']));
+    const c = client();
+    await c.omni[type].channels();
+    await c.omni[type].channels();
+    expect(server.tokenRequests()).toHaveLength(1);
+    expect(server.apiRequests()).toHaveLength(2);
+  });
+
+  it('Story 1 #2: a 401 on channels -> fresh token and one repeat', async () => {
+    server = await startServer(pki);
+    let n = 0;
+    server.route(`GET ${CHANNELS}`, (_q, res) => (n++ === 0 ? json(res, 401, {}) : json(res, 200, ['Print'])));
+    await expect(client().omni[type].channels()).resolves.toMatchObject({ channels: ['Print'] });
+    expect(server.tokenRequests()).toHaveLength(2);
+  });
+
+  it('Story 1 #3: channels without an agreement id -> scope client, no actionId sent', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${CHANNELS}`, (_q, res) => json(res, 200, ['Print', 'eInvoice']));
+    const list = await client().omni[type].channels();
+    expect(list).toEqual({ scope: 'client', channels: ['Print', 'eInvoice'], unknown: [] });
+    expect(query(0).has('actionId')).toBe(false);
+  });
+
+  it('Story 1 #3: channels with an agreement id -> scope agreement, actionId sent', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${CHANNELS}`, (_q, res) => json(res, 200, ['Kivra']));
+    const actionId = randomUUID();
+    const list = await client().omni[type].channels({ actionId });
+    expect(list).toEqual({ scope: 'agreement', channels: ['Kivra'], unknown: [] });
+    expect(query(0).get('actionId')).toBe(actionId);
+  });
+
+  it('Story 1 #4, FR-011: an unknown channel name is kept and flagged, not rejected', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${CHANNELS}`, (_q, res) => json(res, 200, ['Print', 'FutureChannel', 'Kivra']));
+    const list = await client().omni[type].channels();
+    expect(list).toEqual({ scope: 'client', channels: ['Print', 'Kivra'], unknown: ['FutureChannel'] });
+  });
+
+  it('FR-011, D-OMNI-CHANNEL-CASING: a miscased known name is returned as given and flagged', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${CHANNELS}`, (_q, res) => json(res, 200, ['kivra']));
+    const list = await client().omni[type].channels();
+    expect(list).toEqual({ scope: 'client', channels: [], unknown: ['kivra'] });
+  });
+
+  it('Story 1 #6: example document as a JSON object', async () => {
+    server = await startServer(pki);
+    const doc = exampleOf(type);
+    server.route(`GET ${OMNI}/${type}/document`, (_q, res) => json(res, 200, doc));
+    await expect(client().omni[type].example({ channels: 'Print' })).resolves.toEqual(doc);
+    expect(query(0).get('channels')).toBe('Print');
+  });
+
+  it('Story 1 #6, FR-010, D-OMNI-DOUBLE-ENCODED: example document as a JSON string yields the same object', async () => {
+    server = await startServer(pki);
+    const doc = exampleOf(type);
+    server.route(`GET ${OMNI}/${type}/document`, (_q, res) => json(res, 200, JSON.stringify(JSON.stringify(doc))));
+    await expect(client().omni[type].example({ channels: 'Print' })).resolves.toEqual(doc);
+  });
+});
+
+describe('templates and layouts', () => {
+  const templates = [
+    { standardId: 0, type: { name: 'Embedded PDF' } },
+    { standardId: 2, type: { name: 'Template 2' }, extra: 'kept' },
+  ];
+
+  it('Story 1 #7: invoices.templates reads /invoices/templates and keeps unknown fields', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/invoices/templates`, (_q, res) => json(res, 200, templates));
+    await expect(client().omni.invoices.templates()).resolves.toEqual(templates);
+  });
+
+  it('Story 1 #7: letters.templates reads /letters/layouts', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/letters/layouts`, (_q, res) => json(res, 200, templates));
+    await expect(client().omni.letters.templates()).resolves.toEqual(templates);
+    expect(server.apiRequests()[0]!.url.split('?')[0]).toBe(`${OMNI}/letters/layouts`);
+  });
+});

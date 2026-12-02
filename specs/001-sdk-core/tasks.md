@@ -117,9 +117,9 @@ serves all calls; a bad certificate yields `tls` or `config`.
 
 ### Tests (test-writer)
 
-- [ ] T041 [P] [US1] Write integration tests in test/integration/omni-reads.test.ts for Story 1 #1–#7: channel list scope `client` vs `agreement` (#3), unknown channel kept and flagged (#4, FR-011), example as object and as JSON string (#6), API info lifecycle states including unknown (#7, FR-037), invoices and letters variants (FR-005), templates vs layouts
-- [ ] T042 [P] [US1] Write tests in test/integration/client.test.ts: `scopes()` from array and string claims (Story 1 #5), `setCredentials()` swaps without failing in-flight calls (FR-004), `close()` closes the pool
-- [ ] T043 [P] [US1] Write type tests in test/types/omni-reads.test-d.ts: exact result types of apiInfo, channels, templates, layouts, example for both document types (FR-030, FR-031)
+- [X] T041 [P] [US1] Write integration tests in test/integration/omni-reads.test.ts for Story 1 #1–#7: channel list scope `client` vs `agreement` (#3), unknown channel kept and flagged (#4, FR-011), example as object and as JSON string (#6), API info lifecycle states including unknown (#7, FR-037), invoices and letters variants (FR-005), templates vs layouts
+- [X] T042 [P] [US1] Write tests in test/integration/client.test.ts: `scopes()` from array and string claims (Story 1 #5), `setCredentials()` swaps without failing in-flight calls (FR-004), `close()` closes the pool
+- [X] T043 [P] [US1] Write type tests in test/types/omni-reads.test-d.ts: exact result types of apiInfo, channels, templates, layouts, example for both document types (FR-030, FR-031)
 
 ### Implementation (implementer)
 
