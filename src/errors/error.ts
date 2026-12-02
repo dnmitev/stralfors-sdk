@@ -1,5 +1,6 @@
 // The SDK's single error type (contracts/errors.md, research R9, constitution III).
 import { inspect } from 'node:util';
+import type { AttachmentDigest } from '../types/omni.js';
 
 /** Stable error kinds; adding one is a minor release, renaming or removing one is major. */
 export type StralforsErrorKind =
@@ -60,6 +61,8 @@ export interface StralforsErrorBase<K extends StralforsErrorKind = StralforsErro
   readonly retryable: boolean;
   /** whether the request reached the API; set on errors thrown by `send` (FR-009) */
   readonly outcome?: 'not_sent' | 'unknown' | undefined;
+  /** digests of the body's embedded attachments; set on errors thrown by `send` (FR-009) */
+  readonly attachments?: readonly AttachmentDigest[] | undefined;
   /** raw vendor detail text; non-enumerable, may hold identity data */
   readonly detail?: string;
   /** raw response body; non-enumerable, may hold identity data */
@@ -113,7 +116,7 @@ export interface StralforsErrorConstructor {
 // Stryker disable next-line StringLiteral: the key is shared across builds; one build cannot observe its text
 const BRAND = Symbol.for('stralfors-sdk.error');
 const RAW = ['faults', 'errors', 'detail', 'actionId', 'rawBody'] as const;
-const SAFE = ['operation', 'status', 'traceId', 'outcome', 'field', 'fields', 'violations', 'retryAfterMs', 'paths'] as const;
+const SAFE = ['operation', 'status', 'traceId', 'outcome', 'attachments', 'field', 'fields', 'violations', 'retryAfterMs', 'paths'] as const;
 
 class ErrorImpl extends Error {
   declare readonly kind: StralforsErrorKind;

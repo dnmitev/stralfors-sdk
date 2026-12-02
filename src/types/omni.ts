@@ -134,14 +134,17 @@ export interface Period {
   endTime?: string;
 }
 
+/** Embedded file content; `pdfAttachment` builds one from bytes. */
+export interface EmbeddedDocumentBinaryObject {
+  filename?: string;
+  mimeCode?: string;
+  /** base64 content */
+  value?: string;
+}
+
 /** An attachment: embedded content or an external reference. */
 export interface Attachment {
-  embeddedDocumentBinaryObject?: {
-    filename?: string;
-    mimeCode?: string;
-    /** base64 content */
-    value?: string;
-  };
+  embeddedDocumentBinaryObject?: EmbeddedDocumentBinaryObject;
   externalReference?: { uRI?: string };
 }
 
@@ -380,6 +383,7 @@ export interface ChannelMetadata {
 
 // ponytail: one header type for both document types (the read types pin it); the channel metadata
 // and template keys each document type accepts are named in their doc comments, not enforced.
+// Split into InvoiceHeader and LetterHeader once live:check shows letters refusing an invoice-only key.
 /** Document header shared by invoices and letters. */
 export interface DocumentHeader {
   /** `YYYY-MM-DDTHH:mm:ssZ`, no milliseconds, no offset (D-OMNI-TIMESTAMP) */
@@ -476,4 +480,23 @@ export interface ValidateResult {
   isTest?: boolean | undefined;
   /** the document as the API read it */
   document?: object | undefined;
+}
+
+/** SHA-256 and decoded size of one embedded attachment, as sent (FR-009, research R19). */
+export interface AttachmentDigest {
+  filename: string;
+  /** lowercase hex */
+  sha256: string;
+  /** decoded bytes */
+  size: number;
+}
+
+/** Result of an accepted send (FR-009). The API answers without an id (D-OMNI-SEND-NO-ID). */
+export interface SendReceipt {
+  status: 'accepted';
+  consignmentId: string;
+  /** `documentHeader.sTT.externalDocId` of the request, the Track & Trace reference */
+  externalDocId?: string | undefined;
+  /** every embedded attachment of the body, in document order */
+  attachments: AttachmentDigest[];
 }

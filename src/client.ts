@@ -29,7 +29,7 @@ export interface StralforsClient {
 export function createClient(options: ClientOptions): StralforsClient {
   if (typeof options !== 'object' || options === null) throw new StralforsError('config', { operation: 'createClient' });
   const resolved = resolveOptions(options);
-  const open = (credentials: Credentials) => ({ transport: createTransport({ ...resolved, credentials }), calls: 0 });
+  const open = (credentials: Credentials, operation?: string) => ({ transport: createTransport({ ...resolved, credentials }, operation), calls: 0 });
   // One pool per credential set. A replaced pool closes once its last in-flight call settles.
   let current = open(options.credentials);
   let closing: Promise<void> | undefined;
@@ -51,7 +51,7 @@ export function createClient(options: ClientOptions): StralforsClient {
     scopes: (opts = {}) => use('scopes', (t) => t.scopes(opts.signal)),
     setCredentials(credentials) {
       if (closing) throw new StralforsError('config', { operation: 'setCredentials', field: 'client' });
-      const next = open(credentials);
+      const next = open(credentials, 'setCredentials');
       const old = current;
       current = next;
       if (old.calls === 0) void old.transport.close().catch(() => {});
@@ -59,8 +59,8 @@ export function createClient(options: ClientOptions): StralforsClient {
     close: () => (closing ??= current.transport.close()),
     omni: {
       apiInfo: (opts) => request({ operation: 'omni.apiInfo', method: 'GET', path: ENDPOINTS.omni.apiInfo, schema: apiInfoSchema }, opts),
-      invoices: omniDocuments(request, 'invoices', resolved.environment, { document: invoiceDocumentSchema, templates: templatesSchema }),
-      letters: omniDocuments(request, 'letters', resolved.environment, { document: letterDocumentSchema, templates: templatesSchema }),
+      invoices: omniDocuments(request, 'invoices', resolved, { document: invoiceDocumentSchema, templates: templatesSchema }),
+      letters: omniDocuments(request, 'letters', resolved, { document: letterDocumentSchema, templates: templatesSchema }),
     },
   };
 }

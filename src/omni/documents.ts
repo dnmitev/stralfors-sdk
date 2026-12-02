@@ -1,12 +1,14 @@
-// API Omni read operations, one module for invoices and letters (FR-005, FR-011, research R14).
+// API Omni operations, one module for invoices and letters (FR-005, FR-009, FR-011, research R14).
 import { randomUUID } from 'node:crypto';
 import type { z } from 'zod';
 import type { CallOptions } from '../config.js';
 import { ENDPOINTS, OMNI_CHANNELS, type OmniChannelName } from '../constants.js';
-import { StralforsError } from '../errors/error.js';
+import type { ResolvedOptions } from '../config.js';
+import { StralforsError, isStralforsError } from '../errors/error.js';
 import { channelsSchema, validateAnswerSchema } from '../schemas/omni.js';
 import type { Transport } from '../transport/request.js';
-import type { ChannelList, DocumentType, SendRequest, ValidateResult } from '../types/omni.js';
+import type { ChannelList, DocumentHeader, DocumentType, SendReceipt, SendRequest, ValidateResult } from '../types/omni.js';
+import { attachmentDigests } from './attachments.js';
 import { checkSendRequest } from './checks.js';
 
 /** Operations of one document type; `templates` reads layouts for letters. */
@@ -18,6 +20,11 @@ export interface OmniDocumentApi<D, T> {
   example(q: { channels: string | string[]; defaultChannel?: string; templateStandardId?: number }, opts?: CallOptions): Promise<D>;
   /** server dry run with a throw-away consignment id; never sends (FR-006, FR-007) */
   validate(req: SendRequest<D>, opts?: CallOptions): Promise<ValidateResult>;
+  /**
+   * Sends once, never repeated (FR-009). `test: true` sends to the API's test path; on PROD that is
+   * still a real send (D-OMNI-PROD-TEST-FLAG-REAL). Errors carry `outcome` and `attachments`.
+   */
+  send(req: SendRequest<D>, opts?: CallOptions & { test?: boolean }): Promise<SendReceipt>;
 }
 
 // D-OMNI-CHANNEL-CASING: names compare exactly; a miscased known name is unknown.
@@ -34,7 +41,7 @@ const withQuery = (path: string, q: Record<string, string | number | undefined>)
 export function omniDocuments<D, T>(
   request: Transport['request'],
   type: DocumentType,
-  environment: 'test' | 'prod',
+  { environment, maxRequestBytes }: Pick<ResolvedOptions, 'environment' | 'maxRequestBytes'>,
   schemas: { document: z.ZodType<D>; templates: z.ZodType<T[]> },
 ): OmniDocumentApi<D, T> {
   const paths = ENDPOINTS.omni[type];
@@ -73,12 +80,34 @@ export function omniDocuments<D, T>(
           body: { actionId: req.actionId, consignmentId: consignmentIdUsed, document: req.document },
           schema: validateAnswerSchema,
           actionId: req.actionId,
+          maxRequestBytes,
         },
         opts,
       );
       const isTest = typeof answer?.isTest === 'boolean' ? answer.isTest : undefined;
       if (environment === 'prod' && isTest !== true) throw new StralforsError('not_dry_run', { operation });
       return { ok: true, consignmentIdUsed, guid: answer?.guid, isTest, document: answer?.document };
+    },
+    async send(req, opts = {}) {
+      const operation = op('send');
+      const attachments = attachmentDigests(req);
+      try {
+        // a string 'true' must not fall through to a real send
+        if (opts.test !== undefined && typeof opts.test !== 'boolean') throw new StralforsError('config', { operation, field: 'test' });
+        checkSendRequest(type, req, operation);
+        const { actionId, consignmentId, document } = req;
+        // the API answers 201 without a body; any 2xx counts as accepted (D-OMNI-SEND-NO-ID)
+        await request(
+          { operation, method: 'POST', path: paths.send.replace('{test}', String(opts.test === true)), body: { actionId, consignmentId, document }, actionId, maxRequestBytes },
+          opts,
+        );
+        const externalDocId = (document as { documentHeader?: DocumentHeader }).documentHeader?.sTT?.externalDocId;
+        return { status: 'accepted', consignmentId, ...(externalDocId === undefined ? {} : { externalDocId }), attachments };
+      } catch (e) {
+        // anything not from the transport failed before the request: nothing was sent
+        const err = isStralforsError(e) ? e : new StralforsError('request_invalid', { operation, fields: [] });
+        throw Object.assign(err, { outcome: err.outcome ?? 'not_sent', attachments });
+      }
     },
   };
 }

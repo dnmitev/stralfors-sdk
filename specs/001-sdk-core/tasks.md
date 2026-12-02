@@ -185,10 +185,10 @@ to violations; no planted id leaks.
 
 ### Implementation (implementer)
 
-- [ ] T063 [P] [US3] Implement `formatTimestamp` and `pdfAttachment` (returns object, sha256, size) in src/helpers/format.ts and export from src/helpers.ts, per FR-015, FR-038 and data-model.md AttachmentDigest
-- [ ] T064 [P] [US3] Implement attachment digesting (SHA-256 and decoded size of every embeddedDocumentBinaryObject.value) in src/omni/attachments.ts, per data-model.md AttachmentDigest and research R19
-- [ ] T065 [US3] Implement `send` (no replay, body-sent tracking for outcome, receipt, `maxRequestBytes`, `test` flag path) in src/omni/documents.ts (depends on T064), per data-model.md SendReceipt and contracts/errors.md "Send outcome"; apply the same `maxRequestBytes` check in `validate` (FR-042, phase-04 audit)
-- [ ] T066 [P] [US3] Add drift entries D-OMNI-DUPLICATE-WINDOW (35/7 days, test-flag sends included), D-OMNI-PROD-TEST-FLAG-REAL, D-OMNI-SEND-NO-ID to docs/drift.md
+- [X] T063 [P] [US3] Implement `formatTimestamp` and `pdfAttachment` (returns object, sha256, size) in src/helpers/format.ts and export from src/helpers.ts, per FR-015, FR-038 and data-model.md AttachmentDigest
+- [X] T064 [P] [US3] Implement attachment digesting (SHA-256 and decoded size of every embeddedDocumentBinaryObject.value) in src/omni/attachments.ts, per data-model.md AttachmentDigest and research R19
+- [X] T065 [US3] Implement `send` (no replay, body-sent tracking for outcome, receipt, `maxRequestBytes`, `test` flag path) in src/omni/documents.ts (depends on T064), per data-model.md SendReceipt and contracts/errors.md "Send outcome"; apply the same `maxRequestBytes` check in `validate` (FR-042, phase-04 audit)
+- [X] T066 [P] [US3] Add drift entries D-OMNI-DUPLICATE-WINDOW (35/7 days, test-flag sends included), D-OMNI-PROD-TEST-FLAG-REAL, D-OMNI-SEND-NO-ID to docs/drift.md
 
 ### Audit and records
 

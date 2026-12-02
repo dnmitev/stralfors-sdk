@@ -6,6 +6,7 @@ import { checkPositive } from '../config.js';
 import { loadCredentials, type Credentials } from '../credentials.js';
 import { StralforsError, isStralforsError, type StralforsErrorKind } from '../errors/error.js';
 import { mapHttpError } from '../errors/map.js';
+import { attachmentDigests } from '../omni/attachments.js';
 import { createAgent, exchange } from './agent.js';
 import { createTokenSource } from './token.js';
 
@@ -29,6 +30,8 @@ export interface TransportRequest<T> {
   schema?: z.ZodType<T>;
   /** agreement id the call used, for `agreement_not_found` */
   actionId?: string;
+  /** request body limit in UTF-8 bytes; over it is `request_invalid` naming the attachments (FR-042) */
+  maxRequestBytes?: number | undefined;
 }
 
 export interface Transport {
@@ -65,8 +68,11 @@ function parseBody(text: string): unknown {
   }
 }
 
-export function createTransport(o: TransportOptions): Transport {
-  const creds = loadCredentials(o.credentials);
+type Ev = { status?: number; retried: boolean; sent: boolean };
+
+/** `credentialsOp` names the call that supplied the credentials in `config` errors. */
+export function createTransport(o: TransportOptions, credentialsOp?: string): Transport {
+  const creds = loadCredentials(o.credentials, credentialsOp);
   const dispatcher = createAgent(creds, o.ca);
   const tokens = createTokenSource({ dispatcher, baseUrl: o.baseUrl, clientId: creds.clientId, clientSecret: creds.clientSecret, timeoutMs: o.timeoutMs, maxBodyBytes: o.maxBodyBytes });
 
@@ -78,7 +84,7 @@ export function createTransport(o: TransportOptions): Transport {
     }
   };
 
-  async function call<T>(req: TransportRequest<T>, opts: CallOptions, ev: { status?: number; retried: boolean }): Promise<T> {
+  async function call<T>(req: TransportRequest<T>, opts: CallOptions, ev: Ev): Promise<T> {
     const { operation } = req;
     checkPositive('timeoutMs', opts.timeoutMs, operation);
     checkPositive('maxBodyBytes', opts.maxBodyBytes, operation);
@@ -87,7 +93,11 @@ export function createTransport(o: TransportOptions): Transport {
       body = req.body === undefined ? undefined : JSON.stringify(req.body);
     } catch {
       // BigInt or a cycle: nothing was sent, not even the token request
-      throw new StralforsError('request_invalid', { operation, fields: [], ...(operation.endsWith('.send') ? { outcome: 'not_sent' } : {}) });
+      throw new StralforsError('request_invalid', { operation, fields: [] });
+    }
+    if (Buffer.byteLength(body ?? '') > (req.maxRequestBytes ?? Infinity)) {
+      const fields = attachmentDigests(req.body).toSorted((a, b) => b.size - a.size).map((d) => `${d.filename} (${d.size} bytes)`);
+      throw new StralforsError('request_invalid', { operation, fields });
     }
     const timeout = AbortSignal.timeout(opts.timeoutMs ?? o.timeoutMs);
     const waiter = opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout;
@@ -98,6 +108,8 @@ export function createTransport(o: TransportOptions): Transport {
         if (isStralforsError(e) && e.kind === 'cancelled' && !opts.signal?.aborted) throw new StralforsError('timeout', { operation });
         throw e;
       });
+      // from here on the body may have left (send outcome `unknown` unless the server answers 4xx)
+      ev.sent = true;
       const res = await exchange(dispatcher, o.baseUrl + req.path, {
         method: req.method,
         headers: {
@@ -132,13 +144,21 @@ export function createTransport(o: TransportOptions): Transport {
   return {
     async request(req, opts = {}) {
       const started = performance.now();
-      const ev: { status?: number; retried: boolean } = { retried: false };
+      const ev: Ev = { retried: false, sent: false };
       let errorKind: StralforsErrorKind | undefined;
       try {
         return await call(req, opts, ev);
       } catch (e) {
         const err = isStralforsError(e) ? e : new StralforsError('upstream', { operation: req.operation });
         errorKind = err.kind;
+        // FR-009: a send error says whether the request reached the API. A 4xx answer means it was
+        // refused; no answer or 5xx after the body may have left means it may have been received.
+        // ponytail: a connect or TLS failure after `sent` is reported `unknown` though nothing left;
+        // safe (resend gets `conflict` at worst), narrow it if undici exposes a body-written hook.
+        if (req.operation.endsWith('.send')) {
+          const status = err.status ?? 0;
+          Object.assign(err, { outcome: ev.sent && !(status >= 400 && status < 500) ? 'unknown' : 'not_sent' });
+        }
         throw err;
       } finally {
         emit({

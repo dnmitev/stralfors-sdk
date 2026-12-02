@@ -4,6 +4,20 @@
 
 ```ts
 
+// @public
+export const formatTimestamp: (d: Date) => string;
+
+// @public
+export function pdfAttachment(bytes: Uint8Array, filename: string): {
+    object: {
+        filename: string;
+        mimeCode: 'application/pdf';
+        value: string;
+    };
+    sha256: string;
+    size: number;
+};
+
 // (No @packageDocumentation comment for this package)
 
 ```

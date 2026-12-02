@@ -178,3 +178,36 @@ Each entry has a `check:` field:
   `serverFault: true` (see D-OMNI-FAULT-PARAMS); the raw faults stay non-enumerable.
 - tests: test/unit/errors.map.test.ts, test/integration/validate.test.ts
 - check: mapping
+
+## D-OMNI-DUPLICATE-WINDOW
+
+- documented: the consignment id identifies a send; the duplicate check is not described.
+- observed: the API keeps each (consignment id, agreement id) pair for 35 days on PROD and 7 days
+  on TEST, test-flag sends included. Within that window the same pair is refused with 409, whose
+  message embeds both ids; after it, the same pair is accepted again as a new send. A send refused
+  with 400 does not reserve the pair, so a corrected resend with the same id is accepted.
+- SDK handling: 409 is `conflict` with a fixed message and `outcome: 'not_sent'`; the vendor text
+  stays in non-enumerable fields. After an `unknown` outcome, resending with the same consignment
+  id is safe only within the window; `conflict` then means "already received".
+- tests: test/integration/send.test.ts
+- check: mapping
+
+## D-OMNI-PROD-TEST-FLAG-REAL
+
+- documented: the send path takes a `true`/`false` test flag.
+- observed: on PROD a send with the test flag is still processed and can reach a real channel and
+  recipient; it is not a dry run. Only validate is a dry run.
+- SDK handling: `send` maps `test: true` to the `true` path segment and nothing else; it never
+  treats a test-flag send as safe. Use `validate` for checks on PROD.
+- tests: test/integration/send.test.ts
+- check: none
+
+## D-OMNI-SEND-NO-ID
+
+- documented: send returns 201 on success.
+- observed: the success answer carries no document or tracking id; the document is found later in
+  Track & Trace by the request's own references.
+- SDK handling: the receipt is built from the request: `consignmentId`, the header's
+  `sTT.externalDocId` and the attachment digests. Any 2xx answer counts as accepted.
+- tests: test/integration/send.test.ts
+- check: none

@@ -46,7 +46,16 @@ const read = (field: string, src: unknown): Buffer =>
   });
 
 /** Reads and checks credentials; every failure is a `config` error naming the field, never its value. */
-export function loadCredentials(c: Credentials): LoadedCredentials {
+export function loadCredentials(c: Credentials, operation = 'createClient'): LoadedCredentials {
+  try {
+    return load(c);
+  } catch (e) {
+    // every failure below is a `config` error; it reports the operation that supplied the credentials
+    throw Object.assign(e as object, { operation });
+  }
+}
+
+function load(c: Credentials): LoadedCredentials {
   for (const f of ['clientId', 'clientSecret'] as const) if (typeof c[f] !== 'string' || c[f] === '') fail(`credentials.${f}`);
   if (c.passphrase !== undefined && typeof c.passphrase !== 'string') fail('credentials.passphrase');
   const cert = read('credentials.cert', c.cert);

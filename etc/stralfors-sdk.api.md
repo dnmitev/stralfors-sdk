@@ -83,15 +83,19 @@ export type ApiLifecycle = 'active' | 'deprecated' | 'retired' | (string & {});
 // @public
 export interface Attachment {
     // (undocumented)
-    embeddedDocumentBinaryObject?: {
-        filename?: string;
-        mimeCode?: string;
-        value?: string;
-    };
+    embeddedDocumentBinaryObject?: EmbeddedDocumentBinaryObject;
     // (undocumented)
     externalReference?: {
         uRI?: string;
     };
+}
+
+// @public
+export interface AttachmentDigest {
+    // (undocumented)
+    filename: string;
+    sha256: string;
+    size: number;
 }
 
 // @public
@@ -307,6 +311,15 @@ export interface EmailMetadata {
     };
     // (undocumented)
     useLayoutAsAttachment?: boolean;
+}
+
+// @public
+export interface EmbeddedDocumentBinaryObject {
+    // (undocumented)
+    filename?: string;
+    // (undocumented)
+    mimeCode?: string;
+    value?: string;
 }
 
 // @public
@@ -724,6 +737,9 @@ export interface OmniDocumentApi<D, T> {
         defaultChannel?: string;
         templateStandardId?: number;
     }, opts?: CallOptions): Promise<D>;
+    send(req: SendRequest<D>, opts?: CallOptions & {
+        test?: boolean;
+    }): Promise<SendReceipt>;
     // (undocumented)
     templates(opts?: CallOptions): Promise<T[]>;
     validate(req: SendRequest<D>, opts?: CallOptions): Promise<ValidateResult>;
@@ -890,6 +906,16 @@ export interface SchemeId {
 }
 
 // @public
+export interface SendReceipt {
+    attachments: AttachmentDigest[];
+    // (undocumented)
+    consignmentId: string;
+    externalDocId?: string | undefined;
+    // (undocumented)
+    status: 'accepted';
+}
+
+// @public
 export interface SendRequest<D> {
     actionId: string;
     consignmentId: string;
@@ -920,6 +946,7 @@ export const StralforsError: StralforsErrorConstructor;
 
 // @public
 export interface StralforsErrorBase<K extends StralforsErrorKind = StralforsErrorKind> extends Error {
+    readonly attachments?: readonly AttachmentDigest[] | undefined;
     readonly detail?: string;
     // (undocumented)
     readonly kind: K;
