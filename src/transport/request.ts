@@ -113,6 +113,8 @@ export function createTransport(o: TransportOptions, credentialsOp?: string): Tr
         if (isStralforsError(e) && e.kind === 'cancelled' && !opts.signal?.aborted) throw new StralforsError('timeout', { operation });
         throw e;
       });
+      // a cached token resolves even for an aborted signal; nothing has left yet
+      if (opts.signal?.aborted) throw new StralforsError('cancelled', { operation });
       // from here on the body may have left (send outcome `unknown` unless the server answers 4xx)
       ev.sent = true;
       const res = await exchange(dispatcher, o.baseUrl + req.path, {
