@@ -1,0 +1,110 @@
+// Tracking outcome helpers (Story 6 #3, #4, #6, #7, FR-022, FR-023; D-TT-STATUS-VOCABULARIES,
+// D-TT-FALLBACK-LAST-WINS, D-TT-CHANNEL-NAMES). Output is built from an allow-list only.
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { TRACKING_STATUSES } from '../../src/index.ts';
+import { channelOutcome, trackedDocument } from '../../src/helpers.ts';
+
+type Raw = Parameters<typeof trackedDocument>[0];
+type Outcome = ReturnType<typeof channelOutcome>;
+
+const CLASSES: Record<Exclude<Outcome, 'unknown'>, string[]> = {
+  delivered: [
+    'Delivered', 'VerifiedDelivered', 'Opened', 'FeedbackReceived',
+    'PaymentRegistered', 'PaymentRejected', 'PaymentLinkOpened', 'PaymentCancelled', 'PaymentOpened', 'ApprovedForPayment', 'Paid',
+    'SignOrder', 'SignOrderSent',
+  ],
+  refused: ['Rejected'],
+  failed: ['Cancelled', 'Deleted', 'Error', 'FileEmpty', 'ValidationFailed'],
+  in_progress: [
+    'Registered', 'RegisteredInFile', 'Processing', 'PrintFileCreated', 'ProductionFileCreated',
+    'Printing', 'Enveloping', 'EnvelopingDone', 'Reprints', 'PostProcessing',
+  ],
+};
+const ROWS = Object.entries(CLASSES).flatMap(([o, names]) => names.map((n) => [n, o] as [string, Outcome]));
+
+const channel = (status: string, extra: Record<string, unknown> = {}) => ({ channelId: 9, channelName: 'eBrev/WeMail', status, ...extra });
+const doc = (channels: unknown[], extra: Record<string, unknown> = {}) => ({ documentId: randomUUID(), channels, ...extra }) as unknown as Raw;
+
+describe('channelOutcome (FR-022, Story 6 #3, D-TT-STATUS-VOCABULARIES)', () => {
+  it.each(ROWS)('Story 6 #3: %s -> %s', (status, outcome) => {
+    expect(channelOutcome(status)).toBe(outcome);
+  });
+
+  it.each(ROWS)('Story 6 #3: %s is classified case-insensitively', (status, outcome) => {
+    expect(channelOutcome(status.toLowerCase())).toBe(outcome);
+    expect(channelOutcome(status.toUpperCase())).toBe(outcome);
+  });
+
+  it.each(ROWS)('Story 6 #3: %s is classified whitespace-insensitively', (status, outcome) => {
+    expect(channelOutcome(` \t${status}\n `)).toBe(outcome);
+    expect(channelOutcome(status.replace(/(?<=[a-z])(?=[A-Z])/g, ' '))).toBe(outcome);
+  });
+
+  it.each([...TRACKING_STATUSES])('FR-037, FR-022: exported status name %s has a known class', (status) => {
+    expect(channelOutcome(status)).not.toBe('unknown');
+  });
+
+  it.each(['SomethingNew', '', '   ', 'DeliveredLater', 'Deliver', 'RejectedX', 'constructor', '__proto__'])('Story 6 #3: %j -> unknown', (status) => {
+    expect(channelOutcome(status)).toBe('unknown');
+  });
+});
+
+describe('trackedDocument (FR-022, FR-023)', () => {
+  it('Story 6 #3, FR-022: an unknown channel status -> unknown with the raw status kept', () => {
+    const out = trackedDocument(doc([channel('SomethingNew')]));
+    expect(out.channels).toEqual([{ channelId: 9, channelName: 'eBrev/WeMail', status: 'SomethingNew', outcome: 'unknown' }]);
+    expect(out.outcome).toBe('unknown');
+  });
+
+  it.each<[string, string[], Outcome]>([
+    ['rejected then delivered', ['Rejected', 'Delivered'], 'delivered'],
+    ['delivered then rejected', ['Delivered', 'Rejected'], 'refused'],
+    ['rejected then in progress', ['Rejected', 'Printing'], 'in_progress'],
+    ['rejected then cancelled', ['Rejected', 'Cancelled'], 'failed'],
+    ['delivered then unknown', ['Delivered', 'SomethingNew'], 'unknown'],
+    ['one channel', ['Opened'], 'delivered'],
+  ])('Story 6 #4, D-TT-FALLBACK-LAST-WINS: %s -> the last channel decides (%s)', (_label, statuses, outcome) => {
+    const out = trackedDocument(doc(statuses.map((s, i) => ({ ...channel(s), channelId: i + 1 }))));
+    expect(out.channels.map((c) => c.outcome)).toEqual(statuses.map((s) => channelOutcome(s)));
+    expect(out.outcome).toBe(outcome);
+  });
+
+  it('Story 6 #4: a document without channels -> unknown', () => {
+    expect(trackedDocument(doc([]))).toMatchObject({ outcome: 'unknown', channels: [] });
+  });
+
+  it('Story 6 #6, D-TT-CHANNEL-NAMES: tracking channel names pass through unchanged, never mapped to Omni names', () => {
+    const names = ['eBrev/WeMail', 'Kivra', 'E-invoice B2C', 'Print', 'SomeFutureChannel'];
+    const out = trackedDocument(doc(names.map((channelName, i) => channel('Delivered', { channelId: i, channelName }))));
+    expect(out.channels.map((c) => c.channelName)).toEqual(names);
+  });
+
+  it('Story 6 #7: free text in channel status comments never reaches the output', () => {
+    const comment = `Delivered to RECIPIENT-CANARY-${randomUUID()}`;
+    const out = trackedDocument(doc([channel('Delivered', { statusComments: [{ status: comment, dateTime: '2030-01-02T03:04:05Z', comment }] })]));
+    expect(JSON.stringify(out)).not.toContain(comment);
+  });
+
+  it('FR-023: output is the allow-list only; recipient and unknown vendor fields are dropped', () => {
+    const canaries = Array.from({ length: 4 }, () => `CANARY-${randomUUID()}`);
+    const documentId = randomUUID();
+    const raw = {
+      documentId,
+      invoiceNumber: canaries[0],
+      receiverName: canaries[1],
+      vendorNewField: canaries[2],
+      channels: [channel('Rejected', { receiverAddress: canaries[3], vendorChannelField: { nested: canaries[3] } }), channel('Delivered', { channelId: 10 })],
+    } as unknown as Raw;
+    const out = trackedDocument(raw);
+    expect(out).toStrictEqual({
+      documentId,
+      outcome: 'delivered',
+      channels: [
+        { channelId: 9, channelName: 'eBrev/WeMail', status: 'Rejected', outcome: 'refused' },
+        { channelId: 10, channelName: 'eBrev/WeMail', status: 'Delivered', outcome: 'delivered' },
+      ],
+    });
+    for (const c of canaries) expect(JSON.stringify(out)).not.toContain(c);
+  });
+});

@@ -281,10 +281,10 @@ electronic channel to paper, and an empty result; outcomes match Story 6.
 
 ### Tests (test-writer)
 
-- [ ] T092 [P] [US6] Write unit tests in test/unit/tracking-checks.test.ts for data-model.md TrackQuery (exactly one key, Story 6 #1) (FR-021)
-- [ ] T093 [P] [US6] Write integration tests in test/integration/tracking.test.ts: `documents: null` → empty page (Story 6 #2, D-TT-NULL-DOCUMENTS); several documents for one invoice number (#5); raw responses complete (FR-023); the raw history keeps free text that the tracking helper masks, proving raw calls never run helpers (FR-034)
-- [ ] T094 [P] [US6] Write unit tests in test/unit/tracking-map.test.ts for Story 6 #3, #4, #6, #7 and FR-022/FR-023: status classes case- and whitespace-insensitive, last channel decides, channel names passed through, history free text masked, allow-list output
-- [ ] T095 [P] [US6] Write type tests in test/types/tracking.test-d.ts: a TrackQuery with zero or several keys does not compile (FR-031)
+- [x] T092 [P] [US6] Write unit tests in test/unit/tracking-checks.test.ts for data-model.md TrackQuery (exactly one key, Story 6 #1) (FR-021)
+- [x] T093 [P] [US6] Write integration tests in test/integration/tracking.test.ts: `documents: null` → empty page (Story 6 #2, D-TT-NULL-DOCUMENTS); several documents for one invoice number (#5); raw responses complete (FR-023); the raw history keeps free text that the tracking helper masks, proving raw calls never run helpers (FR-034)
+- [x] T094 [P] [US6] Write unit tests in test/unit/tracking-map.test.ts for Story 6 #3, #4, #6, #7 and FR-022/FR-023: status classes case- and whitespace-insensitive, last channel decides, channel names passed through, history free text masked, allow-list output
+- [x] T095 [P] [US6] Write type tests in test/types/tracking.test-d.ts: a TrackQuery with zero or several keys does not compile (FR-031)
 
 ### Implementation (implementer)
 
