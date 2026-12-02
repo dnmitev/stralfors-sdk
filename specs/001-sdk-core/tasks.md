@@ -334,10 +334,10 @@ within 100 ms; other waiters still get the token.
 
 ### Tests (test-writer)
 
-- [ ] T106 [P] Write property tests in test/property/errors.property.test.ts: error mapping never throws on arbitrary status/content-type/body; planted ids never reach error output (FR-041 part b, SC-004)
-- [ ] T107 [P] Extend test/consumers/{esm,cjs} to create a client against the local server, catch an error from each build and check `isStralforsError` across builds (FR-032) (FR-041 part a)
-- [ ] T108 [P] Write test/unit/doc-examples.test.ts with fixtures test/fixtures/docs/ok.md and test/fixtures/docs/broken.md: the docs checker accepts the first and fails on the second (SC-011)
-- [ ] T109 [P] Write unit tests in test/unit/digits.test.ts for FR-038: `digitsOnly` strips spaces and dashes from postal zones, account numbers and organisation numbers
+- [x] T106 [P] Write property tests in test/property/errors.property.test.ts: error mapping never throws on arbitrary status/content-type/body; planted ids never reach error output (FR-041 part b, SC-004)
+- [x] T107 [P] Extend test/consumers/{esm,cjs} to create a client against the local server, catch an error from each build and check `isStralforsError` across builds (FR-032) (FR-041 part a)
+- [x] T108 [P] Write test/unit/doc-examples.test.ts with fixtures test/fixtures/docs/ok.md and test/fixtures/docs/broken.md: the docs checker accepts the first and fails on the second (SC-011)
+- [x] T109 [P] Write unit tests in test/unit/digits.test.ts for FR-038: `digitsOnly` strips spaces and dashes from postal zones, account numbers and organisation numbers
 
 ### Implementation (implementer)
 

@@ -171,6 +171,16 @@ describe('send outcome on abort (Story 7 #3, FR-009)', () => {
     expect(narrow(await rejection(row.call(c, { signal: ac.signal })), 'cancelled').outcome).toBe('not_sent');
     expect(server.apiRequests()).toHaveLength(before);
   });
+
+  it.each(SENDS)('FR-026: %s with a cached token and an already aborted signal -> cancelled error names the send operation', async (name, row) => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/apiinfo`, (_q, res) => json(res, 200, { status: 'active' }));
+    const c = client();
+    await c.omni.apiInfo(); // warm-up: the token is now cached
+    const ac = new AbortController();
+    ac.abort();
+    expect(narrow(await rejection(row.call(c, { signal: ac.signal })), 'cancelled').operation).toBe(name);
+  });
 });
 
 describe('shared token fetch (Story 7 #2, FR-026)', () => {
