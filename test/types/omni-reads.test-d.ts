@@ -18,6 +18,22 @@ import {
 declare const client: StralforsClient;
 
 describe('API Omni read types', () => {
+  it('FR-030: imported types are not any', () => {
+    expectTypeOf(createClient).not.toBeAny();
+    expectTypeOf<StralforsClient>().not.toBeAny();
+    expectTypeOf<ClientOptions>().not.toBeAny();
+    expectTypeOf<CallOptions>().not.toBeAny();
+    expectTypeOf<ApiInfo>().not.toBeAny();
+    expectTypeOf<ApiLifecycle>().not.toBeAny();
+    expectTypeOf<ChannelList>().not.toBeAny();
+    expectTypeOf<DocumentHeader>().not.toBeAny();
+    expectTypeOf<InvoiceDocument>().not.toBeAny();
+    expectTypeOf<LetterDocument>().not.toBeAny();
+    expectTypeOf<InvoiceTemplate>().not.toBeAny();
+    expectTypeOf<LetterLayout>().not.toBeAny();
+    expectTypeOf<OmniChannelName>().not.toBeAny();
+  });
+
   it('FR-030: createClient takes ClientOptions and returns StralforsClient', () => {
     expectTypeOf(createClient).parameters.toEqualTypeOf<[ClientOptions]>();
     expectTypeOf(createClient).returns.toEqualTypeOf<StralforsClient>();

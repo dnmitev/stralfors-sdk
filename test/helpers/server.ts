@@ -33,6 +33,8 @@ export interface TestServer {
   apiRequests(): LoggedRequest[];
   /** access tokens issued so far, in order */
   issued: string[];
+  /** client connections currently open */
+  connections(): number;
   /** adds or replaces a route; key is `METHOD /path` (query ignored) */
   route(key: string, handler: Handler): void;
   close(): Promise<void>;
@@ -93,6 +95,7 @@ export async function startServer(pki: Pki, opts: ServerOptions = {}): Promise<T
     tokenRequests: () => requests.filter(isToken),
     apiRequests: () => requests.filter((r) => !isToken(r)),
     issued,
+    connections: () => sockets.size,
     route: (key, handler) => void routes.set(key, handler),
     close: () =>
       new Promise<void>((r) => {

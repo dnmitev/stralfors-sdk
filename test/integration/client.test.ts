@@ -2,7 +2,7 @@
 // (Story 1 #5, Story 1 Independent Test, FR-001, FR-003, FR-004).
 import { randomUUID } from 'node:crypto';
 import type { ServerResponse } from 'node:http';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createClient, type Credentials, type StralforsClient } from '../../src/index.ts';
 import { narrow } from '../helpers/kinds.ts';
 import { generatePki, type Pki } from '../helpers/pki.ts';
@@ -91,6 +91,33 @@ describe('setCredentials', () => {
     expect(server.tokenRequests().map((_r, i) => basicUser(i))).toEqual([first.clientId, second.clientId]);
   });
 
+  it('FR-004: an idle replaced pool is closed at the swap', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${API_INFO}`, (_q, res) => json(res, 200, { status: 'active' }));
+    const c = client();
+    await c.omni.apiInfo();
+    expect(server.connections()).toBeGreaterThan(0);
+    c.setCredentials(creds());
+    await vi.waitFor(() => expect(server.connections()).toBe(0));
+  });
+
+  it('FR-004: a busy replaced pool is closed once its last in-flight call settles', async () => {
+    server = await startServer(pki);
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    server.route(`GET ${API_INFO}`, async (_q, res) => {
+      await held;
+      json(res, 200, { status: 'active' });
+    });
+    const c = client();
+    const inflight = c.omni.apiInfo();
+    while (server.apiRequests().length === 0) await new Promise((r) => setTimeout(r, 5));
+    c.setCredentials(creds());
+    release();
+    await expect(inflight).resolves.toMatchObject({ status: 'active' });
+    await vi.waitFor(() => expect(server.connections()).toBe(0));
+  });
+
   it('FR-004: invalid replacement credentials -> config, and the client keeps working', async () => {
     server = await startServer(pki);
     server.route(`GET ${API_INFO}`, (_q, res) => json(res, 200, { status: 'active' }));
@@ -108,8 +135,16 @@ describe('close', () => {
     await c.omni.apiInfo();
     await c.close();
     const before = server.requests.length;
-    await rejection(c.omni.apiInfo());
+    const e = narrow(await rejection(c.omni.apiInfo()), 'config');
+    expect(e.field).toBe('client');
     expect(server.requests.length).toBe(before);
+  });
+
+  it('Story 1: setCredentials after close() -> config with field client', async () => {
+    server = await startServer(pki);
+    const c = client();
+    await c.close();
+    expect(narrow(fail(() => c.setCredentials(creds())), 'config').field).toBe('client');
   });
 });
 

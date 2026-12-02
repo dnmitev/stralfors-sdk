@@ -2,7 +2,8 @@
 // (Story 1 #1-#7, FR-005, FR-010, FR-011, FR-037). Rules defaults (FR-016) are pinned in phase 06.
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { API_LIFECYCLE_STATES, createClient, type StralforsClient } from '../../src/index.ts';
+import { API_LIFECYCLE_STATES, createClient, type RequestEvent, type StralforsClient } from '../../src/index.ts';
+import { narrow } from '../helpers/kinds.ts';
 import { generatePki, type Pki } from '../helpers/pki.ts';
 import { json, startServer, type TestServer } from '../helpers/server.ts';
 
@@ -14,8 +15,9 @@ let pki: Pki;
 let server: TestServer;
 const open: StralforsClient[] = [];
 
-const client = () => {
+const client = (onEvent?: (e: RequestEvent) => void) => {
   const c = createClient({
+    ...(onEvent ? { onEvent } : {}),
     environment: 'test',
     baseUrl: server.url,
     ca: pki.ca,
@@ -31,6 +33,7 @@ const client = () => {
   open.push(c);
   return c;
 };
+const rejection = (p: Promise<unknown>) => p.then(() => { throw new Error('expected a rejection'); }, (e: unknown) => e);
 const query = (i: number) => new URL(server.apiRequests()[i]!.url, 'https://x').searchParams;
 
 // Synthetic example document; the field values are placeholders, not vendor data.
@@ -143,5 +146,46 @@ describe('templates and layouts', () => {
     server.route(`GET ${OMNI}/letters/layouts`, (_q, res) => json(res, 200, templates));
     await expect(client().omni.letters.templates()).resolves.toEqual(templates);
     expect(server.apiRequests()[0]!.url.split('?')[0]).toBe(`${OMNI}/letters/layouts`);
+  });
+});
+
+describe('malformed answers (FR-028)', () => {
+  const cases = [
+    ['apiInfo', `GET ${OMNI}/apiinfo`, ['active'], (c: StralforsClient) => c.omni.apiInfo()],
+    ['invoices.channels', `GET ${OMNI}/invoices/channels`, { channels: ['Print'] }, (c: StralforsClient) => c.omni.invoices.channels()],
+    ['invoices.templates', `GET ${OMNI}/invoices/templates`, [1, 2], (c: StralforsClient) => c.omni.invoices.templates()],
+    ['invoices.example', `GET ${OMNI}/invoices/document`, { documentHeader: {} }, (c: StralforsClient) => c.omni.invoices.example({ channels: 'Print' })],
+    ['letters.example', `GET ${OMNI}/letters/document`, { documentHeader: {}, invoice: {} }, (c: StralforsClient) => c.omni.letters.example({ channels: 'Print' })],
+  ] as const;
+
+  it.each(cases)('FR-028: a malformed %s answer -> schema', async (_name, route, body, call) => {
+    server = await startServer(pki);
+    server.route(route, (_q, res) => json(res, 200, body));
+    expect(narrow(await rejection(call(client())), 'schema').kind).toBe('schema');
+  });
+});
+
+describe('operation names and example query (FR-027, FR-034)', () => {
+  it.each(TYPES)('FR-027: %s reads report their operation names', async (type) => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/apiinfo`, (_q, res) => json(res, 200, { status: 'active' }));
+    server.route(`GET ${OMNI}/${type}/channels`, (_q, res) => json(res, 200, ['Print']));
+    server.route(`GET ${OMNI}/invoices/templates`, (_q, res) => json(res, 200, []));
+    server.route(`GET ${OMNI}/letters/layouts`, (_q, res) => json(res, 200, []));
+    server.route(`GET ${OMNI}/${type}/document`, (_q, res) => json(res, 200, exampleOf(type)));
+    const ops: string[] = [];
+    const c = client((e) => ops.push(e.operation));
+    await c.omni.apiInfo();
+    await c.omni[type].channels();
+    await c.omni[type].templates();
+    await c.omni[type].example({ channels: 'Print' });
+    expect(ops).toEqual(['omni.apiInfo', `omni.${type}.channels`, `omni.${type}.templates`, `omni.${type}.example`]);
+  });
+
+  it.each(TYPES)('FR-034: %s example joins channels with commas and sends defaultChannel and templateStandardId', async (type) => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/${type}/document`, (_q, res) => json(res, 200, exampleOf(type)));
+    await client().omni[type].example({ channels: ['Kivra', 'Print'], defaultChannel: 'Print', templateStandardId: 2 });
+    expect(Object.fromEntries(query(0))).toEqual({ channels: 'Kivra,Print', defaultChannel: 'Print', templateStandardId: '2' });
   });
 });
