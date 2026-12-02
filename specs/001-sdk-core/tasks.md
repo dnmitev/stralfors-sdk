@@ -163,7 +163,7 @@ to violations; no planted id leaks.
 ### Audit and records
 
 - [X] T057 [US2] Phase-auditor: audit phase-04 into specs/001-sdk-core/audits/phase-04.md (mutation on src/omni/checks.ts)
-- [ ] T058 [US2] ADR-writer: record automatic-check scope and throw-away-id decisions
+- [X] T058 [US2] ADR-writer: record automatic-check scope and throw-away-id decisions
 
 **Checkpoint**: validate works for invoices and letters.
 

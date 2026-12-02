@@ -34,3 +34,5 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0027](0027-json-detected-by-parsing.md) | Detect JSON by parsing the body, not by content type | Accepted | 2026-12-02 |
 | [0028](0028-strict-retry-after.md) | Strict Retry-After parsing | Accepted | 2026-12-02 |
 | [0029](0029-client-shape.md) | Client shape: one object per credential set, terminal close | Accepted | 2026-12-02 |
+| [0030](0030-automatic-request-checks.md) | Automatic request checks before validate and send | Accepted | 2026-12-02 |
+| [0031](0031-validate-throw-away-consignment-id.md) | Validate is a dry run with a throw-away consignment id | Accepted | 2026-12-02 |

@@ -14,4 +14,9 @@ behaviour. Vendor changes are not picked up automatically; the drift check repor
 Alternatives: Generate types from specs: commits proprietary content. Commit specs as fixtures:
 same problem.
 
+Amendment (phase 04): The full v2 invoice and letter document types are hand-written from
+public field names only; no vendor descriptions or examples are copied. Invoices and letters
+share one `DocumentHeader` type, a superset of both header shapes; the channel metadata and
+template keys each type accepts are named in doc comments, not enforced. FR-036; `src/types/omni.ts`.
+
 Links: constitution I; research R8, R18; plan Project Structure.
