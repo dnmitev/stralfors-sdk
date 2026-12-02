@@ -1,0 +1,11 @@
+# Secret scan configuration (constitution I). Default rules plus PEM blocks of any kind.
+title = "stralfors-sdk"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "pem-block"
+description = "PEM-encoded private key, certificate or CSR"
+regex = '''-----BEGIN [A-Z ]*(?:PRIVATE KEY|CERTIFICATE|CERTIFICATE REQUEST)-----'''
+keywords = ["-----begin"]
