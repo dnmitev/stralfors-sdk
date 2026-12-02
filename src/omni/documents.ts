@@ -17,7 +17,13 @@ export interface OmniDocumentApi<D, T> {
   /** client-wide catalogue without `actionId`, the agreement's channels with it (D-OMNI-CHANNELS-SCOPE) */
   channels(q?: { actionId?: string }, opts?: CallOptions): Promise<ChannelList>;
   templates(opts?: CallOptions): Promise<T[]>;
-  /** rule tree for one channel, returned as received; `templateStandardId` defaults to 0 (FR-016, D-RULES-TEMPLATE-HIDDEN) */
+  /**
+   * Rule tree for one channel, returned as received; `templateStandardId` defaults to 0 (FR-016,
+   * D-RULES-TEMPLATE-HIDDEN). Rules depend on the caller's contract: cache them per environment,
+   * agreement, channel and template (D-RULES-CONTRACT-SPECIFIC). A channel list inside a rules
+   * answer (such as `ValidChannels`) is not the agreement's channel list; read that from
+   * `channels({ actionId })`.
+   */
   rules(q: { channel: string; templateStandardId?: number; emailTemplateStandardId?: number; required?: boolean }, opts?: CallOptions): Promise<RulesResponse>;
   /** example document; its values are placeholders, a shape reference only (D-OMNI-EXAMPLE-PLACEHOLDERS) */
   example(q: { channels: string | string[]; defaultChannel?: string; templateStandardId?: number }, opts?: CallOptions): Promise<D>;

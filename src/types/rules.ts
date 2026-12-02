@@ -3,10 +3,10 @@ import type { Violation } from '../errors/error.js';
 
 /** One rule node as the rules endpoint returns it; children sit one level deep in `dependencies`. */
 export interface RuleNode {
-  id: string;
+  id: string | null;
   tag?: string | null;
   /** PascalCase path, `[]` marks a list */
-  parameter: string;
+  parameter: string | null;
   isRequired?: boolean;
   isOptional?: boolean;
   /** criterion strings, free text (D-RULES-FREE-TEXT) */
@@ -15,7 +15,7 @@ export interface RuleNode {
   exampleValue?: string | null;
   hasDependencies?: boolean;
   dependencyOperator?: string | null;
-  dependencies?: readonly RuleNode[];
+  dependencies?: readonly RuleNode[] | null;
 }
 
 /** Rules answer, returned as received (FR-005). Rules differ per agreement (D-RULES-CONTRACT-SPECIFIC). */
@@ -23,7 +23,7 @@ export interface RulesResponse {
   channel?: string;
   templateStandardId?: number;
   emailTemplateStandardId?: number;
-  rules: readonly RuleNode[];
+  rules?: readonly RuleNode[] | null;
 }
 
 /** One classified criterion; `raw` is the vendor text it came from. */

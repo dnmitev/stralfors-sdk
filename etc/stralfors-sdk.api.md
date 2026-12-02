@@ -900,7 +900,7 @@ export interface RequestEvent {
 // @public
 export interface RuleNode {
     // (undocumented)
-    dependencies?: readonly RuleNode[];
+    dependencies?: readonly RuleNode[] | null;
     // (undocumented)
     dependencyOperator?: string | null;
     // (undocumented)
@@ -910,12 +910,12 @@ export interface RuleNode {
     // (undocumented)
     hasDependencies?: boolean;
     // (undocumented)
-    id: string;
+    id: string | null;
     // (undocumented)
     isOptional?: boolean;
     // (undocumented)
     isRequired?: boolean;
-    parameter: string;
+    parameter: string | null;
     ruleCriterias?: readonly string[] | null;
     // (undocumented)
     tag?: string | null;
@@ -928,7 +928,7 @@ export interface RulesResponse {
     // (undocumented)
     emailTemplateStandardId?: number;
     // (undocumented)
-    rules: readonly RuleNode[];
+    rules?: readonly RuleNode[] | null;
     // (undocumented)
     templateStandardId?: number;
 }

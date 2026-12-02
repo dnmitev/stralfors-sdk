@@ -27,7 +27,8 @@ export const validateAnswerSchema = z
   .optional();
 
 // Rules answer: only the rule list is checked; parseRules reads the nodes defensively.
-const ruleNode = { id: z.string(), parameter: z.string() };
+// id, parameter, dependencies and rules may be null; parseRules tolerates them.
+const ruleNode = { id: z.string().nullable(), parameter: z.string().nullable() };
 export const rulesSchema = z.looseObject({
-  rules: z.array(z.looseObject({ ...ruleNode, dependencies: z.array(z.looseObject(ruleNode)).optional() })),
+  rules: z.array(z.looseObject({ ...ruleNode, dependencies: z.array(z.looseObject(ruleNode)).nullish() })).nullish(),
 }) as z.ZodType<RulesResponse>;

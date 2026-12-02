@@ -18,6 +18,15 @@ type Obj = Record<string, unknown>;
 const isList = (v: unknown): v is readonly unknown[] => Array.isArray(v);
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !isList(v);
 const get = (o: Obj, k: string): unknown => (Object.hasOwn(o, k) ? o[k] : ABSENT); // own properties only
+/** Own key, exact spelling first, else any casing: presence only, never for value checks. */
+const find = (o: Obj, k: string): unknown => {
+  if (Object.hasOwn(o, k)) return o[k];
+  const lower = k.toLowerCase();
+  const hit = Object.keys(o).find((x) => x.toLowerCase() === lower);
+  return hit === undefined ? ABSENT : o[hit];
+};
+/** An empty string counts as absent, except for Required. */
+const present = (v: unknown): boolean => v !== ABSENT && v !== null && v !== '';
 const camel = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -139,14 +148,14 @@ function patternViolated(pattern: string, v: string): boolean {
   return !ok;
 }
 
-/** True when the value certainly violates the criterion. `day` is undefined when `today` is invalid. */
-function violates(c: Criterion, v: unknown, parent: Obj, day: string | undefined): boolean {
-  if (c.kind === 'exclusive') {
-    const other = get(parent, camel(c.field));
-    return v !== null && v !== ABSENT && other !== ABSENT && other !== null;
-  }
-  if (c.kind === 'required') return v === ABSENT || v === null || v === '' || (isList(v) && v.length === 0);
-  if (v === ABSENT || v === null) return false;
+/**
+ * True when the value certainly violates the criterion. `v` is read under the exact key, `loose`
+ * under any casing. `day` is undefined when `today` is invalid.
+ */
+function violates(c: Criterion, v: unknown, loose: unknown, parent: Obj, day: string | undefined): boolean {
+  if (c.kind === 'required') return loose === ABSENT || loose === null || loose === '' || (isList(loose) && loose.length === 0);
+  if (c.kind === 'exclusive') return present(loose) && present(find(parent, camel(c.field)));
+  if (!present(v)) return false;
   const scalar = typeof v === 'string' || typeof v === 'number';
   switch (c.kind) {
     // D-RULES-ARRAY-MARK: `array` is never certain, strings inside a list carry the mark too
@@ -180,9 +189,29 @@ function violates(c: Criterion, v: unknown, parent: Obj, day: string | undefined
   }
 }
 
+/** Values under a path, keys matched in any casing; a list segment yields one value per item. */
+function resolve(node: unknown, segs: readonly string[]): unknown[] {
+  if (segs.length === 0) return [node];
+  if (!isObj(node)) return [];
+  const [seg = '', ...rest] = segs;
+  const isArr = seg.endsWith('[]');
+  const next = find(node, isArr ? seg.slice(0, -2) : seg);
+  if (!isArr) return rest.length === 0 ? [next] : resolve(next, rest);
+  return isList(next) ? next.flatMap((item) => resolve(item, rest)) : [];
+}
+
 /**
  * Checks a document against parsed rules (FR-013). Returns only certain findings: unknown kinds,
  * unsafe patterns and matches over the time budget never produce one (FR-014). Never throws.
+ *
+ * `document` is the document object (`request.document`), not the send request. `Finding.path` is
+ * the rule's JSON path with concrete indices (`document.invoice.paymentMeans[1].paymentId`); the
+ * server's `Violation.path` has no `document.` prefix. Children of a dependency apply only when
+ * the parent value is present; children of an AnyRequired parent are exempt from their own
+ * Required. An empty string counts as absent for every kind except Required. Key presence
+ * (Required, exclusivity, the walk) ignores casing on own keys; value checks use the exact key.
+ * Check against rules fetched for the same environment, agreement, channel and template as the
+ * send; the rules of one contract do not hold for another.
  */
 export function localCheck(document: unknown, rules: readonly Rule[], today: Date = new Date()): Finding[] {
   if (!isObj(document) || !isList(rules)) return [];
@@ -191,19 +220,32 @@ export function localCheck(document: unknown, rules: readonly Rule[], today: Dat
   const t = today instanceof Date ? today.getTime() - DAY_MS : Number.NaN;
   const day = Number.isNaN(t) ? undefined : new Date(t).toISOString().slice(0, 10);
   // any one child of an AnyRequired parent suffices, so `required` on such a child is not certain
-  const anyGroup = new Set(rules.filter((r) => r.dependencyOperator === 'AnyRequired').flatMap((r) => r.dependsOn));
+  const anyGroup = new Set<string>();
+  const parentOf = new Map<string, Rule>();
+  for (const r of rules) {
+    for (const id of r.dependsOn) parentOf.set(id, r);
+    const anyText = r.criteria.flatMap((c) => (c.kind === 'has_dependencies' && c.operator === 'AnyRequired' ? c.ids : []));
+    if (r.dependencyOperator === 'AnyRequired' || anyText.length > 0) for (const id of [...r.dependsOn, ...anyText]) anyGroup.add(id);
+  }
   const optional = new Set(rules.filter((r) => r.criteria.some((c) => c.kind === 'optional_when')).map((r) => r.jsonPath));
   const seen = new Set<string>();
   const out: Finding[] = [];
   for (const rule of rules) {
     const segs = rule.jsonPath.split('.').slice(1); // the first segment names the document itself
     if (segs.length === 0) continue;
-    const apply = (parent: Obj, key: string, path: string): void => {
-      const v = get(parent, key);
+    // a dependency child applies only when every instance of its parent value is present
+    const parent = parentOf.get(rule.id);
+    if (parent !== undefined) {
+      const values = resolve(document, parent.jsonPath.split('.').slice(1));
+      if (values.length === 0 || !values.every(present)) continue;
+    }
+    const apply = (node: Obj, key: string, path: string): void => {
+      const v = get(node, key);
+      const loose = find(node, key);
       for (const c of rule.criteria) {
         if (out.length >= MAX_FINDINGS) return;
         if (c.kind === 'required' && (anyGroup.has(rule.id) || optional.has(rule.jsonPath))) continue;
-        if (!violates(c, v, parent, day)) continue;
+        if (!violates(c, v, loose, node, day)) continue;
         const message = hintFor(c, path, rule.id);
         const dup = `${rule.id}\0${path}\0${c.kind}`;
         if (message === undefined || seen.has(dup)) continue;
@@ -212,11 +254,11 @@ export function localCheck(document: unknown, rules: readonly Rule[], today: Dat
       }
     };
     const walk = (node: Obj, i: number, prefix: string): void => {
-      const seg = segs[i]!;
+      const seg = segs[i] ?? '';
       const isArr = seg.endsWith('[]');
       const key = isArr ? seg.slice(0, -2) : seg;
       if (i === segs.length - 1) return apply(node, key, `${prefix}.${key}`);
-      const next = get(node, key);
+      const next = find(node, key);
       if (isArr) {
         if (!isList(next)) return;
         for (const [n, item] of next.entries()) if (out.length < MAX_FINDINGS && isObj(item)) walk(item, i + 1, `${prefix}.${key}[${n}]`);

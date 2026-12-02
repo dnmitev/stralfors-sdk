@@ -86,7 +86,7 @@ export function parseRules(res: RulesResponse): Rule[] {
       const children = depth === 0 && isList(deps) ? deps.filter(isObj) : [];
       const op = node['dependencyOperator'];
       out.push({
-        id: String(node['id']),
+        id: String(node['id'] ?? ''),
         tag: str(node['tag']),
         parameter,
         jsonPath: toJsonPath(parameter),
@@ -94,7 +94,7 @@ export function parseRules(res: RulesResponse): Rule[] {
         expectedPattern,
         exampleValue: str(node['exampleValue']),
         dependencyOperator: op === 'AnyRequired' || op === 'AllRequired' ? op : null,
-        dependsOn: children.map((c) => String(c['id'])),
+        dependsOn: children.map((c) => String(c['id'] ?? '')),
       });
       walk(children, depth + 1);
     }
