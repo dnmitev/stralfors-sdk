@@ -317,7 +317,7 @@ within 100 ms; other waiters still get the token.
 
 ### Implementation (implementer)
 
-- [ ] T103 [US7] Close any cancellation gaps found by T102 in src/transport/request.ts, src/transport/token.ts and src/omni/documents.ts
+- [X] T103 [US7] Close any cancellation gaps found by T102 in src/transport/request.ts, src/transport/token.ts and src/omni/documents.ts
 
 ### Audit and records
 
