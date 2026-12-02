@@ -121,13 +121,22 @@ describe('abort mid-flight (Story 7 #1, FR-026, SC-005)', () => {
 });
 
 describe('pre-aborted signal (FR-026)', () => {
-  it.each(TABLE)('FR-026: %s with an already aborted signal -> cancelled, zero API requests', async (_name, row) => {
+  it.each(TABLE)('FR-026: %s with an already aborted signal -> cancelled, zero API and token requests', async (_name, row) => {
     server = await startServer(pki);
     server.route(row.route, (_q, res) => json(res, 500, {}));
     const ac = new AbortController();
     ac.abort();
     narrow(await rejection(row.call(client(), { signal: ac.signal })), 'cancelled');
     expect(server.apiRequests()).toHaveLength(0);
+    expect(server.tokenRequests()).toHaveLength(0);
+  });
+
+  it.each(TABLE.filter(([, r]) => !r.send))('FR-009: %s cancelled error carries no send outcome', async (_name, row) => {
+    server = await startServer(pki);
+    const ac = new AbortController();
+    ac.abort();
+    const e = narrow(await rejection(row.call(client(), { signal: ac.signal })), 'cancelled') as { outcome?: unknown };
+    expect(e.outcome).toBeUndefined();
   });
 });
 
@@ -149,6 +158,18 @@ describe('send outcome on abort (Story 7 #3, FR-009)', () => {
     const ac = new AbortController();
     ac.abort();
     expect(narrow(await rejection(row.call(client(), { signal: ac.signal })), 'cancelled').outcome).toBe('not_sent');
+  });
+
+  it.each(SENDS)('FR-009, Story 3 #5: %s with a cached token and an already aborted signal -> cancelled, not_sent, nothing sent', async (_name, row) => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/apiinfo`, (_q, res) => json(res, 200, { status: 'active' }));
+    const c = client();
+    await c.omni.apiInfo(); // warm-up: the token is now cached
+    const before = server.apiRequests().length;
+    const ac = new AbortController();
+    ac.abort();
+    expect(narrow(await rejection(row.call(c, { signal: ac.signal })), 'cancelled').outcome).toBe('not_sent');
+    expect(server.apiRequests()).toHaveLength(before);
   });
 });
 
