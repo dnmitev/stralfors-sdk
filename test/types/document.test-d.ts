@@ -79,12 +79,55 @@ describe('v2 document types (FR-036)', () => {
 
   it('FR-036: invoice parties carry address, contact, identification, legal entity and tax scheme', () => {
     type Groups = 'postalAddress' | 'contact' | 'partyIdentification' | 'partyLegalEntity' | 'partyTaxScheme';
-    type Supplier = Field<Invoice, 'accountingSupplierParty'>;
-    type Buyer = Field<Invoice, 'buyerCustomerParty'>;
+    type Supplier = Field<Field<Invoice, 'accountingSupplierParty'>, 'party'>;
+    type Buyer = Field<Field<Invoice, 'buyerCustomerParty'>, 'party'>;
     expectTypeOf<Supplier>().not.toBeAny();
     expectTypeOf<Buyer>().not.toBeAny();
     expectTypeOf<Groups>().toExtend<keyof Supplier>();
     expectTypeOf<Groups>().toExtend<keyof Buyer>();
+  });
+
+  it('FR-036 D-01: invoice and letter parties wrap their fields in `party`', () => {
+    type Wrapped =
+      | Field<Invoice, 'accountingSupplierParty'>
+      | Field<Invoice, 'accountingCustomerParty'>
+      | Field<Invoice, 'buyerCustomerParty'>
+      | Field<Invoice, 'taxRepresentativeParty'>
+      | Field<Letter, 'receiverParty'>
+      | Field<Letter, 'senderParty'>;
+    expectTypeOf<keyof Wrapped>().toEqualTypeOf<'party'>();
+    expectTypeOf<keyof Field<Invoice, 'sellerSupplierParty'>>().toEqualTypeOf<'party' | 'accountingContact'>();
+    expectTypeOf<Field<Field<Invoice, 'accountingCustomerParty'>, 'party'>>().toEqualTypeOf<Field<Field<Letter, 'receiverParty'>, 'party'>>();
+  });
+
+  it('FR-036 D-01: a flat party where the wrapper is expected does not compile', () => {
+    const name = [{ name: 'Example Buyer' }];
+    const wrapped: Invoice = { accountingCustomerParty: { party: { partyName: name } }, buyerCustomerParty: { party: { partyName: name } } };
+    // @ts-expect-error the party fields sit inside `party`
+    const flatCustomer: Invoice = { accountingCustomerParty: { partyName: name } };
+    // @ts-expect-error the party fields sit inside `party`
+    const flatReceiver: Letter = { receiverParty: { partyName: name } };
+    expectTypeOf(wrapped).toEqualTypeOf<Invoice>();
+    expectTypeOf(flatCustomer).toEqualTypeOf<Invoice>();
+    expectTypeOf(flatReceiver).toEqualTypeOf<Letter>();
+  });
+
+  it('FR-036 D-01: accountingContact sits beside party on the seller supplier party', () => {
+    const contact = { name: 'Example Contact', electronicMail: 'contact@example.com' };
+    const beside: Invoice = { sellerSupplierParty: { party: { partyName: [{ name: 'Example Seller' }] }, accountingContact: contact } };
+    // @ts-expect-error accountingContact is not a party field
+    const inside: Invoice = { sellerSupplierParty: { party: { accountingContact: contact } } };
+    expectTypeOf(beside).toEqualTypeOf<Invoice>();
+    expectTypeOf(inside).toEqualTypeOf<Invoice>();
+    expectTypeOf<Field<Field<Invoice, 'sellerSupplierParty'>, 'accountingContact'>>().toHaveProperty('electronicMail');
+  });
+
+  it('FR-036 D-01: payeeParty stays flat', () => {
+    type Payee = Field<Invoice, 'payeeParty'>;
+    expectTypeOf<Payee>().not.toHaveProperty('party');
+    expectTypeOf<'partyName' | 'postalAddress' | 'contact' | 'partyIdentification' | 'partyLegalEntity' | 'partyTaxScheme'>().toExtend<keyof Payee>();
+    const flat: Invoice = { payeeParty: { partyName: [{ name: 'Example Payee' }] } };
+    expectTypeOf(flat).toEqualTypeOf<Invoice>();
   });
 
   it('FR-036: invoice type code, payment means, tax totals, monetary totals and billing references are typed', () => {

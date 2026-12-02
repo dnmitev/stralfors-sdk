@@ -120,4 +120,16 @@ describe('Channel Lookup types', () => {
     expectTypeOf(waitForLookup((o) => client.lookup.read('x', o))).toEqualTypeOf<Promise<LookupRead>>();
     expectTypeOf(waitForLookup((o) => client.lookup.readExtended('x', o))).toEqualTypeOf<Promise<ExtendedLookupRead>>();
   });
+
+  it('FR-036: plain lookup start optionally takes sub-customers', () => {
+    expectTypeOf<LookupRequest['subCustomers']>().toEqualTypeOf<string[] | undefined>();
+    expectTypeOf<{ channels: ['Kivra']; candidates: ['190000000001'] }>().toExtend<LookupRequest>();
+  });
+
+  it('FR-036: a done plain lookup read optionally names the sub-customer like the customer', () => {
+    type Done = Extract<LookupRead, { state: 'done' }>;
+    expectTypeOf<Done>().toHaveProperty('subCustomerId');
+    expectTypeOf<Done['subCustomerId']>().toEqualTypeOf<Done['customerId']>();
+    expectTypeOf<{ state: 'done'; results: [] }>().toExtend<LookupRead>();
+  });
 });

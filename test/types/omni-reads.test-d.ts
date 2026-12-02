@@ -86,4 +86,19 @@ describe('API Omni read types', () => {
     expectTypeOf<{ actionId: number }>().not.toExtend<ChannelsQuery>();
     expectTypeOf<{ actionId: string }>().toExtend<ChannelsQuery>();
   });
+
+  it('FR-036: apiInfo optionally carries description, contact (name, email, url) and documentation', () => {
+    expectTypeOf<{}>().toExtend<ApiInfo>();
+    expectTypeOf<ApiInfo['description']>().toEqualTypeOf<ApiInfo['name']>();
+    expectTypeOf<ApiInfo['documentation']>().toEqualTypeOf<ApiInfo['name']>();
+    type Contact = NonNullable<ApiInfo['contact']>;
+    expectTypeOf<keyof Contact>().toEqualTypeOf<'name' | 'email' | 'url'>();
+    expectTypeOf<Contact[keyof Contact]>().toExtend<string | undefined>();
+  });
+
+  it('FR-036: a template type optionally carries its numeric value beside its name', () => {
+    type TemplateType = NonNullable<InvoiceTemplate['type']>;
+    expectTypeOf<{}>().toExtend<TemplateType>();
+    expectTypeOf<NonNullable<TemplateType['value']>>().toExtend<number>();
+  });
 });

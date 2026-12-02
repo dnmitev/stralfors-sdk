@@ -25,8 +25,10 @@ const invoice = (channel: OmniChannelName, n: number): InvoiceDocument => ({
     paymentMeans: [{ paymentMeansCode: '30', paymentId: '1234567890', paymentDueDate: '2026-06-30' }],
     legalMonetaryTotal: { payableAmount: { value: 125.5, currencyId: 'SEK' } },
     accountingCustomerParty: {
-      partyName: [{ name: 'Example Buyer' }],
-      postalAddress: { postalZone: '11122', cityName: 'Malmö' },
+      party: {
+        partyName: [{ name: 'Example Buyer' }],
+        postalAddress: { postalZone: '11122', cityName: 'Malmö' },
+      },
     },
     additionalDocumentReference: [{ attachment: { embeddedDocumentBinaryObject: { filename: 'invoice.pdf', mimeCode: 'application/pdf', value: PDF } } }],
     invoiceLine: [
@@ -42,7 +44,7 @@ const letter = (channel: OmniChannelName, n: number): LetterDocument => ({
     id: `LTR-${1000 + n}`,
     issueDate: '2026-05-30',
     TypeCode: 'LTR',
-    receiverParty: { partyName: [{ name: 'Example Receiver' }], postalAddress: { postalZone: '11122', cityName: 'Göteborg' } },
+    receiverParty: { party: { partyName: [{ name: 'Example Receiver' }], postalAddress: { postalZone: '11122', cityName: 'Göteborg' } } },
     additionalReference: [{ attachment: { embeddedDocumentBinaryObject: { filename: 'letter.pdf', mimeCode: 'application/pdf', value: PDF } } }],
   },
 });
