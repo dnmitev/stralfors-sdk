@@ -208,4 +208,68 @@ describe('invoice send outcomes', () => {
     expect(e.fields).toEqual(['actionId']);
     expect(server.apiRequests()).toHaveLength(0);
   });
+
+  it('FR-035: a non-boolean test option (string "true") -> config naming test, not_sent, nothing sent', async () => {
+    server = await startServer(pki);
+    server.route(`POST ${SEND('invoices', true)}`, (_q, res) => accepted(res));
+    server.route(`POST ${SEND('invoices', false)}`, (_q, res) => accepted(res));
+    const e = sendError(await rejection(send(client(), 'invoices', requestOf('invoices'), { test: 'true' as never })), 'config', 'not_sent');
+    expect(e.field).toBe('test');
+    expect(server.apiRequests()).toHaveLength(0);
+  });
+
+  it('Story 3 #6, FR-009: a document without an external reference -> receipt without the externalDocId key', async () => {
+    server = await startServer(pki);
+    server.route(`POST ${SEND('invoices', false)}`, (_q, res) => accepted(res));
+    const req = requestOf('invoices');
+    delete (req.document.documentHeader as { sTT?: unknown }).sTT;
+    const receipt = await send(client(), 'invoices', req);
+    expect('externalDocId' in receipt).toBe(false);
+  });
+
+  it('FR-009, FR-039: a 201 whose body exceeds maxBodyBytes -> too_large, unknown, exactly one request', async () => {
+    server = await startServer(pki);
+    server.route(`POST ${SEND('invoices', false)}`, (_q, res) => json(res, 201, { pad: 'x'.repeat(4096) }));
+    sendError(await rejection(send(client(), 'invoices', requestOf('invoices'), { maxBodyBytes: 1024 })), 'too_large', 'unknown');
+    expect(sends()).toHaveLength(1);
+  });
+
+  it('FR-009, FR-025: a self-referential document -> request_invalid, not_sent, nothing sent', async () => {
+    server = await startServer(pki);
+    const req = requestOf('invoices');
+    const body = (req.document as unknown as { invoice: Record<string, unknown> }).invoice;
+    body['self'] = body;
+    const e = narrow(await rejection(send(client(), 'invoices', req)), 'request_invalid');
+    expect(e.outcome).toBe('not_sent');
+    expect(server.requests).toHaveLength(0);
+  });
+});
+
+type Req = ReturnType<typeof requestOf>;
+const invoiceOf = (req: Req) => (req.document as unknown as { invoice: Record<string, unknown> & { additionalDocumentReference: unknown[] } }).invoice;
+const EXTRA = Buffer.from(`%PDF-1.4 synthetic ${randomUUID()}`);
+const DIGEST_CASES: [string, (r: Req) => unknown, unknown[]][] = [
+    ['a null object in the body is skipped', (r) => (invoiceOf(r)['projectReference'] = null), DIGESTS],
+    ['a string value under another key is not digested', (r) => (invoiceOf(r)['invoiceLine'] = [{ note: { value: EXTRA.toString('base64') } }]), DIGESTS],
+    [
+      'an embedded object whose value is not a string is not digested',
+      (r) => invoiceOf(r).additionalDocumentReference.push({ attachment: { embeddedDocumentBinaryObject: { filename: 'not-a-string.pdf', value: 42 } } }),
+      DIGESTS,
+    ],
+    [
+      'an embedded object without a filename is digested with an empty filename',
+      (r) => invoiceOf(r).additionalDocumentReference.push({ attachment: { embeddedDocumentBinaryObject: { value: EXTRA.toString('base64') } } }),
+      [...DIGESTS, { filename: '', sha256: createHash('sha256').update(EXTRA).digest('hex'), size: EXTRA.length }],
+    ],
+];
+
+describe('Story 3 #7, FR-009: which body parts are digested', () => {
+  it.each(DIGEST_CASES)('%s', async (_label, edit, expected) => {
+    server = await startServer(pki);
+    server.route(`POST ${SEND('invoices', false)}`, (_q, res) => accepted(res));
+    const req = requestOf('invoices');
+    edit(req);
+    const receipt = await send(client(), 'invoices', req);
+    expect(receipt.attachments).toEqual(expected);
+  });
 });

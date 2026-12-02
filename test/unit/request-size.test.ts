@@ -42,9 +42,15 @@ const requestOf = (type: Type) => {
     document: type === 'invoices' ? { documentHeader, invoice: { additionalDocumentReference: refs } } : { documentHeader, letter: { additionalReference: refs } },
   };
 };
-const call = (c: StralforsClient, type: Type, op: Op) => (c.omni[type][op] as (r: unknown) => Promise<unknown>)(requestOf(type));
+const call = (c: StralforsClient, type: Type, op: Op, req = requestOf(type)) => (c.omni[type][op] as (r: unknown) => Promise<unknown>)(req);
+/** UTF-8 size of the body the operation serialises; validate swaps in a 36-character throw-away id. */
+const bodyBytes = (op: Op, req: ReturnType<typeof requestOf>) =>
+  Buffer.byteLength(JSON.stringify({ actionId: req.actionId, consignmentId: op === 'send' ? req.consignmentId : randomUUID(), document: req.document }));
 const route = (type: Type, op: Op) => {
-  if (op === 'send') server.route(`POST ${OMNI}/${type}/false`, (_q, res) => (res.writeHead(201), res.end()));
+  if (op === 'send') server.route(`POST ${OMNI}/${type}/false`, (_q, res) => {
+    res.writeHead(201);
+    res.end();
+  });
   else server.route(`PUT ${OMNI}/${type}/validate`, (_q, res) => json(res, 200, { guid: randomUUID(), isTest: true }));
 };
 
@@ -82,6 +88,28 @@ describe.each(TYPES)('%s', (type) => {
       expect(named).toContain(String(BIG.bytes.length));
       expect(e.outcome).toBe(op === 'send' ? 'not_sent' : undefined);
       expect(server.apiRequests()).toHaveLength(0);
+    });
+
+    it('FR-042: a body of exactly maxRequestBytes is sent', async () => {
+      server = await startServer(pki);
+      route(type, op);
+      const req = requestOf(type);
+      await expect(call(client(bodyBytes(op, req)), type, op, req)).resolves.toBeDefined();
+      expect(server.apiRequests()).toHaveLength(1);
+    });
+
+    it('FR-042: a body one byte over maxRequestBytes -> request_invalid, no request', async () => {
+      server = await startServer(pki);
+      route(type, op);
+      const req = requestOf(type);
+      narrow(await rejection(call(client(bodyBytes(op, req) - 1), type, op, req)), 'request_invalid');
+      expect(server.apiRequests()).toHaveLength(0);
+    });
+
+    it('FR-042: the size refusal names the attachments largest first as `<filename> (<n> bytes)`', async () => {
+      server = await startServer(pki);
+      const e = narrow(await rejection(call(client(16_000), type, op)), 'request_invalid');
+      expect(e.fields).toEqual([`${BIG.filename} (${BIG.bytes.length} bytes)`, `${SMALL.filename} (${SMALL.bytes.length} bytes)`]);
     });
   });
 });

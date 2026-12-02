@@ -48,7 +48,10 @@ describe('pdfAttachment and the send receipt (Story 3 #7)', () => {
 
   it('Story 3 #7, FR-038: the helper digest equals the receipt digest for the same bytes', async () => {
     server = await startServer(pki);
-    server.route('POST /rest/outputmanagement/apiomni/v2/invoices/false', (_q, res) => (res.writeHead(201), res.end()));
+    server.route('POST /rest/outputmanagement/apiomni/v2/invoices/false', (_q, res) => {
+      res.writeHead(201);
+      res.end();
+    });
     client = createClient({
       environment: 'test',
       baseUrl: server.url,

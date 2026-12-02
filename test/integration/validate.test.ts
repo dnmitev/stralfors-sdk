@@ -194,6 +194,15 @@ describe.each(TYPES)('%s validate (Story 2 #10)', (type) => {
     await expect(validate(client('test'), type, requestOf(type))).resolves.toMatchObject({ ok: true });
   });
 
+  it('FR-025: a self-referential document -> request_invalid, not a RangeError, nothing sent', async () => {
+    server = await startServer(pki);
+    const req = requestOf(type);
+    const body = (req.document as unknown as Record<string, Record<string, unknown>>)[type === 'invoices' ? 'invoice' : 'letter']!;
+    body['self'] = body;
+    narrow(await rejection(validate(client(), type, req)), 'request_invalid');
+    expect(server.requests).toHaveLength(0);
+  });
+
   it('FR-002: a 401 on validate -> fresh token and exactly one repeat', async () => {
     server = await startServer(pki);
     let n = 0;
