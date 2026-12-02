@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { inspect } from 'node:util';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { createClient, type StralforsClient } from '../../src/index.ts';
+import { createClient, type RequestEvent, type StralforsClient } from '../../src/index.ts';
 import { trackedDocument } from '../../src/helpers.ts';
 import { narrow } from '../helpers/kinds.ts';
 import { generatePki, type Pki } from '../helpers/pki.ts';
@@ -18,8 +18,9 @@ let pki: Pki;
 let server: TestServer;
 const open: StralforsClient[] = [];
 
-const client = () => {
+const client = (onEvent?: (e: RequestEvent) => void) => {
   const c = createClient({
+    ...(onEvent ? { onEvent } : {}),
     environment: 'test',
     baseUrl: server.url,
     ca: pki.ca,
@@ -96,7 +97,7 @@ describe('tracking.search (FR-021)', () => {
     await expect(client().tracking.search({ invoiceNumber: `INV-${randomUUID()}` })).resolves.toEqual({ documents: [], lastDocuments: true });
   });
 
-  it('Story 6 #5: several documents for one invoice number -> all returned in server order', async () => {
+  it('Story 6 #5, D-TT-IDS-NOT-FROM-SEND: several documents for one invoice number -> all returned in server order', async () => {
     server = await startServer(pki);
     const invoiceNumber = `INV-${randomUUID()}`;
     const docs = [rawDoc(invoiceNumber), rawDoc(invoiceNumber), rawDoc(invoiceNumber)];
@@ -161,5 +162,29 @@ describe('raw operations never run the helper (FR-034)', () => {
     const page = await client().tracking.search({ invoiceNumber: doc.invoiceNumber });
     expect(JSON.stringify(page)).toContain(comment);
     expect(JSON.stringify(trackedDocument(page.documents[0]!))).not.toContain(comment);
+  });
+});
+
+describe('tracking 401 replay', () => {
+  it('Story 6 #7, FR-034: a free-text channel status is returned unchanged by the raw search', async () => {
+    server = await startServer(pki);
+    const status = freeText();
+    const doc = { ...rawDoc(`INV-${randomUUID()}`), channels: [{ channelId: 9, channelName: 'eBrev/WeMail', status }] };
+    server.route(`GET ${SEARCH}`, (_q, res) => json(res, 200, { documents: [doc], lastDocuments: true }));
+    const page = await client().tracking.search({ invoiceNumber: doc.invoiceNumber });
+    expect(page.documents[0]!.channels![0]!.status).toBe(status);
+  });
+
+  it.each(['search', 'history'] as const)('FR-021: %s answered 401 then 200 -> resolves after one GET replay', async (op) => {
+    server = await startServer(pki);
+    const id = randomUUID();
+    const body = op === 'search' ? { documents: [], lastDocuments: true } : rawHistory('Delivered');
+    let n = 0;
+    server.route(`GET ${op === 'search' ? SEARCH : HISTORY(id)}`, (_q, res) => (n++ === 0 ? json(res, 401, {}) : json(res, 200, body)));
+    const events: RequestEvent[] = [];
+    const c = client((e) => events.push(e));
+    await expect(op === 'search' ? c.tracking.search({ documentId: id }) : c.tracking.history(id)).resolves.toEqual(body);
+    expect(server.apiRequests().map((r) => r.method)).toEqual(['GET', 'GET']);
+    expect(events.at(-1)).toMatchObject({ operation: `tracking.${op}`, method: 'GET', status: 200, retried: true });
   });
 });

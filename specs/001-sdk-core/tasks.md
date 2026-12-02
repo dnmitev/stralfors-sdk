@@ -285,7 +285,7 @@ electronic channel to paper, and an empty result; outcomes match Story 6.
 - [x] T093 [P] [US6] Write integration tests in test/integration/tracking.test.ts: `documents: null` → empty page (Story 6 #2, D-TT-NULL-DOCUMENTS); several documents for one invoice number (#5); raw responses complete (FR-023); the raw history keeps free text that the tracking helper masks, proving raw calls never run helpers (FR-034)
 - [x] T094 [P] [US6] Write unit tests in test/unit/tracking-map.test.ts for Story 6 #3, #4, #6, #7 and FR-022/FR-023: status classes case- and whitespace-insensitive, last channel decides, channel names passed through, history free text masked, allow-list output
 - [x] T095 [P] [US6] Write type tests in test/types/tracking.test-d.ts: a TrackQuery with zero or several keys does not compile (FR-031)
-- [ ] T095a [US6] Phase-08 audit tests: helper status masking per FR-022/Story 6 #7 (free-text statuses → `other`, single-word unknown kept, known names kept); search and history 401 then 200 → resolved, two API requests, event `method: 'GET'`, `retried: true`; whitespace-only search key → request_invalid; cite D-TT-PAPER-INVISIBLE and D-TT-IDS-NOT-FROM-SEND in test titles
+- [x] T095a [US6] Phase-08 audit tests: helper status masking per FR-022/Story 6 #7 (free-text statuses → `other`, single-word unknown kept, known names kept); search and history 401 then 200 → resolved, two API requests, event `method: 'GET'`, `retried: true`; whitespace-only search key → request_invalid; cite D-TT-PAPER-INVISIBLE and D-TT-IDS-NOT-FROM-SEND in test titles
 
 ### Implementation (implementer)
 

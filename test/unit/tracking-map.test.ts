@@ -57,10 +57,36 @@ describe('trackedDocument (FR-022, FR-023)', () => {
     expect(out.outcome).toBe('unknown');
   });
 
+  it.each([
+    ['a name', 'Printing for SYNTHETIC-NAME'],
+    ['an email address', 'Sent to x@example.com'],
+    ['a date', 'Delivered 2026-01-01'],
+    ['65 letters', 'a'.repeat(65)],
+    ['70 letters', 'A'.repeat(70)],
+    ['digits only', '12345'],
+    ['a hyphenated word', 'Not-Delivered'],
+  ])('Story 6 #7, FR-022: a free-text status (%s) -> status other, outcome still classified', (_label, status) => {
+    const [c] = trackedDocument(doc([channel(status)])).channels;
+    expect(c).toStrictEqual({ channelId: 9, channelName: 'eBrev/WeMail', status: 'other', outcome: channelOutcome(status) });
+  });
+
+  it.each(['Frobnicated', 'a', 'z'.repeat(64)])('Story 6 #7, FR-022: a single-word unknown status %j is kept', (status) => {
+    expect(trackedDocument(doc([channel(status)])).channels[0]).toMatchObject({ status, outcome: 'unknown' });
+  });
+
+  it.each(['Delivered', 'delivered', 'VERIFIEDDELIVERED', 'Verified Delivered', ' Rejected\t', 'Production file created'])(
+    'Story 6 #7, FR-022: a known status name %j is kept as received',
+    (status) => {
+      const [c] = trackedDocument(doc([channel(status)])).channels;
+      expect(c!.status).toBe(status);
+      expect(c!.outcome).not.toBe('unknown');
+    },
+  );
+
   it.each<[string, string[], Outcome]>([
     ['rejected then delivered', ['Rejected', 'Delivered'], 'delivered'],
     ['delivered then rejected', ['Delivered', 'Rejected'], 'refused'],
-    ['rejected then in progress', ['Rejected', 'Printing'], 'in_progress'],
+    ['rejected then printing (D-TT-PAPER-INVISIBLE)', ['Rejected', 'Printing'], 'in_progress'],
     ['rejected then cancelled', ['Rejected', 'Cancelled'], 'failed'],
     ['delivered then unknown', ['Delivered', 'SomethingNew'], 'unknown'],
     ['one channel', ['Opened'], 'delivered'],

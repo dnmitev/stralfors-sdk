@@ -103,13 +103,16 @@ describe('tracking search field checks (FR-021)', () => {
     ['an empty invoiceNumber', { invoiceNumber: '' }, 'invoiceNumber'],
     ['a numeric invoiceNumber', { invoiceNumber: 12345 }, 'invoiceNumber'],
     ['an empty extDocumentId', { extDocumentId: '' }, 'extDocumentId'],
+    ['a whitespace-only invoiceNumber', { invoiceNumber: '   ' }, 'invoiceNumber'],
+    ['a whitespace-only extDocumentId', { extDocumentId: '\t' }, 'extDocumentId'],
+    ['a whitespace-only documentId', { documentId: ' \n ' }, 'documentId'],
     ['a null documentId', { documentId: null }, 'documentId'],
     ['an object documentId', { documentId: { planted } }, 'documentId'],
     ['an empty lastDocumentId', { invoiceNumber: planted, lastDocumentId: '' }, 'lastDocumentId'],
     ['a numeric lastDocumentId', { invoiceNumber: planted, lastDocumentId: 7 }, 'lastDocumentId'],
     ['a fractional channelId', { invoiceNumber: planted, channelId: 9.5 }, 'channelId'],
     ['a string channelId', { invoiceNumber: planted, channelId: '9' }, 'channelId'],
-  ])('FR-021: %s -> request_invalid naming only %s, nothing sent', async (_label, q, field) => {
+  ])('FR-021: %s -> request_invalid naming only that field, nothing sent', async (_label, q, field) => {
     await routeSearch();
     const e = narrow(await rejection(search(q)), 'request_invalid');
     expect(e.fields).toEqual([field]);
