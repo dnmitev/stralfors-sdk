@@ -33,3 +33,4 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0026](0026-replay-allow-list.md) | 401 replay keyed by method and operation, failing closed | Accepted | 2026-12-02 |
 | [0027](0027-json-detected-by-parsing.md) | Detect JSON by parsing the body, not by content type | Accepted | 2026-12-02 |
 | [0028](0028-strict-retry-after.md) | Strict Retry-After parsing | Accepted | 2026-12-02 |
+| [0029](0029-client-shape.md) | Client shape: one object per credential set, terminal close | Accepted | 2026-12-02 |

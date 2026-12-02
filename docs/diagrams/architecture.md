@@ -1,19 +1,21 @@
 # Architecture (partly implemented)
 
-Status: **implemented** after phase 02: credentials, options and constants (`src/credentials.ts`,
-`src/config.ts`, `src/constants.ts`), the transport (`src/transport/*`) and the error model
-(`src/errors/*`). **Planned**: the client, Omni, Channel Lookup, Track & Trace, schemas and the
-helpers entry. Planned nodes carry "(planned)".
+Status: **implemented** after phase 03: credentials, options and constants (`src/credentials.ts`,
+`src/config.ts`, `src/constants.ts`), the transport (`src/transport/*`), the error model
+(`src/errors/*`), the client (`src/client.ts`), the Omni read operations (`src/omni/documents.ts`)
+and their schemas (`src/schemas/omni.ts`). **Planned**: Omni send, Channel Lookup, Track & Trace,
+the other schemas and the helpers entry. Planned nodes carry "(planned)".
 
 Shows: the consumer-facing entry points, the client and its modules, the transport layer, the
 error model and the vendor APIs it calls.
 
 Covers: FR-002, FR-003, FR-004, FR-009, FR-013, FR-014, FR-035..FR-039, SC-006; ADR 0002, 0003,
-0005, 0008, 0011, 0017, 0018, 0019, 0025, 0026.
+0005, 0007, 0008, 0011, 0017, 0018, 0019, 0025, 0026, 0029.
 
 Drawn from: `specs/001-sdk-core/plan.md` (Project Structure), `specs/001-sdk-core/contracts/public-api.md`,
-`specs/001-sdk-core/research.md` (R1, R4, R9, R16). Code paths: `src/transport/*`, `src/errors/*`, `src/credentials.ts`, `src/config.ts`,
-`src/constants.ts`; the rest of `src/**` is planned.
+`specs/001-sdk-core/research.md` (R1, R4, R9, R16). Code paths: `src/client.ts`, `src/omni/documents.ts`, `src/schemas/omni.ts`, `src/types/omni.ts`,
+`src/transport/*`, `src/errors/*`, `src/credentials.ts`, `src/config.ts`, `src/constants.ts`; the
+rest of `src/**` is planned.
 
 ```mermaid
 flowchart LR
@@ -24,9 +26,9 @@ flowchart LR
     root["Root entry<br/>src/index.ts<br/>createClient, errors, constants, types"]
     helpers["/helpers entry (planned)<br/>src/helpers/*<br/>local check, lookup and tracking mapping,<br/>wait, formatting"]
 
-    subgraph client["Client src/client.ts (planned)"]
+    subgraph client["Client src/client.ts<br/>scopes, setCredentials (pool swap), close"]
       creds["Credentials<br/>src/credentials.ts"]
-      omni["Omni invoices + letters (planned)<br/>src/omni/*"]
+      omni["Omni src/omni/documents.ts<br/>apiInfo; invoices + letters:<br/>channels, templates (layouts), example<br/>send (planned)"]
       lookup["Channel Lookup (planned)<br/>src/lookup/*"]
       tracking["Track & Trace (planned)<br/>src/tracking/api.ts"]
     end
@@ -37,7 +39,7 @@ flowchart LR
       agent["agent.ts<br/>undici Agent with client certificate,<br/>size limit, reset classification"]
     end
 
-    schemas["Schemas src/schemas/* (planned)<br/>zod typed against src/types"]
+    schemas["Schemas src/schemas/*<br/>zod typed against src/types<br/>omni.ts done; others planned"]
     errors["Errors src/errors/*<br/>StralforsError, kinds, redaction"]
   end
 
@@ -69,4 +71,4 @@ flowchart LR
 ```
 
 Rich view: [architecture.html](architecture.html) (Archify 3.2.0, Apache-2.0; candidate in [architecture.archify.json](architecture.archify.json)). Automated checks passed; not visually reviewed. The Mermaid above is the source of truth; the rich view still shows the phase-01 plan and was not
-regenerated for phase 02.
+regenerated for phases 02 and 03.

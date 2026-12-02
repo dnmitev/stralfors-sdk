@@ -11,4 +11,4 @@ Consequences: One working signal on the supported API version.
 
 Alternatives: Wrap the v1 health path: disappears with v1.
 
-Links: research R15; drift D-ROUTE-404; contracts/public-api.md.
+Links: research R15; drift D-ROUTE-404; contracts/public-api.md; `src/client.ts` (`client.omni.apiInfo`, phase 03); ADR 0029.

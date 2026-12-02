@@ -15,4 +15,4 @@ Consequences: Early, typed failures. No PKCS#12 yet; it can be added without a b
 Alternatives: Environment-variable loader: rejected in clarification. Lazy loading on first call:
 late failures.
 
-Links: research R3; FR-004; constitution Security; ADR 0005.
+Links: research R3; FR-004; constitution Security; ADR 0005; ADR 0029 (swap mechanism in `src/client.ts`).

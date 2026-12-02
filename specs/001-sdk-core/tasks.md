@@ -132,7 +132,7 @@ serves all calls; a bad certificate yields `tls` or `config`.
 ### Audit and records
 
 - [X] T049 [US1] Phase-auditor: audit phase-03 into specs/001-sdk-core/audits/phase-03.md
-- [ ] T050 [US1] ADR-writer: record client shape and document-type sharing (letters) decisions; update the architecture diagram
+- [X] T050 [US1] ADR-writer: record client shape and document-type sharing (letters) decisions; update the architecture diagram
 
 **Checkpoint**: MVP — a consumer can authenticate and read all Omni metadata.
 
