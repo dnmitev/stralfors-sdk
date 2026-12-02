@@ -155,7 +155,10 @@ has_dependencies, validation_criteria, pattern) plus `{ kind: 'unknown'; raw: st
 | `LookupChannel` | `'Kivra' \| 'Billo' \| 'eInvoiceB2C' \| 'eInvoiceB2B'` | FR-037 |
 
 Helper outputs: `LookupChannelResult = { channel; available: boolean[] } | { channel; failed: true;
-reason: 'not_configured' | 'error' }` (FR-019).
+reason: 'not_configured' | 'error' }` (FR-019). `ExtendedLookupResult = { results: { referenceId; available: string[];
+notAvailable: string[]; missing?: true }[]; failedChannels: { channel; reason }[] }`: a channel that failed
+for the whole lookup is listed once in `failedChannels` and removed from every candidate's lists;
+`missing` marks a requested reference id the server did not answer (FR-019).
 
 ## Track & Trace
 
