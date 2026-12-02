@@ -225,6 +225,9 @@ exactly the planted violations and nothing for a .NET-only pattern.
 - [X] T076a [US4] Implement `rules()` on `OmniDocumentApi` for invoices and letters with `templateStandardId` defaulting to 0 in src/omni/documents.ts (depends on T074), per FR-016 (moved from T046)
 - [X] T077 [US4] Export helpers from src/helpers.ts; update etc/stralfors-sdk-helpers.api.md
 - [X] T078 [P] [US4] Add drift entries D-RULES-FREE-TEXT, D-RULES-CONTRACT-SPECIFIC, D-RULES-TEMPLATE-HIDDEN, D-RULES-DOTNET-PATTERNS, D-RULES-UNKNOWN-KINDS, D-RULES-ARRAY-MARK, D-RULES-DECIMAL-BOUNDS to docs/drift.md
+- [ ] T078a [US4] Phase-06 audit tests: Required on a letter's `TypeCode` (case-insensitive own-key presence, corpus case); dependency children skipped when the parent is absent and AnyRequired children exempt (also when expressed only in the HasDependencies criterion text); `rules()` accepts null `id`, `parameter`, `dependencies` and `rules`; `''` treated as absent for every kind except Required
+- [ ] T078b [US4] Fix src/helpers/local-check.ts, src/schemas/omni.ts and src/types/rules.ts for T078a, per contracts/public-api.md localCheck notes
+- [ ] T078c [US4] TSDoc on `rules()` and `localCheck`: cache key (environment, agreement, channel, template) and the caveat that a rules answer's channel list is not the agreement's (Story 4 #6)
 
 ### Audit and records
 

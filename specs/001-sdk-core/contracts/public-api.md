@@ -70,6 +70,12 @@ type TrackQuery = TrackPaging & (
 ```ts
 export function parseRules(res: RulesResponse): Rule[];
 export function localCheck(document: unknown, rules: readonly Rule[], today?: Date): Finding[];
+// `document` is the document object (request.document), not the send request; Finding.path is the rule's
+// jsonPath with concrete indices (`document.invoice.paymentMeans[1].paymentId`), which differs from the
+// server's Violation.path (no `document.` prefix). Child rules of a dependency apply only when the parent
+// value is present; children named by an AnyRequired parent are exempt from their own Required check.
+// An empty string counts as absent for every kind except Required. Key lookup for Required, exclusivity
+// and the walk is case-insensitive on own keys; value checks use the exact key.
 export function hintsFor(rule: Rule): string[];
 
 export function mapLookup(candidates: readonly string[], read: LookupRead & { state: 'done' }): { results: LookupChannelResult[]; unrecognised: number };
