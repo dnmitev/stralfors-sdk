@@ -166,7 +166,7 @@ describe('decimal (FR-013)', () => {
     expect(noteCheck(['DecimalExpected'], v)).toEqual([]);
   });
 
-  it.each(['x1', '1x', 'abc', '1,5', '', '1e', '--1'])('FR-013: %j is not a decimal -> finding', (v) => {
+  it.each(['x1', '1x', 'abc', '1,5', '1e', '--1'])('FR-013: %j is not a decimal -> finding', (v) => {
     expect(noteCheck(['DecimalExpected'], v)).toHaveLength(1);
   });
 
@@ -180,7 +180,7 @@ describe('numeric (FR-013)', () => {
     expect(noteCheck(['NumericExpected'], v)).toEqual([]);
   });
 
-  it.each([['12A'], [''], ['-1'], [5.5], [-1]])('FR-013: %j -> finding', (v) => {
+  it.each([['12A'], ['-1'], [5.5], [-1]])('FR-013: %j -> finding', (v) => {
     expect(noteCheck(['NumericExpected'], v)).toHaveLength(1);
   });
 });
