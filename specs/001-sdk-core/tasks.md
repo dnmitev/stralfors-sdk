@@ -211,11 +211,11 @@ exactly the planted violations and nothing for a .NET-only pattern.
 
 ### Tests (test-writer)
 
-- [ ] T069 [P] [US4] Write synthetic rule-tree fixtures covering every known criterion kind, an unknown kind, a .NET-only pattern, a backtracking pattern and a 501-character pattern in test/helpers/fixtures/rules.ts; plus a corpus of synthetic documents the recorded server behaviour accepts (invoice and letter, one per Omni channel) in test/helpers/fixtures/accepted-documents.ts
-- [ ] T070 [P] [US4] Write unit tests in test/unit/rules.test.ts for Story 4 #1–#2, #4: criterion classification incl. `unknown` with rule id, PascalCase → camelCase JSON path (data-model.md Rule.jsonPath), dependsOn from one-level dependencies (Rule.dependsOn), decimal-bound min/max hints suppressed (FR-012)
-- [ ] T071 [P] [US4] Write unit tests in test/unit/local-check.test.ts for Story 4 #3, #7, FR-013/FR-014: certain findings only; no finding for unknown kinds, uncompilable, divergent, risky or long patterns, or a match over budget; `array` mark not enforced (D-RULES-ARRAY-MARK); `localCheck` returns zero findings for every document in the accepted corpus (SC-003)
-- [ ] T072 [P] [US4] Write property tests in test/property/rules.property.test.ts: parser and local check never throw; never reject a value matching its compiled pattern (FR-041 part b) (FR-041 part b)
-- [ ] T073 [P] [US4] Write integration test in test/integration/rules.test.ts: rules request defaults `templateStandardId` to 0 (FR-016, D-RULES-TEMPLATE-HIDDEN)
+- [X] T069 [P] [US4] Write synthetic rule-tree fixtures covering every known criterion kind, an unknown kind, a .NET-only pattern, a backtracking pattern and a 501-character pattern in test/helpers/fixtures/rules.ts; plus a corpus of synthetic documents the recorded server behaviour accepts (invoice and letter, one per Omni channel) in test/helpers/fixtures/accepted-documents.ts
+- [X] T070 [P] [US4] Write unit tests in test/unit/rules.test.ts for Story 4 #1–#2, #4: criterion classification incl. `unknown` with rule id, PascalCase → camelCase JSON path (data-model.md Rule.jsonPath), dependsOn from one-level dependencies (Rule.dependsOn), decimal-bound min/max hints suppressed (FR-012)
+- [X] T071 [P] [US4] Write unit tests in test/unit/local-check.test.ts for Story 4 #3, #7, FR-013/FR-014: certain findings only; no finding for unknown kinds, uncompilable, divergent, risky or long patterns, or a match over budget; `array` mark not enforced (D-RULES-ARRAY-MARK); `localCheck` returns zero findings for every document in the accepted corpus (SC-003)
+- [X] T072 [P] [US4] Write property tests in test/property/rules.property.test.ts: parser and local check never throw; never reject a value matching its compiled pattern (FR-041 part b) (FR-041 part b)
+- [X] T073 [P] [US4] Write integration test in test/integration/rules.test.ts: rules request defaults `templateStandardId` to 0 (FR-016, D-RULES-TEMPLATE-HIDDEN)
 
 ### Implementation (implementer)
 
