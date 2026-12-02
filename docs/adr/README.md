@@ -1,0 +1,31 @@
+# Architecture Decision Records
+
+One decision per record. Numbers are never reused. A superseded record keeps its text and
+points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
+
+| No. | Title | Status | Date |
+|---|---|---|---|
+| [0001](0001-hand-written-types-no-vendor-specs.md) | Hand-written public types; vendor specs never committed | Accepted | 2026-12-02 |
+| [0002](0002-two-runtime-dependencies.md) | Runtime dependencies limited to undici and zod | Accepted | 2026-12-02 |
+| [0003](0003-dual-esm-cjs-build.md) | Dual ESM and CommonJS build with tsup | Accepted | 2026-12-02 |
+| [0004](0004-typescript-6-baseline.md) | TypeScript 6 baseline; TypeScript 7 checked but not blocking | Accepted | 2026-12-02 |
+| [0005](0005-undici-mtls-agent.md) | One undici mTLS agent per client | Accepted | 2026-12-02 |
+| [0006](0006-connection-reset-classification.md) | Classify connection resets by first successful response | Accepted | 2026-12-02 |
+| [0007](0007-credentials-at-creation.md) | Load and validate credentials at client creation | Accepted | 2026-12-02 |
+| [0008](0008-shared-token-cache.md) | Shared token cache with a single in-flight fetch | Accepted | 2026-12-02 |
+| [0009](0009-explicit-call-options.md) | Explicit per-call options for cancellation and limits | Accepted | 2026-12-02 |
+| [0010](0010-zod-schemas-typed-against-public-types.md) | Runtime schemas typed against hand-written public types | Accepted | 2026-12-02 |
+| [0011](0011-branded-error-with-stable-kinds.md) | One branded error class with stable kinds | Accepted | 2026-12-02 |
+| [0012](0012-send-never-retried.md) | Send is never retried and reports its outcome | Accepted | 2026-12-02 |
+| [0013](0013-local-checks-never-reject.md) | Local checks report only certain violations | Accepted | 2026-12-02 |
+| [0014](0014-local-mtls-test-server.md) | Test against a local mTLS server with throwaway certificates | Accepted | 2026-12-02 |
+| [0015](0015-quality-gate-toolset.md) | Quality gate toolset | Accepted | 2026-12-02 |
+| [0016](0016-drift-record.md) | Record vendor drift as generic facts in one file | Accepted | 2026-12-02 |
+| [0017](0017-letters-share-omni-module.md) | Letters share the Omni module with invoices | Accepted | 2026-12-02 |
+| [0018](0018-api-info-as-health-signal.md) | API info is the health and lifecycle signal | Accepted | 2026-12-02 |
+| [0019](0019-no-logging-event-hook.md) | No logging; an event hook instead | Accepted | 2026-12-02 |
+| [0020](0020-docs-compiled-against-types.md) | Documentation compiled against the public types | Accepted | 2026-12-02 |
+| [0021](0021-consumer-matrix-property-and-drift-tests.md) | Consumer matrix, property tests and contract drift check | Accepted | 2026-12-02 |
+| [0022](0022-no-document-storage-digests-on-receipt.md) | No document storage; digests on receipt | Accepted | 2026-12-02 |
+| [0023](0023-role-separated-phase-delivery.md) | Role-separated phase delivery with independent audit | Accepted | 2026-12-02 |
+| [0024](0024-release-changesets-trusted-publishing.md) | Semver releases with Changesets and trusted publishing | Accepted | 2026-12-02 |

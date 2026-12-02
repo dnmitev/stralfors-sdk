@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "stralfors-sdk architecture (planned)",
+    "output": "docs/diagrams/architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "components": [
+    { "id": "app", "type": "external", "label": "Application", "sublabel": "consumer code", "pos": [40, 200], "size": [140, 64] },
+    { "id": "root", "type": "frontend", "label": "Root entry", "sublabel": "src/index.ts", "pos": [250, 200], "size": [140, 64], "tag": "ESM + CJS" },
+    { "id": "helpers", "type": "frontend", "label": "/helpers entry", "sublabel": "checks, mapping, wait", "pos": [250, 40], "size": [140, 64], "tag": "optional" },
+    { "id": "ops", "type": "backend", "label": "Client operations", "sublabel": "omni, lookup, tracking", "pos": [460, 200], "size": [140, 64] },
+    { "id": "req", "type": "backend", "label": "Request pipeline", "sublabel": "timeout, size, abort", "pos": [670, 200], "size": [140, 64], "tag": "401 replay" },
+    { "id": "errors", "type": "backend", "label": "Errors + schemas", "sublabel": "zod, StralforsError", "pos": [670, 40], "size": [140, 64], "tag": "redacted" },
+    { "id": "token", "type": "security", "label": "Token source", "sublabel": "shared cache", "pos": [670, 360], "size": [140, 64], "tag": "single fetch" },
+    { "id": "creds", "type": "security", "label": "Credentials", "sublabel": "loaded at creation", "pos": [880, 40], "size": [140, 64] },
+    { "id": "agent", "type": "security", "label": "undici Agent", "sublabel": "client certificate", "pos": [880, 200], "size": [140, 64] },
+    { "id": "apis", "type": "cloud", "label": "Vendor APIs", "sublabel": "Omni, Lookup, Tracking", "pos": [1090, 200], "size": [140, 64] },
+    { "id": "oidc", "type": "cloud", "label": "Token endpoint", "sublabel": "/v1/oidc/token", "pos": [1090, 360], "size": [140, 64] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "stralfors-sdk package (planned)", "wraps": ["root", "helpers", "ops", "req", "errors", "token", "creds", "agent"] },
+    { "kind": "region", "label": "Vendor host (test | prod)", "wraps": ["apis", "oidc"] }
+  ],
+  "connections": [
+    { "id": "app-root", "from": "app", "to": "root", "label": "import", "variant": "emphasis" },
+    { "id": "app-helpers", "from": "app", "to": "helpers", "label": "optional", "variant": "dashed" },
+    { "id": "root-ops", "from": "root", "to": "ops", "label": "creates" },
+    { "id": "ops-req", "from": "ops", "to": "req", "label": "call", "variant": "emphasis" },
+    { "id": "req-errors", "from": "req", "to": "errors", "label": "map response" },
+    { "id": "req-token", "from": "req", "to": "token", "label": "bearer token", "variant": "security" },
+    { "id": "creds-agent", "from": "creds", "to": "agent", "label": "cert + key", "variant": "security" },
+    { "id": "req-agent", "from": "req", "to": "agent", "label": "send" },
+    { "id": "agent-apis", "from": "agent", "to": "apis", "label": "mTLS", "variant": "security" },
+    { "id": "token-oidc", "from": "token", "to": "oidc", "label": "client credentials over mTLS", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Entry points", "items": ["Root: createClient, errors, isStralforsError, constants, types", "/helpers: optional local check, lookup and tracking mapping, wait, formatting"] },
+    { "dot": "rose", "title": "Security", "items": ["One undici Agent per client; setCredentials swaps it atomically", "Errors carry no identity values; raw payloads are non-enumerable"] },
+    { "dot": "slate", "title": "Planned", "items": ["Only the package skeleton and VERSION exist (phase 01)", "onEvent hook reports operation, status, duration and error kind, no payloads"] }
+  ]
+}

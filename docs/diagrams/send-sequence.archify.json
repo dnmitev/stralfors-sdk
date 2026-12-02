@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Send sequence with outcomes (planned)",
+    "output": "docs/diagrams/send-sequence.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "participants": [
+    {
+      "id": "app",
+      "type": "external",
+      "label": "Application",
+      "sublabel": "caller"
+    },
+    {
+      "id": "send",
+      "type": "backend",
+      "label": "send()",
+      "sublabel": "invoices or letters"
+    },
+    {
+      "id": "tok",
+      "type": "security",
+      "label": "Token source",
+      "sublabel": "shared cache"
+    },
+    {
+      "id": "req",
+      "type": "backend",
+      "label": "Request pipeline",
+      "sublabel": "undici + mTLS"
+    },
+    {
+      "id": "api",
+      "type": "cloud",
+      "label": "Omni v2",
+      "sublabel": "vendor API"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 225,
+      "label": "Local checks"
+    },
+    {
+      "from": 235,
+      "to": 310,
+      "label": "Token"
+    },
+    {
+      "from": 320,
+      "to": 390,
+      "label": "Dispatch"
+    },
+    {
+      "from": 400,
+      "to": 650,
+      "label": "Outcomes"
+    }
+  ],
+  "messages": [
+    {
+      "id": "call",
+      "from": "app",
+      "to": "send",
+      "y": 165,
+      "label": "send(request, options)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "local-fail",
+      "from": "send",
+      "to": "app",
+      "y": 193,
+      "label": "request_invalid, not_sent",
+      "note": "checks, digests and maxRequestBytes run first",
+      "variant": "return"
+    },
+    {
+      "id": "get-token",
+      "from": "send",
+      "to": "tok",
+      "y": 250,
+      "label": "get token"
+    },
+    {
+      "id": "token",
+      "from": "tok",
+      "to": "send",
+      "y": 278,
+      "label": "access token",
+      "variant": "return",
+      "note": "cached, or one shared fetch"
+    },
+    {
+      "id": "post",
+      "from": "send",
+      "to": "req",
+      "y": 335,
+      "label": "POST send",
+      "variant": "emphasis"
+    },
+    {
+      "id": "early-abort",
+      "from": "req",
+      "to": "app",
+      "y": 363,
+      "label": "cancelled, not_sent",
+      "note": "aborted before the body left",
+      "variant": "return"
+    },
+    {
+      "id": "body",
+      "from": "req",
+      "to": "api",
+      "y": 415,
+      "label": "request body",
+      "variant": "security"
+    },
+    {
+      "id": "ok",
+      "from": "api",
+      "to": "req",
+      "y": 443,
+      "label": "2xx",
+      "variant": "return"
+    },
+    {
+      "id": "receipt",
+      "from": "req",
+      "to": "app",
+      "y": 471,
+      "label": "SendReceipt + digests",
+      "variant": "return"
+    },
+    {
+      "id": "client-err",
+      "from": "api",
+      "to": "req",
+      "y": 499,
+      "label": "4xx",
+      "variant": "dashed"
+    },
+    {
+      "id": "not-sent",
+      "from": "req",
+      "to": "app",
+      "y": 527,
+      "label": "matching kind, not_sent",
+      "note": "send is never replayed after 401",
+      "variant": "return"
+    },
+    {
+      "id": "server-err",
+      "from": "api",
+      "to": "req",
+      "y": 579,
+      "label": "5xx, reset or timeout",
+      "variant": "dashed"
+    },
+    {
+      "id": "unknown",
+      "from": "req",
+      "to": "app",
+      "y": 607,
+      "label": "upstream / timeout / cancelled, unknown",
+      "note": "resend with the same consignment id; a later conflict means already received",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "not_sent",
+      "items": [
+        "Local check failed or body too large",
+        "Aborted before the body reached the socket",
+        "Server answered 400, 401, 403, 404 or 409"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "unknown",
+      "items": [
+        "Timeout, connection reset, abort after the body left, or 5xx",
+        "Retryable: resend with the same consignment id"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Planned",
+      "items": [
+        "Design target from contracts/public-api.md and contracts/errors.md",
+        "Not implemented yet"
+      ]
+    }
+  ]
+}

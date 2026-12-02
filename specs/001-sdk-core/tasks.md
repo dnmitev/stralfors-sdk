@@ -59,7 +59,7 @@ trivial export.
 ### Audit and records
 
 - [X] T018 Phase-auditor: audit phase-01 into specs/001-sdk-core/audits/phase-01.md
-- [ ] T019 ADR-writer: write initial ADRs 0001+ from research R1–R19 and constitution structural choices in docs/adr/, docs/adr/README.md index, and planned-view diagrams (architecture, send sequence, phase workflow) in docs/diagrams/ (Mermaid; Archify view when available; check Archify's licence notices before committing its HTML)
+- [X] T019 ADR-writer: write initial ADRs 0001+ from research R1–R19 and constitution structural choices in docs/adr/, docs/adr/README.md index, and planned-view diagrams (architecture, send sequence, phase workflow) in docs/diagrams/ (Mermaid; Archify view when available; check Archify's licence notices before committing its HTML)
 
 **Checkpoint**: gates run green on an empty package; consumer matrix passes for ESM and CJS.
 
