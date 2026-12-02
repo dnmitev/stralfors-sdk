@@ -300,9 +300,11 @@ a fallback from an electronic channel to paper, and an empty result; confirm the
    returns all matching documents, never assuming exactly one.
 6. **Given** Track & Trace channel names, **When** returned, **Then** they are passed through as the
    tracking vocabulary, never compared with or mapped to API Omni channel names.
-7. **Given** a history entry whose free text is not an exact known status name, **When** returned
-   by the tracking outcome helper, **Then** the text is masked, because free text may contain
-   recipient data; the raw history operation returns it unchanged.
+7. **Given** a channel status that is neither an exact known status name nor a single word of
+   letters (1–64), **When** returned by the tracking outcome helper, **Then** the status is
+   replaced with `other`, because free text may contain recipient data; history free text
+   (`statusComments`) never appears in helper output; the raw search and history operations
+   return both unchanged. There is no separate history helper.
 
 ---
 
@@ -452,7 +454,8 @@ other callers.
   document reference or document id (with paging and an optional tracking-channel filter), and
   document history by document id.
 - **FR-022**: The SDK MUST classify per-channel and per-document outcomes as specified in Story 6
-  and keep the raw status for `unknown`.
+  and keep the raw status for `unknown` only when it is a single word of letters (1–64);
+  any other unknown status is replaced with `other` (Story 6 #7).
 - **FR-023**: The tracking outcome helper MUST build its results only from an allow-list of
   fields, so fields the server adds later cannot leak recipient data into logs or user interfaces
   fed by the helper. The raw search and history operations return the full typed response, and

@@ -170,7 +170,7 @@ for the whole lookup is listed once in `failedChannels` and removed from every c
 | `DocumentHistory` | full typed vendor history | raw |
 
 Helper outputs: `Outcome = 'delivered' | 'in_progress' | 'refused' | 'failed' | 'unknown'`;
-`TrackedDocument { documentId?; outcome; channels: { channelId; channelName; status?; outcome }[] }`
+`TrackedDocument { documentId?; outcome; channels: { channelId; channelName; status?; outcome }[] }` — `status` is the raw value only when it is a known status name or matches `^[A-Za-z]{1,64}$`, otherwise `'other'` (FR-022, Story 6 #7)
 built from an allow-list; last channel decides the document outcome (FR-022, FR-023).
 
 ## Errors
