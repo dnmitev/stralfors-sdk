@@ -321,7 +321,7 @@ within 100 ms; other waiters still get the token.
 
 ### Audit and records
 
-- [ ] T104 [US7] Phase-auditor: audit phase-09 into specs/001-sdk-core/audits/phase-09.md
+- [X] T104 [US7] Phase-auditor: audit phase-09 into specs/001-sdk-core/audits/phase-09.md
 - [ ] T105 [US7] ADR-writer: record the explicit-signal cancellation decision if not yet recorded
 
 **Checkpoint**: all user stories complete.
