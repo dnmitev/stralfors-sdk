@@ -41,7 +41,7 @@ Non-enumerable (readable by name, absent from spread, `Object.keys`, `JSON.strin
 | `too_large` | body over the size limit | no | |
 | `schema` | response shape not as expected | no | `paths: string[]` (no values) |
 | `token_format` | access token not parseable where a JWT is required | no | |
-| `request_invalid` | local request check failed (FR-008, FR-018, FR-021) or body over `maxRequestBytes` (FR-042) | no | `fields: string[]`; for size: largest attachments by name and size |
+| `request_invalid` | local request check failed (FR-008, FR-018, FR-021) or body over `maxRequestBytes` (FR-042) | no | `fields: string[]`; for size: the limit is compared with the UTF-8 byte length of the serialised body, and `fields` names the attachments largest first as `<filename> (<n> bytes)`, n being the decoded size |
 | `not_dry_run` | PROD validate answer does not prove a dry run | no | |
 | `cancelled` | caller aborted | no | `outcome` for send |
 
