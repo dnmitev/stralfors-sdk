@@ -1,6 +1,7 @@
 // Channel Lookup raw operations through the public client against the local mTLS server
 // (Story 5 #1-#3, #5, #7, FR-017, FR-020; D-LOOKUP-PENDING-404, D-LOOKUP-EXTENDED-PENDING-400).
 import { randomInt, randomUUID } from 'node:crypto';
+import type { ServerResponse } from 'node:http';
 import { inspect } from 'node:util';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createClient, isStralforsError, type RequestEvent, type StralforsClient } from '../../src/index.ts';
@@ -228,5 +229,79 @@ describe('candidates travel only in request bodies (Story 5 #7, FR-020, SC-004)'
     ].join('\n');
     expect(planted.filter((v) => surfaces.includes(v))).toEqual([]);
     expect(events.map((e) => e.operation)).toEqual(['lookup.start', 'lookup.startExtended', 'lookup.readExtended', 'lookup.read']);
+  });
+});
+
+const textRoute = (status: number, text: string) => (_q: unknown, res: ServerResponse) => {
+  res.writeHead(status, { 'content-type': 'text/plain' });
+  res.end(text);
+};
+
+describe('audit gaps (phase-07)', () => {
+  it.each(['start', 'startExtended'] as const)('FR-020: %s binding errors keep top-level field names only, never candidate values', async (op) => {
+    server = await startServer(pki);
+    const planted = number();
+    server.route(`POST ${LOOKUP}/${op === 'start' ? 'lookup' : 'extendedlookup'}`, (_q, res) =>
+      json(res, 400, { title: 'One or more validation errors occurred.', status: 400, traceId: '00-trace-01', errors: { '$.candidates[0]': [`bad ${planted}`], channels: ['bad'], [planted]: [planted] } }, { 'content-type': 'application/problem+json' }));
+    const c = client();
+    const p = op === 'start' ? c.lookup.start({ channels: ['Kivra'], candidates: [planted] }) : c.lookup.startExtended({ candidates: [{ referenceId: 'ref-1', kivraRecipient: { ssn: planted } }] });
+    const e = narrow(await rejection(p), 'bad_request');
+    expect(e.fields).toEqual(['candidates', 'channels']);
+    expect(`${e.message} ${JSON.stringify(e)} ${JSON.stringify({ ...e })} ${inspect(e, { depth: 10 })}`).not.toContain(planted);
+  });
+
+  it('D-LOOKUP-PENDING-404, D-ROUTE-404: a non-JSON 404 on the plain read -> route_not_found, not pending', async () => {
+    server = await startServer(pki);
+    const id = randomUUID();
+    server.route(`GET ${LOOKUP}/lookup/${id}`, textRoute(404, 'no mapping rule matched'));
+    expect(narrow(await rejection(client().lookup.read(id)), 'route_not_found').status).toBe(404);
+  });
+
+  it.each([
+    ['plain text', 'text/plain', 'invalid lookup id'],
+    ['a JSON message', 'application/json', JSON.stringify({ message: 'invalid lookup id' })],
+  ])('D-LOOKUP-EXTENDED-PENDING-400: 400 "invalid lookup id" as %s -> an error with status 400, not pending', async (_label, type, text) => {
+    server = await startServer(pki);
+    const id = randomUUID();
+    server.route(`GET ${LOOKUP}/extendedlookup/${id}`, (_q, res) => {
+      res.writeHead(400, { 'content-type': type });
+      res.end(text);
+    });
+    const e = await rejection(client().lookup.readExtended(id));
+    expect(isStralforsError(e) && e.status).toBe(400);
+  });
+
+  it('D-LOOKUP-EXTENDED-PENDING-400: a 500 with body "invalid lookup" -> upstream, not pending', async () => {
+    server = await startServer(pki);
+    const id = randomUUID();
+    server.route(`GET ${LOOKUP}/extendedlookup/${id}`, textRoute(500, 'invalid lookup'));
+    expect(narrow(await rejection(client().lookup.readExtended(id)), 'upstream').status).toBe(500);
+  });
+
+  it.each([
+    ['read', 'lookup', 404, { message: '' }],
+    ['readExtended', 'extendedlookup', 400, { message: 'invalid lookup' }],
+  ] as const)('FR-027: a pending %s emits an event with status %s and no errorKind or candidate data', async (op, segment, status, body) => {
+    server = await startServer(pki);
+    const id = randomUUID();
+    const planted = number();
+    server.route(`GET ${LOOKUP}/${segment}/${id}`, (_q, res) => json(res, status, { ...body, detail: planted }));
+    const events: RequestEvent[] = [];
+    await expect(client((e) => events.push(e)).lookup[op](id)).resolves.toEqual({ state: 'pending' });
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ operation: `lookup.${op}`, status });
+    expect(events[0]).not.toHaveProperty('errorKind');
+    expect(inspect(events, { depth: 10 })).not.toContain(planted);
+  });
+
+  it.each([
+    ['start', 'lookup'],
+    ['startExtended', 'extendedlookup'],
+  ] as const)('D-LOOKUP-ID-FORMAT: a %s answer with a non-UUID correlation id -> schema', async (op, segment) => {
+    server = await startServer(pki);
+    server.route(`POST ${LOOKUP}/${segment}`, (_q, res) => json(res, 200, { correlationId: 'lookup-0001' }));
+    const c = client();
+    const p = op === 'start' ? c.lookup.start({ channels: ['Kivra'], candidates: [number()] }) : c.lookup.startExtended(request());
+    expect(narrow(await rejection(p), 'schema').operation).toBe(`lookup.${op}`);
   });
 });

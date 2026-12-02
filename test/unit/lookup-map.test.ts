@@ -36,6 +36,14 @@ describe('mapLookup (FR-019)', () => {
     expect(mapLookup([A], done(kivra([A, '199999999999', '199999999998'])))).toEqual({ results: [{ channel: 'Kivra', available: [true] }], unrecognised: 2 });
   });
 
+  it('Story 5 #1: a punctuation-only candidate is never available; an empty matched entry is unrecognised', () => {
+    expect(mapLookup(['---', A], done(kivra(['', A])))).toEqual({ results: [{ channel: 'Kivra', available: [false, true] }], unrecognised: 1 });
+  });
+
+  it('Story 5 #2: a whitespace-only error means success', () => {
+    expect(mapLookup([A], done(kivra([A], '  '))).results).toEqual([{ channel: 'Kivra', available: [true] }]);
+  });
+
   it('Story 5 #2, D-LOOKUP-NOT-CONFIGURED: the not-configured sentence -> failed with reason not_configured', () => {
     const out = mapLookup([A, B], done(kivra([], NOT_CONFIGURED)));
     expect(out.results).toEqual([{ channel: 'Kivra', failed: true, reason: 'not_configured' }]);
@@ -101,6 +109,15 @@ describe('mapExtendedLookup (FR-019)', () => {
     const out = mapExtendedLookup(undefined, answer());
     expect(out.results.map((r) => r.referenceId)).toEqual(['ref-1', 'ref-2']);
     expect(out.results.some((r) => 'missing' in r)).toBe(false);
+  });
+
+  it('Story 5 #6: a reference id answered twice -> the first answer is used', () => {
+    const dup = answer({ candidates: [
+      { referenceId: 'ref-1', availableInChannels: ['Kivra'], notAvailableInChannels: [] },
+      { referenceId: 'ref-1', availableInChannels: [], notAvailableInChannels: ['Kivra'] },
+    ] });
+    expect(mapExtendedLookup(['ref-1'], dup).results).toEqual([{ referenceId: 'ref-1', available: ['Kivra'], notAvailable: [] }]);
+    expect(mapExtendedLookup(undefined, dup).results).toEqual([{ referenceId: 'ref-1', available: ['Kivra'], notAvailable: [] }]);
   });
 
   it('Story 5 #6: a channel in channel errors is reported once as failed, not per candidate', () => {

@@ -80,7 +80,7 @@ describe('waitForLookup (FR-017)', () => {
     ac.abort();
     await vi.advanceTimersByTimeAsync(0);
     expect(s.done).toBe(true);
-    narrow(s.error, 'cancelled');
+    expect(narrow(s.error, 'cancelled').operation).toBe('waitForLookup');
     await vi.advanceTimersByTimeAsync(10_000);
     expect(read).toHaveBeenCalledTimes(1);
   });
@@ -90,6 +90,29 @@ describe('waitForLookup (FR-017)', () => {
     const ac = new AbortController();
     ac.abort();
     narrow(await waitForLookup(read, { signal: ac.signal }).catch((e: unknown) => e), 'cancelled');
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('FR-017: an abort while a read is in flight rejects at once, not after the interval', async () => {
+    const ac = new AbortController();
+    const read = vi.fn<(o: CallOptions) => Promise<Read>>(async () => {
+      ac.abort();
+      return PENDING;
+    });
+    const s = settled(waitForLookup(read, { signal: ac.signal }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(s.done).toBe(true);
+    narrow(s.error, 'cancelled');
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['attempts', 0], ['attempts', -1], ['attempts', Number.NaN], ['attempts', Infinity], ['attempts', '1'],
+    ['intervalMs', 0], ['intervalMs', -1], ['intervalMs', Number.NaN], ['intervalMs', Infinity], ['intervalMs', '1'],
+  ])('FR-017: %s of %s -> config naming the field, no read', async (field, value) => {
+    const read = readAfter(0);
+    const e = narrow(await waitForLookup(read, { [field]: value } as never).catch((x: unknown) => x), 'config');
+    expect(e.field).toBe(field);
     expect(read).not.toHaveBeenCalled();
   });
 

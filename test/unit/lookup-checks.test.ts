@@ -63,12 +63,15 @@ describe('plain lookup request (FR-018)', () => {
     ['all four channels', (r) => (r.channels = ['Kivra', 'Billo', 'eInvoiceB2C', 'eInvoiceB2B'])],
     ['1000 candidates', (r) => (r.candidates = Array.from({ length: 1000 }, (_, i) => cand(i)))],
     ['a 40-character candidate', (r) => (r.candidates = ['1'.repeat(40)])],
+    ['a 1-character candidate', (r) => (r.candidates = ['1'])],
   ];
   const FAIL: [string, string, (r: Plain) => void][] = [
     ['channels', 'missing', (r) => delete r.channels],
     ['channels', 'empty', (r) => (r.channels = [])],
     ['channels', 'five entries', (r) => (r.channels = ['Kivra', 'Billo', 'eInvoiceB2C', 'eInvoiceB2B', 'Kivra'])],
     ['channels', 'not an array', (r) => (r.channels = 'Kivra')],
+    ['channels', 'an unknown channel name', (r) => (r.channels = ['Email'])],
+    ['channels', 'a known and an unknown channel name', (r) => (r.channels = ['Kivra', 'Email'])],
     ['candidates', 'missing', (r) => delete r.candidates],
     ['candidates', 'empty', (r) => (r.candidates = [])],
     ['candidates', '1001 entries', (r) => (r.candidates = Array.from({ length: 1001 }, (_, i) => cand(i)))],
@@ -119,6 +122,7 @@ describe('extended lookup request (FR-018, Story 5 #4)', () => {
     ['a candidate with two recipients', (r) => (r.candidates = [{ ...kivra('ref-1'), billoRecipient: { ssn: cand(2) } }])],
     ['1000 candidates', (r) => (r.candidates = Array.from({ length: 1000 }, (_, i) => kivra(`ref-${i}`)))],
     ['a 100-character reference id', (r) => (r.candidates = [kivra('r'.repeat(100))])],
+    ['a 1-character reference id', (r) => (r.candidates = [kivra('r')])],
   ];
   const FAIL: [string, (r: Extended) => void][] = [
     ['missing', (r) => delete r.candidates],
@@ -132,6 +136,9 @@ describe('extended lookup request (FR-018, Story 5 #4)', () => {
     ['a duplicate reference id', (r) => (r.candidates = [kivra('ref-1'), kivra('ref-2'), kivra('ref-1')])],
     ['a candidate without any recipient data', (r) => (r.candidates = [kivra('ref-1'), { referenceId: 'ref-2' }])],
     ['a candidate with an unknown recipient key', (r) => (r.candidates = [{ ...kivra('ref-1'), postalRecipient: { ssn: cand(1) } }])],
+    ['a null recipient', (r) => (r.candidates = [{ referenceId: 'ref-1', kivraRecipient: null }])],
+    ['a string recipient', (r) => (r.candidates = [{ referenceId: 'ref-1', kivraRecipient: 'x' }])],
+    ['a candidate whose only recipient key is undefined', (r) => (r.candidates = [{ referenceId: 'ref-1', kivraRecipient: undefined }])],
   ];
 
   it.each(PASS)('FR-018: %s passes and is sent', async (_label, edit) => {
