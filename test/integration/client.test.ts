@@ -127,6 +127,14 @@ describe('setCredentials', () => {
   });
 });
 
+describe('setCredentials errors', () => {
+  it("FR-004: invalid replacement credentials -> config with operation 'setCredentials'", async () => {
+    server = await startServer(pki);
+    const e = narrow(fail(() => client().setCredentials({ ...creds(), clientSecret: '' })), 'config');
+    expect({ operation: e.operation, field: e.field }).toEqual({ operation: 'setCredentials', field: 'credentials.clientSecret' });
+  });
+});
+
 describe('close', () => {
   it('Story 1: close() closes the pool; later calls reject without reaching the server', async () => {
     server = await startServer(pki);

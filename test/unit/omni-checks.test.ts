@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { inspect } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { checkSendRequest } from '../../src/omni/checks.ts';
+import type { Invoice, Letter } from '../../src/index.ts';
 import { narrow } from '../helpers/kinds.ts';
 
 type Req = { actionId?: unknown; consignmentId?: unknown; document: { documentHeader?: Record<string, unknown>; invoice?: Record<string, unknown>; letter?: Record<string, unknown> } };
@@ -46,6 +47,7 @@ const CASES: Record<string, { field: string; pass: [string, Edit][]; fail: [stri
       ['not a UUID', (r) => (r.actionId = 'agreement-0001')],
       ['a UUID with extra text', (r) => (r.actionId = `${randomUUID()}x`)],
       ['not a string', (r) => (r.actionId = 42)],
+      ['an array holding a valid UUID', (r) => (r.actionId = [randomUUID()])],
     ],
   },
   'FR-008 consignmentId': {
@@ -59,6 +61,7 @@ const CASES: Record<string, { field: string; pass: [string, Edit][]; fail: [stri
       ['9 characters', (r) => (r.consignmentId = 'c'.repeat(9))],
       ['51 characters', (r) => (r.consignmentId = 'c'.repeat(51))],
       ['not a string', (r) => (r.consignmentId = 1234567890123)],
+      ['an array holding a valid id', (r) => (r.consignmentId = ['cons-00000001'])],
     ],
   },
   'FR-008 documentHeader': {
@@ -85,12 +88,14 @@ const CASES: Record<string, { field: string; pass: [string, Edit][]; fail: [stri
       ['with a space separator', (r) => (header(r).timeStamp = '2026-01-01 00:00:00Z')],
       ['date only', (r) => (header(r).timeStamp = '2026-01-01')],
       ['not a string', (r) => (header(r).timeStamp = 1_767_225_600)],
+      ['an array holding a valid timestamp', (r) => (header(r).timeStamp = ['2026-01-01T00:00:00Z'])],
     ],
   },
   'FR-008 IsoDate issueDate': {
     field: 'document.invoice.issueDate',
     pass: [
       ['absent', (r) => delete invoice(r).issueDate],
+      ['explicitly undefined', (r) => (invoice(r).issueDate = undefined)],
       ['YYYY-MM-DD', (r) => (invoice(r).issueDate = '2026-02-28')],
     ],
     fail: [
@@ -98,6 +103,7 @@ const CASES: Record<string, { field: string; pass: [string, Edit][]; fail: [stri
       ['with a time', (r) => (invoice(r).issueDate = '2026-02-28T00:00:00Z')],
       ['in day-first order', (r) => (invoice(r).issueDate = '28.02.2026')],
       ['not a string', (r) => (invoice(r).issueDate = 20260228)],
+      ['an array holding a valid date', (r) => (invoice(r).issueDate = ['2026-02-28'])],
     ],
   },
 };
@@ -144,11 +150,19 @@ describe('checkSendRequest (FR-008)', () => {
     ['invoicePeriod.startDate', { invoicePeriod: { startDate: 'D' } }, 'document.invoice.invoicePeriod.startDate'],
     ['taxPointDate', { taxPointDate: 'D' }, 'document.invoice.taxPointDate'],
     ['delivery.actualDeliveryDate', { delivery: { actualDeliveryDate: 'D' } }, 'document.invoice.delivery.actualDeliveryDate'],
+    ['invoicePeriod.endDate', { invoicePeriod: { endDate: 'D' } }, 'document.invoice.invoicePeriod.endDate'],
+    ['taxExchangeRate.date', { taxExchangeRate: { date: 'D' } }, 'document.invoice.taxExchangeRate.date'],
+    ['meterReading.previousMeterReadingDate', { invoiceLine: [{ meter: { meterReading: { previousMeterReadingDate: 'D' } } }] }, 'document.invoice.invoiceLine.0.meter.meterReading.previousMeterReadingDate'],
+    ['meterReading.latestMeterReadingDate', { invoiceLine: [{ meter: { meterReading: { latestMeterReadingDate: 'D' } } }] }, 'document.invoice.invoiceLine.0.meter.meterReading.latestMeterReadingDate'],
   ])('FR-008: nested IsoDate %s is checked', (_label, shape, path) => {
     const withDate = (d: string) => edited((x) => Object.assign(invoice(x), JSON.parse(JSON.stringify(shape).replace('"D"', JSON.stringify(d)))));
     expect(() => checkSendRequest('invoices', withDate('2026-03-01'), OP)).not.toThrow();
     const e = narrow(thrown(() => checkSendRequest('invoices', withDate('2026-3-1'), OP)), 'request_invalid');
     expect(e.fields).toEqual([path]);
+  });
+
+  it('FR-008: a nested null object in the body passes', () => {
+    expect(() => checkSendRequest('invoices', edited((x) => (invoice(x).invoicePeriod = null)), OP)).not.toThrow();
   });
 
   it('FR-008: a letter IsoDate field is checked', () => {
@@ -227,5 +241,60 @@ describe('SC-002: automatic drift checks are covered', () => {
   it('SC-002: every `check: automatic` drift entry has a passing and a failing case in this file', () => {
     const uncovered = automaticDriftIds().filter((id) => !(CASES[id]?.pass.length && CASES[id]?.fail.length));
     expect(uncovered).toEqual([]);
+  });
+});
+
+// ADR 0030: the date check finds fields by key name. IsoDate is a plain `string` alias, so the
+// compiler cannot list IsoDate paths; the guard below scans the type source for `key?: IsoDate`
+// and requires every such key in BAD_DATE_PATHS, whose documents are typed against the public types.
+const BAD = 'not-a-date';
+const BAD_INVOICE: Invoice = {
+  issueDate: BAD,
+  taxPointDate: BAD,
+  invoicePeriod: { startDate: BAD, endDate: BAD },
+  delivery: { actualDeliveryDate: BAD },
+  paymentMeans: [{ paymentDueDate: BAD }],
+  taxExchangeRate: { date: BAD },
+  invoiceLine: [
+    {
+      invoicePeriod: { startDate: BAD, endDate: BAD },
+      deliveryPeriod: { startDate: BAD, endDate: BAD },
+      delivery: { actualDeliveryDate: BAD },
+      meter: { meterReading: { previousMeterReadingDate: BAD, latestMeterReadingDate: BAD } },
+      consumptionPoint: [{ utilityMeter: { meterReading: { previousMeterReadingDate: BAD, latestMeterReadingDate: BAD } } }],
+    },
+  ],
+};
+const BAD_LETTER: Letter = { issueDate: BAD };
+const BAD_DATE_PATHS = {
+  invoices: [
+    'issueDate', 'taxPointDate', 'invoicePeriod.startDate', 'invoicePeriod.endDate', 'delivery.actualDeliveryDate',
+    'paymentMeans.0.paymentDueDate', 'taxExchangeRate.date',
+    'invoiceLine.0.invoicePeriod.startDate', 'invoiceLine.0.invoicePeriod.endDate',
+    'invoiceLine.0.deliveryPeriod.startDate', 'invoiceLine.0.deliveryPeriod.endDate',
+    'invoiceLine.0.delivery.actualDeliveryDate',
+    'invoiceLine.0.meter.meterReading.previousMeterReadingDate', 'invoiceLine.0.meter.meterReading.latestMeterReadingDate',
+    'invoiceLine.0.consumptionPoint.0.utilityMeter.meterReading.previousMeterReadingDate',
+    'invoiceLine.0.consumptionPoint.0.utilityMeter.meterReading.latestMeterReadingDate',
+  ].map((p) => `document.invoice.${p}`),
+  letters: ['document.letter.issueDate'],
+};
+
+describe('FR-008: every IsoDate field is checked (ADR 0030)', () => {
+  it('FR-008: every key typed IsoDate in the public types has a bad-date path below', () => {
+    const src = readFileSync(new URL('../../src/types/omni.ts', import.meta.url), 'utf8');
+    const keys = new Set([...src.matchAll(/(\w+)\??:\s*IsoDate\b/g)].map((m) => m[1]!));
+    expect(keys.size).toBeGreaterThan(0);
+    const covered = new Set([...BAD_DATE_PATHS.invoices, ...BAD_DATE_PATHS.letters].map((p) => p.split('.').at(-1)!));
+    expect([...keys].filter((k) => !covered.has(k))).toEqual([]);
+  });
+
+  it.each([
+    ['invoices', { documentHeader: {}, invoice: BAD_INVOICE }],
+    ['letters', { documentHeader: {}, letter: BAD_LETTER }],
+  ] as const)('FR-008: a %s document with every IsoDate field malformed names each path', (type, document) => {
+    const r = { actionId: randomUUID(), consignmentId: 'cons-00000001', document };
+    const e = narrow(thrown(() => checkSendRequest(type, r, `omni.${type}.validate`)), 'request_invalid');
+    expect(e.fields.toSorted()).toEqual(BAD_DATE_PATHS[type].toSorted());
   });
 });
