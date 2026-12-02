@@ -261,7 +261,7 @@ not configured; read returns pending then done; mapping gives per-candidate bool
 - [x] T088 [P] [US5] Implement `mapLookup`, `mapExtendedLookup` in src/helpers/lookup-map.ts and `waitForLookup` in src/helpers/wait.ts; export from src/helpers.ts
 - [x] T089 [P] [US5] Add drift entries D-LOOKUP-PENDING-404, D-LOOKUP-EXTENDED-PENDING-400, D-LOOKUP-ID-FORMAT, D-LOOKUP-MATCHED-ONLY, D-LOOKUP-NOT-CONFIGURED, D-LOOKUP-EXTENDED-PROD-ONLY to docs/drift.md
 - [x] T089a [US5] Phase-07 audit tests: FR-020 trimming of start `bad_request.fields`; pending edges (non-JSON 404, other 400 text, 500 with "invalid lookup"); waitForLookup option validation, operation name and abort between read and sleep; check and mapping edge cases; pending event shape; start answer correlationId UUID
-- [ ] T089b [US5] Reject immediately on abort before the sleep in src/helpers/wait.ts and check the start answer's correlationId as a UUID, per T089a
+- [x] T089b [US5] Reject immediately on abort before the sleep in src/helpers/wait.ts and check the start answer's correlationId as a UUID, per T089a
 
 ### Audit and records
 

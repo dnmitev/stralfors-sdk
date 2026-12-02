@@ -36,6 +36,8 @@ export async function waitForLookup<R extends LookupRead | ExtendedLookupRead>(
     if (signal?.aborted) throw cancelled();
     const r = await read(signal ? { signal } : {});
     if (r.state === 'done' || i >= attempts) return r;
+    // an abort during the read does not fire the sleep's listener
+    if (signal?.aborted) throw cancelled();
     await sleep(intervalMs, signal);
   }
 }
