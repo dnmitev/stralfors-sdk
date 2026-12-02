@@ -737,6 +737,12 @@ export interface OmniDocumentApi<D, T> {
         defaultChannel?: string;
         templateStandardId?: number;
     }, opts?: CallOptions): Promise<D>;
+    rules(q: {
+        channel: string;
+        templateStandardId?: number;
+        emailTemplateStandardId?: number;
+        required?: boolean;
+    }, opts?: CallOptions): Promise<RulesResponse>;
     send(req: SendRequest<D>, opts?: CallOptions & {
         test?: boolean;
     }): Promise<SendReceipt>;
@@ -889,6 +895,42 @@ export interface RequestEvent {
     operation: string;
     retried: boolean;
     status?: number;
+}
+
+// @public
+export interface RuleNode {
+    // (undocumented)
+    dependencies?: readonly RuleNode[];
+    // (undocumented)
+    dependencyOperator?: string | null;
+    // (undocumented)
+    exampleValue?: string | null;
+    // (undocumented)
+    expectedPattern?: string | null;
+    // (undocumented)
+    hasDependencies?: boolean;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    isOptional?: boolean;
+    // (undocumented)
+    isRequired?: boolean;
+    parameter: string;
+    ruleCriterias?: readonly string[] | null;
+    // (undocumented)
+    tag?: string | null;
+}
+
+// @public
+export interface RulesResponse {
+    // (undocumented)
+    channel?: string;
+    // (undocumented)
+    emailTemplateStandardId?: number;
+    // (undocumented)
+    rules: readonly RuleNode[];
+    // (undocumented)
+    templateStandardId?: number;
 }
 
 // @public

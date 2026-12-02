@@ -219,12 +219,12 @@ exactly the planted violations and nothing for a .NET-only pattern.
 
 ### Implementation (implementer)
 
-- [ ] T074 [P] [US4] Implement Rule and Criterion types in src/types/rules.ts, per data-model.md Rule.id, Rule.tag, Rule.parameter, Rule.jsonPath, Rule.criteria, Rule.dependencyOperator, Rule.dependsOn and Criterion
-- [ ] T075 [US4] Implement `parseRules` and `hintsFor` in src/helpers/rules.ts (depends on T074), per research R10
-- [ ] T076 [US4] Implement `localCheck` with pattern safety and time budget in src/helpers/local-check.ts (depends on T075), per research R10 and data-model.md Finding
-- [ ] T076a [US4] Implement `rules()` on `OmniDocumentApi` for invoices and letters with `templateStandardId` defaulting to 0 in src/omni/documents.ts (depends on T074), per FR-016 (moved from T046)
-- [ ] T077 [US4] Export helpers from src/helpers.ts; update etc/stralfors-sdk-helpers.api.md
-- [ ] T078 [P] [US4] Add drift entries D-RULES-FREE-TEXT, D-RULES-CONTRACT-SPECIFIC, D-RULES-TEMPLATE-HIDDEN, D-RULES-DOTNET-PATTERNS, D-RULES-UNKNOWN-KINDS, D-RULES-ARRAY-MARK, D-RULES-DECIMAL-BOUNDS to docs/drift.md
+- [X] T074 [P] [US4] Implement Rule and Criterion types in src/types/rules.ts, per data-model.md Rule.id, Rule.tag, Rule.parameter, Rule.jsonPath, Rule.criteria, Rule.dependencyOperator, Rule.dependsOn and Criterion
+- [X] T075 [US4] Implement `parseRules` and `hintsFor` in src/helpers/rules.ts (depends on T074), per research R10
+- [X] T076 [US4] Implement `localCheck` with pattern safety and time budget in src/helpers/local-check.ts (depends on T075), per research R10 and data-model.md Finding
+- [X] T076a [US4] Implement `rules()` on `OmniDocumentApi` for invoices and letters with `templateStandardId` defaulting to 0 in src/omni/documents.ts (depends on T074), per FR-016 (moved from T046)
+- [X] T077 [US4] Export helpers from src/helpers.ts; update etc/stralfors-sdk-helpers.api.md
+- [X] T078 [P] [US4] Add drift entries D-RULES-FREE-TEXT, D-RULES-CONTRACT-SPECIFIC, D-RULES-TEMPLATE-HIDDEN, D-RULES-DOTNET-PATTERNS, D-RULES-UNKNOWN-KINDS, D-RULES-ARRAY-MARK, D-RULES-DECIMAL-BOUNDS to docs/drift.md
 
 ### Audit and records
 

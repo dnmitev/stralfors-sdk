@@ -5,7 +5,64 @@
 ```ts
 
 // @public
+export type Criterion = {
+    raw: string;
+} & ({
+    kind: 'required' | 'optional' | 'array' | 'array_items' | 'valid_default_channel' | 'exact_casing' | 'numeric' | 'decimal' | 'unique' | 'date_not_past' | 'start_not_after_end_date' | 'start_not_after_end_time' | 'file_name';
+} | {
+    kind: 'valid_items' | 'valid_templates' | 'valid_channels';
+    values: string[];
+} | {
+    kind: 'required_when' | 'optional_when' | 'invalid_when';
+    condition: string;
+} | {
+    kind: 'min_value' | 'max_value' | 'max_count';
+    value: string;
+} | {
+    kind: 'exclusive';
+    field: string;
+} | {
+    kind: 'has_dependencies';
+    operator: 'AnyRequired' | 'AllRequired';
+    ids: string[];
+} | {
+    kind: 'validation_criteria';
+    text: string;
+} | {
+    kind: 'pattern';
+    pattern: string;
+}
+/** a criterion no known prefix matches (D-RULES-UNKNOWN-KINDS) */
+| {
+    kind: 'unknown';
+});
+
+// @public
+export interface EmbeddedDocumentBinaryObject {
+    // (undocumented)
+    filename?: string;
+    // (undocumented)
+    mimeCode?: string;
+    value?: string;
+}
+
+// @public
+export interface Finding extends Violation {
+    // (undocumented)
+    message: string;
+}
+
+// @public
 export const formatTimestamp: (d: Date) => string;
+
+// @public
+export const hintsFor: (rule: Rule) => string[];
+
+// @public
+export function localCheck(document: unknown, rules: readonly Rule[], today?: Date): Finding[];
+
+// @public
+export function parseRules(res: RulesResponse): Rule[];
 
 // @public
 export function pdfAttachment(bytes: Uint8Array, filename: string): {
@@ -14,9 +71,69 @@ export function pdfAttachment(bytes: Uint8Array, filename: string): {
     size: number;
 };
 
-// Warnings were encountered during analysis:
-//
-// dist/helpers.d.mts:16:5 - (ae-forgotten-export) The symbol "EmbeddedDocumentBinaryObject" needs to be exported by the entry point helpers.d.mts
+// @public
+export interface Rule {
+    // (undocumented)
+    criteria: Criterion[];
+    // (undocumented)
+    dependencyOperator: 'AnyRequired' | 'AllRequired' | null;
+    dependsOn: string[];
+    // (undocumented)
+    exampleValue: string | null;
+    // (undocumented)
+    expectedPattern: string | null;
+    // (undocumented)
+    id: string;
+    jsonPath: string;
+    parameter: string;
+    // (undocumented)
+    tag: string | null;
+}
+
+// @public
+export interface RuleNode {
+    // (undocumented)
+    dependencies?: readonly RuleNode[];
+    // (undocumented)
+    dependencyOperator?: string | null;
+    // (undocumented)
+    exampleValue?: string | null;
+    // (undocumented)
+    expectedPattern?: string | null;
+    // (undocumented)
+    hasDependencies?: boolean;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    isOptional?: boolean;
+    // (undocumented)
+    isRequired?: boolean;
+    parameter: string;
+    ruleCriterias?: readonly string[] | null;
+    // (undocumented)
+    tag?: string | null;
+}
+
+// @public
+export interface RulesResponse {
+    // (undocumented)
+    channel?: string;
+    // (undocumented)
+    emailTemplateStandardId?: number;
+    // (undocumented)
+    rules: readonly RuleNode[];
+    // (undocumented)
+    templateStandardId?: number;
+}
+
+// @public
+export interface Violation {
+    criteria: string[];
+    path: string;
+    ruleId?: string | undefined;
+    serverFault?: true | undefined;
+    tag?: string | undefined;
+}
 
 // (No @packageDocumentation comment for this package)
 

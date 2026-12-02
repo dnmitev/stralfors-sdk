@@ -212,3 +212,73 @@ Each entry has a `check:` field:
   is `upstream` with outcome `unknown`, since the API's handling of it is not documented.
 - tests: test/integration/send.test.ts
 - check: none
+
+## D-RULES-FREE-TEXT
+
+- documented: rules carry criteria.
+- observed: each criterion is free text with a keyword prefix (`Required`, `ValidItems: 380, 381`,
+  `MaxCount: Maximum number of items is 3.`); values and limits sit inside the text.
+- SDK handling: `parseRules` classifies criteria by prefix and parses values out of the text; text
+  it cannot parse becomes `unknown`.
+- tests: test/unit/rules.test.ts, test/property/rules.property.test.ts
+- check: rule-tree
+
+## D-RULES-CONTRACT-SPECIFIC
+
+- documented: the rules endpoint describes the document rules.
+- observed: rules, allowed channels and templates differ per agreement and per channel; a rule tree
+  read for one client does not hold for another.
+- SDK handling: rules are fetched at run time and returned as received; the SDK ships no static
+  rule set. Cache them per environment, agreement, channel and template.
+- tests: test/integration/rules.test.ts
+- check: rule-tree
+
+## D-RULES-TEMPLATE-HIDDEN
+
+- documented: `templateStandardId` is an optional query parameter of the rules request.
+- observed: without it, template-dependent rules (for example the mandatory embedded PDF
+  attachment of layout templates) are left out of the answer.
+- SDK handling: `rules()` sends `templateStandardId=0` when none is given.
+- tests: test/integration/rules.test.ts
+- check: none
+
+## D-RULES-DOTNET-PATTERNS
+
+- documented: `ExpectedPattern` gives a regular expression.
+- observed: the patterns use the server's .NET dialect: inline options, `\A`/`\z` anchors, Unicode
+  `\w`/`\d`, `$` before a final line feed, class subtraction. Some do not compile in JavaScript,
+  others compile with a different meaning.
+- SDK handling: the local check skips patterns over 500 characters, with .NET-only syntax, that
+  fail to compile or that risk catastrophic backtracking, and values outside printable ASCII where
+  the dialects differ. Each match runs under a 20 ms budget (at most 500 timed matches per call);
+  an overrun gives no finding.
+- tests: test/unit/local-check.test.ts, test/property/rules.property.test.ts
+- check: rule-tree
+
+## D-RULES-UNKNOWN-KINDS
+
+- documented: no list of criterion kinds.
+- observed: new criterion texts appear without notice.
+- SDK handling: an unrecognised criterion is `{ kind: 'unknown', raw }` with the rule id kept; it
+  gets a hint naming the rule and never a finding.
+- tests: test/unit/rules.test.ts, test/unit/local-check.test.ts
+- check: rule-tree
+
+## D-RULES-ARRAY-MARK
+
+- documented: `ArrayExpected` marks a list.
+- observed: single string fields inside a list item (such as `CustomData[].Key` or an attachment
+  file name) carry the same mark.
+- SDK handling: the list mark is shown as a hint and never enforced.
+- tests: test/unit/local-check.test.ts
+- check: rule-tree
+
+## D-RULES-DECIMAL-BOUNDS
+
+- documented: `MinValue` and `MaxValue` give bounds.
+- observed: fields without a real bound carry the full decimal range
+  (±79228162514264337593543950335).
+- SDK handling: bounds at the full decimal range produce no hint; comparisons are exact decimal,
+  never floating point.
+- tests: test/unit/rules.test.ts
+- check: rule-tree

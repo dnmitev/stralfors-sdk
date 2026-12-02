@@ -46,7 +46,7 @@
     "typecheck": "tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run --project unit --project integration",
     "test:types": "vitest run --project types",
-    "test:property": "echo 'test:property: not implemented yet' && exit 0",
+    "test:property": "vitest run -c vitest.property.config.ts",
     "test:consumers": "npm run build && node scripts/test-consumers.ts",
     "api:check": "npm run build && api-extractor run -c api-extractor.json && api-extractor run -c api-extractor.helpers.json",
     "api:update": "npm run build && api-extractor run -c api-extractor.json --local && api-extractor run -c api-extractor.helpers.json --local",

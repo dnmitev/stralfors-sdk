@@ -1,6 +1,7 @@
 // Lenient response schemas of API Omni, typed against the public types (research R8).
 import { z } from 'zod';
 import type { ApiInfo, InvoiceDocument, InvoiceTemplate, LetterDocument } from '../types/omni.js';
+import type { RulesResponse } from '../types/rules.js';
 
 export const apiInfoSchema: z.ZodType<ApiInfo> = z.looseObject({
   name: z.string().optional(),
@@ -24,3 +25,9 @@ export const letterDocumentSchema = z.looseObject({ documentHeader: part, letter
 export const validateAnswerSchema = z
   .looseObject({ guid: z.string().optional(), isTest: z.unknown().optional(), document: z.looseObject({}).optional() })
   .optional();
+
+// Rules answer: only the rule list is checked; parseRules reads the nodes defensively.
+const ruleNode = { id: z.string(), parameter: z.string() };
+export const rulesSchema = z.looseObject({
+  rules: z.array(z.looseObject({ ...ruleNode, dependencies: z.array(z.looseObject(ruleNode)).optional() })),
+}) as z.ZodType<RulesResponse>;

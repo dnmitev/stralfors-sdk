@@ -31,6 +31,7 @@ export {
   type Violation,
 } from './errors/error.js';
 export type { OmniDocumentApi } from './omni/documents.js';
+export type { RuleNode, RulesResponse } from './types/rules.js';
 export type {
   AdditionalDocumentReference,
   Address,

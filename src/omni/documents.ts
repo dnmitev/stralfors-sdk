@@ -5,9 +5,10 @@ import type { CallOptions } from '../config.js';
 import { ENDPOINTS, OMNI_CHANNELS, type OmniChannelName } from '../constants.js';
 import type { ResolvedOptions } from '../config.js';
 import { StralforsError, isStralforsError } from '../errors/error.js';
-import { channelsSchema, validateAnswerSchema } from '../schemas/omni.js';
+import { channelsSchema, rulesSchema, validateAnswerSchema } from '../schemas/omni.js';
 import type { Transport } from '../transport/request.js';
 import type { ChannelList, DocumentHeader, DocumentType, SendReceipt, SendRequest, ValidateResult } from '../types/omni.js';
+import type { RulesResponse } from '../types/rules.js';
 import { attachmentDigests } from './attachments.js';
 import { checkSendRequest } from './checks.js';
 
@@ -16,6 +17,8 @@ export interface OmniDocumentApi<D, T> {
   /** client-wide catalogue without `actionId`, the agreement's channels with it (D-OMNI-CHANNELS-SCOPE) */
   channels(q?: { actionId?: string }, opts?: CallOptions): Promise<ChannelList>;
   templates(opts?: CallOptions): Promise<T[]>;
+  /** rule tree for one channel, returned as received; `templateStandardId` defaults to 0 (FR-016, D-RULES-TEMPLATE-HIDDEN) */
+  rules(q: { channel: string; templateStandardId?: number; emailTemplateStandardId?: number; required?: boolean }, opts?: CallOptions): Promise<RulesResponse>;
   /** example document; its values are placeholders, a shape reference only (D-OMNI-EXAMPLE-PLACEHOLDERS) */
   example(q: { channels: string | string[]; defaultChannel?: string; templateStandardId?: number }, opts?: CallOptions): Promise<D>;
   /** server dry run with a throw-away consignment id; never sends (FR-006, FR-007) */
@@ -57,6 +60,16 @@ export function omniDocuments<D, T>(
     },
     templates: (opts) =>
       request({ operation: op('templates'), method: 'GET', path: 'templates' in paths ? paths.templates : paths.layouts, schema: schemas.templates }, opts),
+    rules: ({ channel, templateStandardId = 0, emailTemplateStandardId, required }, opts) =>
+      request(
+        {
+          operation: op('rules'),
+          method: 'GET',
+          path: withQuery(paths.rules, { channel, templateStandardId, emailTemplateStandardId, required: required === undefined ? undefined : String(required) }),
+          schema: rulesSchema,
+        },
+        opts,
+      ),
     example: (q, opts) =>
       request(
         {
