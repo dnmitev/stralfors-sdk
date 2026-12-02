@@ -162,7 +162,7 @@ to violations; no planted id leaks.
 
 ### Audit and records
 
-- [ ] T057 [US2] Phase-auditor: audit phase-04 into specs/001-sdk-core/audits/phase-04.md (mutation on src/omni/checks.ts)
+- [X] T057 [US2] Phase-auditor: audit phase-04 into specs/001-sdk-core/audits/phase-04.md (mutation on src/omni/checks.ts)
 - [ ] T058 [US2] ADR-writer: record automatic-check scope and throw-away-id decisions
 
 **Checkpoint**: validate works for invoices and letters.
@@ -179,7 +179,7 @@ to violations; no planted id leaks.
 ### Tests (test-writer)
 
 - [ ] T059 [P] [US3] Write integration tests in test/integration/send.test.ts for Story 3 #1–#7 and SC-007: receipt on 201 with data-model.md SendReceipt.consignmentId, SendReceipt.externalDocId, SendReceipt.attachments (AttachmentDigest.filename, AttachmentDigest.sha256, AttachmentDigest.size); `conflict` without ids in message (D-OMNI-DUPLICATE-WINDOW); 400 then resend allowed; timeout/reset/5xx → `outcome: 'unknown'` + `retryable`; abort before body left → `not_sent`, after → `unknown`; 401 never replayed (`auth`, `not_sent`); `test: true` option sends to the test path (FR-035); exactly one request in every failure path; the `test` option yields exactly one `true`/`false` path segment and no query string (FR-009, FR-035; edge case "test flag")
-- [ ] T060 [P] [US3] Write tests in test/unit/request-size.test.ts for data-model.md ClientOptions.maxRequestBytes (FR-042): off by default; over the limit → `request_invalid` naming largest attachments, no request
+- [ ] T060 [P] [US3] Write tests in test/unit/request-size.test.ts for data-model.md ClientOptions.maxRequestBytes (FR-042): off by default; over the limit → `request_invalid` naming largest attachments, no request; the same limit applies to `validate` for invoices and letters (FR-042, phase-04 audit)
 - [ ] T061 [P] [US3] Write type tests in test/types/send.test-d.ts: `send` returns `SendReceipt`; send errors expose `outcome` and `attachments` (FR-031)
 - [ ] T062 [P] [US3] Write unit tests in test/unit/format.test.ts for FR-015 and FR-038: `formatTimestamp` gives `YYYY-MM-DDTHH:mm:ssZ` (literal Z, no ms); `pdfAttachment` returns object, sha256 and size, and its sha256 equals the receipt digest for the same bytes (Story 3 #7)
 
@@ -187,7 +187,7 @@ to violations; no planted id leaks.
 
 - [ ] T063 [P] [US3] Implement `formatTimestamp` and `pdfAttachment` (returns object, sha256, size) in src/helpers/format.ts and export from src/helpers.ts, per FR-015, FR-038 and data-model.md AttachmentDigest
 - [ ] T064 [P] [US3] Implement attachment digesting (SHA-256 and decoded size of every embeddedDocumentBinaryObject.value) in src/omni/attachments.ts, per data-model.md AttachmentDigest and research R19
-- [ ] T065 [US3] Implement `send` (no replay, body-sent tracking for outcome, receipt, `maxRequestBytes`, `test` flag path) in src/omni/documents.ts (depends on T064), per data-model.md SendReceipt and contracts/errors.md "Send outcome"
+- [ ] T065 [US3] Implement `send` (no replay, body-sent tracking for outcome, receipt, `maxRequestBytes`, `test` flag path) in src/omni/documents.ts (depends on T064), per data-model.md SendReceipt and contracts/errors.md "Send outcome"; apply the same `maxRequestBytes` check in `validate` (FR-042, phase-04 audit)
 - [ ] T066 [P] [US3] Add drift entries D-OMNI-DUPLICATE-WINDOW (35/7 days, test-flag sends included), D-OMNI-PROD-TEST-FLAG-REAL, D-OMNI-SEND-NO-ID to docs/drift.md
 
 ### Audit and records
