@@ -15,7 +15,7 @@ export interface TrackedDocument {
     channelId: number;
     /** tracking vocabulary, passed through (D-TT-CHANNEL-NAMES) */
     channelName: string;
-    /** the raw status, kept for `unknown` (FR-022) */
+    /** the status as received when it is a known name or a single word, else `'other'` (Story 6 #7) */
     status?: string;
     outcome: Outcome;
   }[];
@@ -31,15 +31,23 @@ add('in_progress', ['Registered', 'RegisteredInFile', 'Processing', 'Test', 'Pri
 // Sign-order, print, enveloping, reprint and post-processing states come in variants; a prefix names the family.
 const PREFIX: [string, Outcome][] = [['signorder', 'delivered'], ['printing', 'in_progress'], ['enveloping', 'in_progress'], ['reprints', 'in_progress'], ['postprocessing', 'in_progress']];
 
+const norm = (status: string) => status.replace(/\s/g, '').toLowerCase();
+
 /** Classifies a channel status, ignoring case and whitespace; unknown names are `unknown` (FR-022). */
 export function channelOutcome(status: string): Outcome {
-  const s = status.replace(/\s/g, '').toLowerCase();
+  const s = norm(status);
   return EXACT.get(s) ?? PREFIX.find(([p]) => s.startsWith(p))?.[1] ?? 'unknown';
 }
 
+// Story 6 #7: a status may be free text holding recipient data. Kept as received only when it is a
+// known name or a single word; anything else is shown as 'other'.
+const safeStatus = (status: string) => (EXACT.has(norm(status)) || /^[A-Za-z]{1,64}$/.test(status) ? status : 'other');
+
 /** Maps a raw tracked document to its outcome from an allow-list of fields (FR-023). */
 export function trackedDocument(raw: TrackedDocumentRaw): TrackedDocument {
-  const channels = raw.channels.map(({ channelId, channelName, status }) => ({ channelId, channelName, status, outcome: channelOutcome(status) }));
+  const channels = raw.channels.map(({ channelId, channelName, status }) => ({ channelId, channelName, status: safeStatus(status), outcome: channelOutcome(status) }));
+  // D-TT-FALLBACK-LAST-WINS: the last channel is the latest attempt. D-TT-PAPER-INVISIBLE: a paper
+  // channel never reports delivery, so a print state there stays in_progress.
   const outcome = channels.at(-1)?.outcome ?? 'unknown';
   return { documentId: raw.documentId, outcome, channels };
 }

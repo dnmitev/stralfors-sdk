@@ -383,8 +383,10 @@ Each entry has a `check:` field:
   print production, file-level failures), in varying letter case and spacing; names outside the
   documented list appear.
 - SDK handling: `channelOutcome` classifies ignoring case and whitespace, groups the sign-order,
-  printing, enveloping, reprint and post-processing families by prefix, and reports any other name
-  as `unknown` with the raw status kept.
+  printing, enveloping, reprint and post-processing families by prefix, maps the `Test` status
+  (a document sent as a test) to `in_progress`, and reports any other name as `unknown`.
+  `trackedDocument` keeps a status as received only when it is a known name or a single word of up
+  to 64 letters; any other status may be free text and is shown as `other`.
 - tests: test/unit/tracking-map.test.ts
 - check: mapping
 

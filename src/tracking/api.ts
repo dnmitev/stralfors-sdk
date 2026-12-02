@@ -18,9 +18,13 @@ export interface TrackingApi {
 }
 
 const KEYS = ['invoiceNumber', 'extDocumentId', 'documentId'] as const;
-const text = (v: unknown): v is string => typeof v === 'string' && v !== '';
+// Blank values are refused; non-blank values are sent exactly as given, never trimmed.
+const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
-/** The query parameters of a valid search; `request_invalid` naming fields only otherwise (Story 6 #1). */
+/**
+ * The query parameters of a valid search; `request_invalid` naming fields only otherwise (Story 6 #1).
+ * D-TT-IDS-NOT-FROM-SEND: one key may match several documents; all are returned.
+ */
 function checkQuery(query: unknown, operation: string): Record<string, string | number | undefined> {
   const q = rec(query) ?? {};
   const keys = KEYS.filter((k) => q[k] !== undefined);

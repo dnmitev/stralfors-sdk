@@ -293,7 +293,7 @@ electronic channel to paper, and an empty result; outcomes match Story 6.
 - [x] T097 [US6] Implement `tracking.search/history` with the XOR check in src/tracking/api.ts and wire into src/client.ts (depends on T096)
 - [x] T098 [P] [US6] Implement `channelOutcome` and `trackedDocument` in src/helpers/tracking-map.ts; export from src/helpers.ts
 - [x] T099 [P] [US6] Add drift entries D-TT-NULL-DOCUMENTS, D-TT-STATUS-VOCABULARIES, D-TT-CHANNEL-NAMES, D-TT-PAPER-INVISIBLE, D-TT-FALLBACK-LAST-WINS, D-TT-IDS-NOT-FROM-SEND to docs/drift.md
-- [ ] T099a [US6] Fix the helper status masking in src/helpers/tracking-map.ts, trim search key values in src/tracking/api.ts, cite the two drift ids in code, and name the `Test` status in D-TT-STATUS-VOCABULARIES, per T095a
+- [x] T099a [US6] Fix the helper status masking in src/helpers/tracking-map.ts, trim search key values in src/tracking/api.ts, cite the two drift ids in code, and name the `Test` status in D-TT-STATUS-VOCABULARIES, per T095a
 
 ### Audit and records
 
