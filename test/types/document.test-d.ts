@@ -65,14 +65,16 @@ describe('v2 document types (FR-036)', () => {
     expectTypeOf<Elem<DocumentHeader['customData']>>().toEqualTypeOf<{ key: string; value: string }>();
   });
 
-  it('FR-036: channel metadata is typed per channel for the channels the data model names', () => {
+  it('FR-036: channel metadata uses the lowerCamelCase metadata keys of invoices and letters', () => {
     type Meta = Field<DocumentHeader, 'channelMetadata'>;
+    type Keys = 'eBrevWeMail' | 'weMailNO' | 'eMail' | 'eInvoice' | 'kivra' | 'digipost' | 'custom' | 'sms' | 'edi' | 'physicalMail' | 'minaMeddelanden';
     expectTypeOf<Meta>().not.toBeAny();
     expectTypeOf<string>().not.toExtend<keyof Meta>();
-    expectTypeOf<Meta>().toHaveProperty('eBrevWeMail');
-    expectTypeOf<Meta>().toHaveProperty('Kivra');
-    expectTypeOf<Meta>().toHaveProperty('Digipost');
-    expectTypeOf<Meta>().toHaveProperty('eInvoice');
+    expectTypeOf<Keys>().toExtend<keyof Meta>();
+    expectTypeOf<Meta>().toHaveProperty('kivra');
+    expectTypeOf<Meta>().toHaveProperty('digipost');
+    expectTypeOf<Meta>().not.toHaveProperty('Kivra');
+    expectTypeOf<Meta>().not.toHaveProperty('Digipost');
   });
 
   it('FR-036: invoice parties carry address, contact, identification, legal entity and tax scheme', () => {

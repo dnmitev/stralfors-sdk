@@ -139,6 +139,54 @@ describe('checkSendRequest (FR-008)', () => {
     expect(e.fields).toEqual(['document.documentHeader.timeStamp']);
   });
 
+  it.each([
+    ['paymentMeans[].paymentDueDate', { paymentMeans: [{ paymentDueDate: 'D' }] }, 'document.invoice.paymentMeans.0.paymentDueDate'],
+    ['invoicePeriod.startDate', { invoicePeriod: { startDate: 'D' } }, 'document.invoice.invoicePeriod.startDate'],
+    ['taxPointDate', { taxPointDate: 'D' }, 'document.invoice.taxPointDate'],
+    ['delivery.actualDeliveryDate', { delivery: { actualDeliveryDate: 'D' } }, 'document.invoice.delivery.actualDeliveryDate'],
+  ])('FR-008: nested IsoDate %s is checked', (_label, shape, path) => {
+    const withDate = (d: string) => edited((x) => Object.assign(invoice(x), JSON.parse(JSON.stringify(shape).replace('"D"', JSON.stringify(d)))));
+    expect(() => checkSendRequest('invoices', withDate('2026-03-01'), OP)).not.toThrow();
+    const e = narrow(thrown(() => checkSendRequest('invoices', withDate('2026-3-1'), OP)), 'request_invalid');
+    expect(e.fields).toEqual([path]);
+  });
+
+  it('FR-008: a letter IsoDate field is checked', () => {
+    const r = { actionId: randomUUID(), consignmentId: 'cons-00000001', document: { documentHeader: {}, letter: { issueDate: '01/02/2026' } } };
+    const e = narrow(thrown(() => checkSendRequest('letters', r, 'omni.letters.validate')), 'request_invalid');
+    expect(e.fields).toEqual(['document.letter.issueDate']);
+  });
+
+  it.each([null, 42, 'request', []])('FR-008: a non-object request (%j) -> request_invalid naming the top-level fields', (req) => {
+    const e = narrow(thrown(() => checkSendRequest('invoices', req, OP)), 'request_invalid');
+    expect(e.fields.toSorted()).toEqual(['actionId', 'consignmentId', 'document.documentHeader', 'document.invoice']);
+  });
+
+  it.each([null, 42, []])('FR-008: a non-object document (%j) -> request_invalid naming header and body', (document) => {
+    const r = { ...valid(), document };
+    const e = narrow(thrown(() => checkSendRequest('invoices', r, OP)), 'request_invalid');
+    expect(e.fields.toSorted()).toEqual(['document.documentHeader', 'document.invoice']);
+  });
+
+  it.each([null, 42, []])('FR-008: a non-object header or body (%j) is named', (part) => {
+    const head = narrow(thrown(() => checkSendRequest('invoices', edited((x) => (x.document.documentHeader = part as never)), OP)), 'request_invalid');
+    expect(head.fields).toEqual(['document.documentHeader']);
+    const body = narrow(thrown(() => checkSendRequest('invoices', edited((x) => (x.document.invoice = part as never)), OP)), 'request_invalid');
+    expect(body.fields).toEqual(['document.invoice']);
+  });
+
+  it.each([
+    ['timestamp with trailing text', (r: Req) => (header(r).timeStamp = '2026-01-01T00:00:00Zx'), 'document.documentHeader.timeStamp'],
+    ['timestamp with leading text', (r: Req) => (header(r).timeStamp = 'x2026-01-01T00:00:00Z'), 'document.documentHeader.timeStamp'],
+    ['timestamp on a second line', (r: Req) => (header(r).timeStamp = '2026-01-01T00:00:00Z\nx'), 'document.documentHeader.timeStamp'],
+    ['date with trailing text', (r: Req) => (invoice(r).issueDate = '2026-01-31x'), 'document.invoice.issueDate'],
+    ['date with leading text', (r: Req) => (invoice(r).issueDate = 'x2026-01-31'), 'document.invoice.issueDate'],
+    ['actionId with leading text', (r: Req) => (r.actionId = `x${randomUUID()}`), 'actionId'],
+  ])('FR-008, D-OMNI-TIMESTAMP: patterns are anchored (%s)', (_label, edit, field) => {
+    const e = narrow(thrown(() => checkSendRequest('invoices', edited(edit), OP)), 'request_invalid');
+    expect(e.fields).toEqual([field]);
+  });
+
   it('FR-008: several failures are all named in one error', () => {
     const r = edited((x) => {
       x.actionId = 'agreement-0001';
