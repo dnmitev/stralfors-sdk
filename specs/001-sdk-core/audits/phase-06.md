@@ -66,3 +66,27 @@ deductions: -5 TypeCode exposure depends on a Required rule on Letter.TypeCode e
   pin the opposite. 818fcda already pins `''` -> no finding for NumericExpected and DecimalExpected
   (test/unit/local-check-audit.test.ts:73-83) and keeps Required on `''` as a finding, so nothing
   is lost and no other assertion is weakened. owner: test-writer.
+
+## Re-audit — ATTENTION (90)
+
+Commits since the verdict: af77ff7 (spec decisions, T078a–c), 818fcda (red tests), 8144e67 (ruling),
+fc37de6 (dispute edit), 1e7d6b5 (fixes + TSDoc).
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | Traceability | PASS | New tests in test/unit/local-check-audit.test.ts and test/integration/rules.test.ts carry FR-013/FR-014/FR-016/SC-003 ids. Story 4 #6 is owned by T078c; the TSDoc is on `rules()` (src/omni/documents.ts:20-26: cache key, rules-answer channel list is not the agreement's) and in the `localCheck` TSDoc; etc/*.api.md updated. Docs scenario, no runtime test (accepted). |
+| 2 | TDD evidence | PASS | 818fcda < 1e7d6b5. Red at 818fcda (temp worktree, removed) on asserted behaviour: TypeCode Required, case-insensitive exclusivity, parent-absent child, AnyRequired via criterion text, the `''` kinds, and the SC-003 letter corpus (TypeCode case added). fc37de6 is exactly the ruled change (removes `''` at :169 and :183, nothing else). |
+| 3 | Role separation | PASS | 818fcda, fc37de6: test/** (+ tasks.md). 1e7d6b5: src/**, etc/**, tasks.md, no test/**. `node scripts/check-commit-roles.ts --range eab0e62..HEAD` exit 0. |
+| 4 | Gates | PASS | Exit 0: lint, typecheck, test 843/843 (two runs), test:types 45/45, test:property 3/3, build, api:check, pack:check, type-coverage (100 % on entry points), safety, test:consumers, commit-roles. Mutation rules.ts + local-check.ts: 91.61 % (local-check 90.30, rules 94.22; 73 survived, 10 no-cov), break 80 met. Matches the implementer's report. |
+| 5 | Constitution + Security | PASS | Probes against the rebuilt dist: `{letter:{TypeCode:'X'}}` + Required gives `[]` (was a finding); absent in every casing still gives 1 finding. A parent-absent AllRequired child gives `[]`. AnyRequired via criterion text only gives `[]`. `''` with NumericExpected gives `[]`. The list-valued parent shortcut (local-check.ts:236-240, `resolve` :192-200) only adds a `continue` before `apply`: a child is skipped unless every parent instance is present. It can only remove findings. Null `id` values collapse to `''`, so `parentOf`/`anyGroup` collisions also only remove findings. No new dep, no logging. |
+| 6 | Test quality | PASS | Null `rules`/`id`/`parameter`/`dependencies` bodies are covered in test/integration/rules.test.ts (returned as received, no schema error, parseRules does not throw). The `''` cases are pinned, and Required on `''` is still a finding. No flakes in two runs. |
+| 7 | Lazy code | PASS | `find`, `present` and `resolve` are each under 10 lines and reuse the existing walk. No new abstraction. |
+
+Previous FAILs: TypeCode false rejection closed; dependency semantics closed; nullable rules closed;
+`''` closed; Story 4 #6 closed.
+
+findings:
+- docs/drift.md D-RULES-*: low. Still open: no entry backs promoting a rule-level `expectedPattern` to a criterion (src/helpers/rules.ts:84). fix: add drift evidence or a note under D-RULES-DOTNET-PATTERNS. owner: implementer.
+- src/helpers/local-check.ts:261: info. Per af77ff7 the walk enters containers under any casing (for example `STT`), then runs exact-key value checks inside them. This is correct if the server binds property names case-insensitively, which is unverified. fix: record drift evidence when observed. owner: implementer (no code change).
+
+deductions: -4 case-insensitive server binding assumed, not observed; -3 expectedPattern enforcement unrecorded; -3 73 survivors sampled, not all reviewed.
