@@ -49,3 +49,30 @@ findings:
 - specs/001-sdk-core/spec.md:292-296, docs/drift.md D-TT-STATUS-VOCABULARIES: low (docs). `Test` status class not stated. fix: add "Test" to the in-progress list. owner: orchestrator (spec).
 
 deductions: -8 helper copies free text, spec conflict unresolved (security path); -4 Story 6 #7 history helper unowned; -2 non-equivalent survivors claimed equivalent; -1 two drift ids uncited; -1 tests-after for input checks.
+
+## Re-audit — GO (90)
+
+Commits since 72d1afe: spec 5cb5514, tasks 259251d, test 4259300, impl 802b337.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | Traceability | PASS | Story 6 #7 reworded to the outcome helper ("no separate history helper"), tested in tracking-map.test.ts (7 free-text → `other`, single-word kept, known names kept) and tracking.test.ts (raw search keeps free-text status). D-TT-PAPER-INVISIBLE, D-TT-IDS-NOT-FROM-SEND now in test titles and src (tracking-map.ts trackedDocument, api.ts checkQuery). |
+| 2 | TDD evidence | PASS | 4259300 < 802b337. Red at 4259300 (temp worktree, removed): 10 failed / 183 passed; 7 `toStrictEqual` status mismatches (`other` expected) + 3 whitespace keys "expected a rejection": asserted behaviour, not missing surface. 401-replay tests green at red (pin existing behaviour), as stated in the commit. |
+| 3 | Role separation | PASS | 5cb5514, 259251d: specs only. 4259300: test/** + tasks.md. 802b337: src/**, docs/drift.md, tasks.md; no test/**. `node scripts/check-commit-roles.ts --range 233f195..HEAD` exit 0. |
+| 4 | Gates | PASS | Exit 0: lint, typecheck, test 1172/1172 (two runs), test:types 61/61, test:property 3/3, build, api:check, pack:check, type-coverage 100 % (122/122), safety, test:consumers, docs:check, commit-roles. Mutation: tracking-map.ts 100 (78/78), tracking/api.ts 100 (70/70); both `method: ''` mutants killed by the 401-replay test (event `method: 'GET'`, `retried: true`, two GETs). |
+| 5 | Constitution I–VII + Security | PASS | dist probe (`dist/helpers.mjs`): 'Printing for SYNTHETIC-NAME' → other/in_progress; 'Sent to x@example.com', 'Delivered 2026-01-01', 'Not-Delivered', 'Åsa' → other/unknown; 'Frobnicated' kept/unknown; 'Verified Delivered' kept/delivered. Outcome still from the raw status. No new dep, no logging, synthetic data only. |
+| 6 | Test quality | PASS | Masking boundaries pinned (64 vs 65 letters, digits, hyphen, email, date). Blank `lastDocumentId` and blank history id share `text()` with the tested keys (mutation 100) but have no direct whitespace case: info. |
+| 7 | Lazy code | PASS | +14/-8 lines in src; one `safeStatus` line; `norm` shared with `channelOutcome`. |
+
+Earlier findings: tracking-map.ts:42 high: closed. Story 6 #7 unowned: closed (reworded, no history helper). api.ts:42,49 survivors: closed (killed). drift ids uncited: closed. Whitespace keys: closed (trim check, values sent unchanged). 533972d tests written after the code: accepted, no action. `Test` status: closed (D-TT-STATUS-VOCABULARIES).
+
+Spec consistency: FR-022 (unknown kept only as a single word, else `other`), Story 6 #7 (any status not a known name or single word → `other`), FR-023 (allow-list) and data-model.md:173 agree. #7 is broader than FR-022 (it also masks prefix-family and other classified statuses), and FR-022 points to #7, so they do not contradict.
+
+findings:
+- specs/001-sdk-core/spec.md (FR-022): info. The wording covers only `unknown`; #7 masks any class. fix: optional, "keep a status only when it is a known name or a single word (Story 6 #7)". owner: orchestrator (spec).
+- specs/001-sdk-core/spec.md:303-307: info. Calls `statusComments` "history free text"; the history operation's `statusHistory` messages are a separate field. fix: optional wording. owner: orchestrator (spec).
+- src/helpers/tracking-map.ts (safeStatus): info, accepted residual. A status that is one ASCII word (e.g. a bare surname) is kept verbatim, as the spec now allows. fix: none unless observed. owner: orchestrator.
+- test/unit/tracking-checks.test.ts: info. No direct whitespace-only `lastDocumentId` / history id case. fix: add two rows. owner: test-writer.
+- test/integration/tracking.test.ts:168: info. The raw free-text status test sits in describe 'tracking 401 replay'. fix: move it to 'raw operations never run the helper'. owner: test-writer.
+
+deductions: -4 single-word rule leaves a bare-name residual (by spec); -3 FR-022/#7 wording nits; -2 blank lastDocumentId/history id not tested directly; -1 misplaced test.
