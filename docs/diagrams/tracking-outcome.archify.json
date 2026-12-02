@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Tracking: raw operations vs outcome helper",
+    "output": "docs/diagrams/tracking-outcome.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/dnmitev/stralfors-sdk.git",
+      "provider": "github",
+      "revision": "05b1af3f8c9d15c4e06a4dfa3aa076e557128f8c"
+    }
+  },
+  "lanes": [
+    { "id": "caller", "label": "Caller" },
+    { "id": "raw", "label": "Raw operations" },
+    { "id": "helper", "label": "Outcome helper" },
+    { "id": "refused", "label": "Refused or dropped", "variant": "exception" }
+  ],
+  "mainPath": ["query", "check", "search", "page", "helper", "result"],
+  "nodes": [
+    { "id": "query", "lane": "caller", "col": 0, "type": "external", "label": "Caller", "sublabel": "TrackQuery or documentId" },
+    { "id": "check", "lane": "raw", "col": 1, "type": "security", "label": "Local checks", "sublabel": "exactly one key, non-blank", "sources": [ { "path": "src/tracking/api.ts", "line": 20, "end_line": 38 } ] },
+    { "id": "search", "lane": "raw", "col": 2, "type": "backend", "label": "tracking.search", "sublabel": "GET, values sent as given", "sources": [ { "path": "src/tracking/api.ts", "line": 43, "end_line": 47 } ] },
+    { "id": "history", "lane": "raw", "col": 3, "type": "backend", "label": "tracking.history", "sublabel": "id encoded into one segment", "sources": [ { "path": "src/tracking/api.ts", "line": 48, "end_line": 52 } ] },
+    { "id": "rawhist", "lane": "caller", "col": 4, "type": "external", "label": "DocumentHistory", "sublabel": "raw, messages kept", "sources": [ { "path": "src/types/tracking.ts", "line": 57, "end_line": 71 } ] },
+    { "id": "page", "lane": "raw", "col": 4, "type": "database", "label": "TrackPage (raw)", "sublabel": "all matches, null list is []", "sources": [ { "path": "src/schemas/tracking.ts", "line": 19, "end_line": 21 } ] },
+    { "id": "helper", "lane": "helper", "col": 4, "type": "backend", "label": "trackedDocument", "sublabel": "allow-list copy", "tag": "status: known name or one word, else other", "sources": [ { "path": "src/helpers/tracking-map.ts", "line": 42, "end_line": 48 } ] },
+    { "id": "result", "lane": "caller", "col": 5, "type": "frontend", "label": "TrackedDocument", "sublabel": "outcome from last channel", "sources": [ { "path": "src/helpers/tracking-map.ts", "line": 8, "end_line": 21 } ] },
+    { "id": "invalid", "lane": "refused", "col": 1, "type": "security", "label": "request_invalid", "sublabel": "field names, never values", "sources": [ { "path": "src/tracking/api.ts", "line": 34 } ] },
+    { "id": "dropped", "lane": "refused", "col": 5, "type": "security", "label": "Never copied", "sublabel": "statusComments, other fields" }
+  ],
+  "edges": [
+    { "id": "e-query-check", "from": "query", "to": "check", "variant": "emphasis" },
+    { "id": "e-check-search", "from": "check", "to": "search", "label": "search", "variant": "emphasis" },
+    { "id": "e-check-history", "from": "check", "to": "history", "label": "history", "variant": "default", "role": "branch" },
+    { "id": "e-check-invalid", "from": "check", "to": "invalid", "label": "fails", "variant": "security", "role": "error" },
+    { "id": "e-search-page", "from": "search", "to": "page", "label": "full answer", "variant": "emphasis" },
+    { "id": "e-history-raw", "from": "history", "to": "rawhist", "label": "full answer", "variant": "default", "role": "return" },
+    { "id": "e-page-helper", "from": "page", "to": "helper", "label": "per document", "variant": "emphasis" },
+    { "id": "e-helper-result", "from": "helper", "to": "result", "label": "allowed fields", "variant": "emphasis" },
+    { "id": "e-helper-dropped", "from": "helper", "to": "dropped", "label": "dropped", "variant": "security", "role": "error" }
+  ],
+  "cards": [
+    { "dot": "rose", "title": "Raw answers", "items": ["Search and history return the full typed answer, including recipient data and free text", "Their documentation says so (FR-023)"] },
+    { "dot": "emerald", "title": "Helper output", "items": ["documentId, outcome, and per channel channelId, channelName, status, outcome", "Outcome is classified from the raw status; only the shown status is masked", "Known gap: one bare word passes the single-word rule"] }
+  ]
+}

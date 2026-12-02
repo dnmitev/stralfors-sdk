@@ -43,3 +43,6 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0036](0036-lookup-personal-data.md) | Lookup candidates stay in request bodies and out of errors | Accepted | 2026-12-03 |
 | [0037](0037-lookup-mapping-helpers.md) | Lookup mapping helpers give per-candidate answers and fixed reasons | Accepted | 2026-12-03 |
 | [0038](0038-wait-for-lookup.md) | waitForLookup polls a bounded number of times and returns pending at the limit | Accepted | 2026-12-03 |
+| [0039](0039-tracking-redaction-split.md) | Tracking: raw operations return everything, the outcome helper copies an allow-list | Accepted | 2026-12-03 |
+| [0040](0040-tracking-outcome-classification.md) | Tracking outcomes: normalised names, prefix families, last channel decides | Accepted | 2026-12-03 |
+| [0041](0041-tracking-query-rules.md) | Tracking search takes exactly one key, checked at compile time and at run time | Accepted | 2026-12-03 |
