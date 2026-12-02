@@ -96,9 +96,9 @@ export function omniDocuments<D, T>(
         if (opts.test !== undefined && typeof opts.test !== 'boolean') throw new StralforsError('config', { operation, field: 'test' });
         checkSendRequest(type, req, operation);
         const { actionId, consignmentId, document } = req;
-        // the API answers 201 without a body; any 2xx counts as accepted (D-OMNI-SEND-NO-ID)
+        // the API answers 201 without an id; the transport accepts only 201 (D-OMNI-SEND-NO-ID)
         await request(
-          { operation, method: 'POST', path: paths.send.replace('{test}', String(opts.test === true)), body: { actionId, consignmentId, document }, actionId, maxRequestBytes },
+          { operation, method: 'POST', path: paths.send.replace('{test}', String(opts.test === true)), body: { actionId, consignmentId, document }, actionId, maxRequestBytes, attachments },
           opts,
         );
         const externalDocId = (document as { documentHeader?: DocumentHeader }).documentHeader?.sTT?.externalDocId;

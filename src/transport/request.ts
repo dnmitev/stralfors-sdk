@@ -7,6 +7,7 @@ import { loadCredentials, type Credentials } from '../credentials.js';
 import { StralforsError, isStralforsError, type StralforsErrorKind } from '../errors/error.js';
 import { mapHttpError } from '../errors/map.js';
 import { attachmentDigests } from '../omni/attachments.js';
+import type { AttachmentDigest } from '../types/omni.js';
 import { createAgent, exchange } from './agent.js';
 import { createTokenSource } from './token.js';
 
@@ -32,6 +33,8 @@ export interface TransportRequest<T> {
   actionId?: string;
   /** request body limit in UTF-8 bytes; over it is `request_invalid` naming the attachments (FR-042) */
   maxRequestBytes?: number | undefined;
+  /** send only: digests of the attachments, reported on the call's event (research R19) */
+  attachments?: AttachmentDigest[];
 }
 
 export interface Transport {
@@ -133,6 +136,8 @@ export function createTransport(o: TransportOptions, credentialsOp?: string): Tr
       if (res.status < 200 || res.status > 299) {
         throw mapHttpError(res, { operation, ...(req.actionId === undefined ? {} : { actionId: req.actionId }) });
       }
+      // FR-009: only 201 is a send receipt; another 2xx may or may not have been accepted
+      if (operation.endsWith('.send') && res.status !== 201) throw new StralforsError('upstream', { operation, status: res.status });
       const value = parseBody(res.body);
       if (!req.schema) return value as T;
       const parsed = req.schema.safeParse(value);
@@ -168,6 +173,7 @@ export function createTransport(o: TransportOptions, credentialsOp?: string): Tr
           durationMs: performance.now() - started,
           ...(errorKind === undefined ? {} : { errorKind }),
           retried: ev.retried,
+          ...(req.attachments === undefined ? {} : { attachments: req.attachments }),
         });
       }
     },

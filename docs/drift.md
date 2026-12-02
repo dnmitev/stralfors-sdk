@@ -208,6 +208,7 @@ Each entry has a `check:` field:
 - observed: the success answer carries no document or tracking id; the document is found later in
   Track & Trace by the request's own references.
 - SDK handling: the receipt is built from the request: `consignmentId`, the header's
-  `sTT.externalDocId` and the attachment digests. Any 2xx answer counts as accepted.
+  `sTT.externalDocId` and the attachment digests. Only 201 counts as accepted; any other 2xx
+  is `upstream` with outcome `unknown`, since the API's handling of it is not documented.
 - tests: test/integration/send.test.ts
 - check: none

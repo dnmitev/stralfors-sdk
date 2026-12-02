@@ -41,7 +41,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsup && node -e \"for (const n of ['index', 'helpers']) require('node:fs').renameSync('dist/' + n + '.d.ts', 'dist/' + n + '.d.mts')\"",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsup && node -e \"for (const n of ['index', 'helpers']) require('node:fs').renameSync('dist/' + n + '.d.ts', 'dist/' + n + '.d.mts')\"",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run --project unit --project integration",

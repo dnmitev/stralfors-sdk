@@ -82,6 +82,8 @@ export function mapHttpError(res: RawResponse, ctx: { operation: string; actionI
       if (json === undefined) return new StralforsError('route_not_found', base);
       return new StralforsError('agreement_not_found', { ...base, actionId: ctx.actionId });
     case 409:
+      // D-OMNI-DUPLICATE-WINDOW: the (consignment id, agreement id) pair was used within the window;
+      // its message embeds both ids, so it stays in the non-enumerable raw body only
       return new StralforsError('conflict', base);
     case 429: {
       return new StralforsError('rate_limited', { ...base, retryAfterMs: retryAfterMs(String([res.headers['retry-after']].flat()[0])) });

@@ -878,6 +878,7 @@ export interface Quantity {
 
 // @public
 export interface RequestEvent {
+    attachments?: AttachmentDigest[];
     // (undocumented)
     durationMs: number;
     // (undocumented)

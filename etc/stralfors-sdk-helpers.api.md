@@ -9,14 +9,14 @@ export const formatTimestamp: (d: Date) => string;
 
 // @public
 export function pdfAttachment(bytes: Uint8Array, filename: string): {
-    object: {
-        filename: string;
-        mimeCode: 'application/pdf';
-        value: string;
-    };
+    object: EmbeddedDocumentBinaryObject;
     sha256: string;
     size: number;
 };
+
+// Warnings were encountered during analysis:
+//
+// dist/helpers.d.mts:16:5 - (ae-forgotten-export) The symbol "EmbeddedDocumentBinaryObject" needs to be exported by the entry point helpers.d.mts
 
 // (No @packageDocumentation comment for this package)
 

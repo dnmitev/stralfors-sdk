@@ -190,8 +190,8 @@ to violations; no planted id leaks.
 - [X] T064 [P] [US3] Implement attachment digesting (SHA-256 and decoded size of every embeddedDocumentBinaryObject.value) in src/omni/attachments.ts, per data-model.md AttachmentDigest and research R19
 - [X] T065 [US3] Implement `send` (no replay, body-sent tracking for outcome, receipt, `maxRequestBytes`, `test` flag path) in src/omni/documents.ts (depends on T064), per data-model.md SendReceipt and contracts/errors.md "Send outcome"; apply the same `maxRequestBytes` check in `validate` (FR-042, phase-04 audit)
 - [X] T066 [P] [US3] Add drift entries D-OMNI-DUPLICATE-WINDOW (35/7 days, test-flag sends included), D-OMNI-PROD-TEST-FLAG-REAL, D-OMNI-SEND-NO-ID to docs/drift.md
-- [ ] T066a [US3] Accept only 201 as a send receipt (FR-009) and fix D-OMNI-SEND-NO-ID; add `attachments` to send RequestEvents; cite D-OMNI-DUPLICATE-WINDOW in src/errors/map.ts
-- [ ] T066b Build: emit one declaration bundle per entry point (or allow and name the shared chunk) so helpers can import public types; then make `pdfAttachment` return the contract's `EmbeddedDocumentBinaryObject` type (contracts/public-api.md); must land before phase 06 helpers
+- [X] T066a [US3] Accept only 201 as a send receipt (FR-009) and fix D-OMNI-SEND-NO-ID; add `attachments` to send RequestEvents; cite D-OMNI-DUPLICATE-WINDOW in src/errors/map.ts
+- [X] T066b Build: emit one declaration bundle per entry point (or allow and name the shared chunk) so helpers can import public types; then make `pdfAttachment` return the contract's `EmbeddedDocumentBinaryObject` type (contracts/public-api.md); must land before phase 06 helpers
 
 ### Audit and records
 

@@ -2,6 +2,7 @@
 import { BASE_URLS } from './constants.js';
 import type { Credentials } from './credentials.js';
 import { StralforsError, type StralforsErrorKind } from './errors/error.js';
+import type { AttachmentDigest } from './types/omni.js';
 
 /** Options of `createClient`. */
 export interface ClientOptions {
@@ -39,6 +40,8 @@ export interface RequestEvent {
   errorKind?: StralforsErrorKind;
   /** a 401 was answered with a fresh token and one repeat */
   retried: boolean;
+  /** send only: digests of the attachments, as on the receipt or error */
+  attachments?: AttachmentDigest[];
 }
 
 /** Options with defaults applied. */
