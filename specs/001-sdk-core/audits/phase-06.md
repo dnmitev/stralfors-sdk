@@ -55,3 +55,14 @@ findings:
 - test/unit/local-check.test.ts:66: info. Real wall-clock bound; accepted. owner: test-writer (none).
 
 deductions: -5 TypeCode exposure depends on a Required rule on Letter.TypeCode existing in real trees (unverified, but reproducible on the SDK's own shape); -5 dependency-child semantics not verified against live API; -3 nullability of real rules responses not observed, only contract; -2 60 mutation survivors sampled, not all reviewed.
+
+## Disputes
+
+- 2026-12-02, test/unit/local-check-details.test.ts:169 (decimal list, `''` -> finding) and :183
+  (numeric list, `['']` -> finding). Ruling: AGREE. Remove `''` from both lists, change nothing
+  else. Reason: af77ff7 (contracts/public-api.md localCheck notes) decides that `''` counts as
+  absent for every kind except Required, which follows this audit's low finding: the server's
+  handling of `''` is unrecorded, so a finding is not certain (Constitution IV). Both assertions
+  pin the opposite. 818fcda already pins `''` -> no finding for NumericExpected and DecimalExpected
+  (test/unit/local-check-audit.test.ts:73-83) and keeps Required on `''` as a finding, so nothing
+  is lost and no other assertion is weakened. owner: test-writer.
