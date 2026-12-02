@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { inspect } from 'node:util';
 import { MockAgent } from 'undici';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTokenSource } from '../../src/transport/token.ts';
@@ -23,7 +24,7 @@ const tokenEndpoint = (reply: () => { statusCode: number; data: unknown }, opts:
     .reply((o) => {
       seen.push({ headers: Object.fromEntries(Object.entries(o.headers as Record<string, string>).map(([k, v]) => [k.toLowerCase(), v])), body: String(o.body) });
       const r = reply();
-      return { statusCode: r.statusCode, data: JSON.stringify(r.data), responseOptions: { headers: { 'content-type': 'application/json' } } };
+      return { statusCode: r.statusCode, data: typeof r.data === 'string' ? r.data : JSON.stringify(r.data), responseOptions: { headers: { 'content-type': 'application/json' } } };
     });
   if (opts.delayMs) scope.delay(opts.delayMs);
   scope.times(opts.times ?? 1);
@@ -59,12 +60,12 @@ describe('token source', () => {
     expect(new URLSearchParams(seen[0]!.body).get('grant_type')).toBe('client_credentials');
   });
 
-  it('FR-003: scope claim as array -> scopes', async () => {
+  it('FR-003 D-TOKEN-SCOPES: scope claim as array -> scopes', async () => {
     tokenEndpoint(jwtReply({ scope: ['apiomni.read', 'apiomni.write'] }));
     expect((await source().get()).scopes).toEqual(['apiomni.read', 'apiomni.write']);
   });
 
-  it('FR-003: scope claim as space-separated string -> scopes', async () => {
+  it('FR-003 D-TOKEN-SCOPES: scope claim as space-separated string -> scopes', async () => {
     tokenEndpoint(jwtReply({ scope: 'apiomni.read  channellookup.read' }));
     expect((await source().get()).scopes).toEqual(['apiomni.read', 'channellookup.read']);
   });
@@ -75,7 +76,7 @@ describe('token source', () => {
     expect((await source().get()).expiresAt).toBe(exp * 1000);
   });
 
-  it('FR-003: opaque token -> no scopes, expiresAt from expires_in', async () => {
+  it('FR-003 D-TOKEN-SCOPES: opaque token -> no scopes, expiresAt from expires_in', async () => {
     tokenEndpoint(() => ({ statusCode: 200, data: { access_token: `opaque-${randomUUID()}`, token_type: 'Bearer', expires_in: 900 } }));
     const t = await source().get();
     expect({ scopes: t.scopes, expiresAt: t.expiresAt }).toEqual({ scopes: [], expiresAt: T0 + 900_000 });
@@ -158,5 +159,69 @@ describe('token source', () => {
     const tokens = await Promise.all(Array.from({ length: 20 }, () => s.get()));
     expect(new Set(tokens).size).toBe(1);
     expect(seen).toHaveLength(1);
+  });
+
+  it('FR-028: token body that is not JSON -> schema', async () => {
+    tokenEndpoint(() => ({ statusCode: 200, data: 'not json {' }));
+    const e = narrow(await source().get().catch((x: unknown) => x), 'schema');
+    expect(e.operation).toBe('token');
+  });
+
+  it('FR-028: token body without access_token and expires_in -> schema naming both paths', async () => {
+    tokenEndpoint(() => ({ statusCode: 200, data: { token_type: 'Bearer' } }));
+    const e = narrow(await source().get().catch((x: unknown) => x), 'schema');
+    expect([...e.paths].toSorted()).toEqual(['access_token', 'expires_in']);
+  });
+
+  it('FR-028: empty access_token -> schema', async () => {
+    tokenEndpoint(() => ({ statusCode: 200, data: { access_token: '', token_type: 'Bearer', expires_in: 3600 } }));
+    expect(narrow(await source().get().catch((x: unknown) => x), 'schema').paths).toEqual(['access_token']);
+  });
+
+  it('FR-024: token endpoint 500 -> upstream (retryable)', async () => {
+    tokenEndpoint(() => ({ statusCode: 500, data: { message: 'boom' } }));
+    const e = narrow(await source().get().catch((x: unknown) => x), 'upstream');
+    expect({ status: e.status, retryable: e.retryable }).toEqual({ status: 500, retryable: true });
+  });
+
+  it.each([
+    [401, 'auth'],
+    [500, 'upstream'],
+  ] as const)('FR-025: token endpoint %i error carries operation token', async (statusCode, kind) => {
+    tokenEndpoint(() => ({ statusCode, data: {} }));
+    expect(narrow(await source().get().catch((x: unknown) => x), kind).operation).toBe('token');
+  });
+
+  it.each([
+    ['equal to now', 0],
+    ['before now', -10],
+  ])('FR-002: exp %s -> expiresAt from expires_in', async (_label, offset) => {
+    tokenEndpoint(jwtReply({ scope: 'a', exp: T0 / 1000 + offset }, 900));
+    expect((await source().get()).expiresAt).toBe(T0 + 900_000);
+  });
+
+  it('FR-002: get exactly at the refresh boundary fetches a new token', async () => {
+    const seen = tokenEndpoint(jwtReply({ scope: 'a', exp: T0 / 1000 + 3600 }), { times: 2 });
+    const s = source();
+    const a = await s.get();
+    vi.setSystemTime(T0 + 3_540_000);
+    expect(await s.get()).not.toBe(a);
+    expect(seen).toHaveLength(2);
+  });
+
+  it('FR-026: already-aborted signal -> cancelled without a token request', async () => {
+    const seen = tokenEndpoint(jwtReply({ scope: 'a' }));
+    const e = narrow(await source().get(AbortSignal.abort()).catch((x: unknown) => x), 'cancelled');
+    expect(e.operation).toBe('token');
+    expect(seen).toHaveLength(0);
+  });
+
+  it('SC-004: token text is absent from JSON, spread and inspect', async () => {
+    const access = fakeJwt({ scope: 'a', jti: randomUUID() });
+    tokenEndpoint(() => ({ statusCode: 200, data: { access_token: access, token_type: 'Bearer', expires_in: 3600 } }));
+    const t = await source().get();
+    expect(t.bearer()).toBe(access);
+    const text = JSON.stringify(t) + JSON.stringify({ ...t }) + inspect(t, { showHidden: true, depth: 10 }) + String(t);
+    expect(text).not.toContain(access);
   });
 });

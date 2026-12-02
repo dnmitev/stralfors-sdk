@@ -231,4 +231,25 @@ describe('request pipeline', () => {
     const e = narrow(await fail(transport().request({ ...apiInfo, schema })), 'schema');
     expect(e.message + JSON.stringify(e) + inspect(e, { depth: 10 }) + JSON.stringify({ ...e })).not.toContain(planted);
   });
+
+  it('FR-026: caller abort while the request is in flight -> cancelled', async () => {
+    server = await startServer(pki);
+    const ac = new AbortController();
+    server.route(`GET ${API_INFO}`, () => ac.abort()); // aborts once the request arrived, never answers
+    const e = narrow(await fail(transport().request(apiInfo, { signal: ac.signal })), 'cancelled');
+    expect(e.retryable).toBe(false);
+  });
+
+  const circular: Record<string, unknown> = {};
+  circular['self'] = circular;
+  it.each([
+    ['BigInt', { document: { amount: 1n } }],
+    ['circular', { document: circular }],
+  ])('FR-025: send body that cannot be serialised (%s) -> request_invalid, not_sent, nothing sent', async (_label, body) => {
+    server = await startServer(pki);
+    server.route(`POST ${SEND}`, (_q, res) => json(res, 200, {}));
+    const e = narrow(await fail(transport().request({ ...send, body })), 'request_invalid');
+    expect({ retryable: e.retryable, outcome: e.outcome }).toEqual({ retryable: false, outcome: 'not_sent' });
+    expect(server.requests).toHaveLength(0);
+  });
 });

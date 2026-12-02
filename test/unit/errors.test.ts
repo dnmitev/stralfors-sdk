@@ -93,4 +93,16 @@ describe('StralforsError', () => {
     expect(isStralforsError({ kind: 'timeout', message: 'x', retryable: true })).toBe(false);
     expect(isStralforsError(null)).toBe(false);
   });
+
+  it('FR-024: name is StralforsError', () => {
+    expect(new StralforsError('timeout', { operation: 'omni.apiInfo' }).name).toBe('StralforsError');
+  });
+
+  it('FR-025: an undefined safe field is absent from Object.keys and JSON', () => {
+    const e = new StralforsError('upstream', { operation: 'omni.apiInfo', status: undefined, traceId: undefined });
+    expect(Object.keys(e)).not.toContain('status');
+    expect(Object.keys(e)).not.toContain('traceId');
+    const out = JSON.parse(JSON.stringify(e)) as Record<string, unknown>;
+    expect('status' in out || 'traceId' in out).toBe(false);
+  });
 });

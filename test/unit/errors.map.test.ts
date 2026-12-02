@@ -116,4 +116,46 @@ describe('mapHttpError', () => {
     const e = mapHttpError(res(429, {}), ctx);
     expect(narrow(e, 'rate_limited').retryAfterMs).toBeUndefined();
   });
+
+  it('FR-024: 400 with a JSON array body -> bad_request without fields', () => {
+    const e = mapHttpError(res(400, [{ param: '#1:a', value: 'Required' }]), ctx);
+    expect(narrow(e, 'bad_request').fields).toEqual([]);
+  });
+
+  it('D-OMNI-FAULT-PARAMS: faults that is not an array -> bad_request', () => {
+    const e = mapHttpError(res(400, { compositeFault: { faults: 'x' } }), ctx);
+    expect(e.kind).toBe('bad_request');
+  });
+
+  it('D-OMNI-FAULT-PARAMS: non-object faults and paramValues entries are tolerated', () => {
+    const e = mapHttpError(res(400, { compositeFault: { faults: [null, 1, 'x', { paramValues: 'x' }, { paramValues: [null, 5, {}] }] } }), ctx);
+    expect(narrow(e, 'validation_failed').violations).toEqual([
+      { path: '', criteria: [] },
+      { path: '', criteria: [] },
+      { path: '', criteria: [] },
+    ]);
+  });
+
+  it('D-OMNI-FAULT-PARAMS: missing value -> no criteria; missing param -> empty path', () => {
+    const e = mapHttpError(res(400, { compositeFault: { faults: [{ paramValues: [{ param: '#5:a.b' }, { value: 'Required' }] }] } }), ctx);
+    expect(narrow(e, 'validation_failed').violations).toEqual([
+      { ruleId: '5', path: 'a.b', criteria: [] },
+      { path: '', criteria: ['Required'] },
+    ]);
+  });
+
+  it.each(['x#5:a.b', '#5', '5:a.b', '#a:b'])('D-OMNI-FAULT-PARAMS: param %s not in #id[:tag]:path form -> whole param is the path', (param) => {
+    const e = mapHttpError(compositeFault([{ param, value: 'Required' }]), ctx);
+    expect(narrow(e, 'validation_failed').violations).toEqual([{ path: param, criteria: ['Required'] }]);
+  });
+
+  it('D-OMNI-PROBLEM-DETAILS: $. is stripped only as a prefix', () => {
+    const e = mapHttpError(res(400, { title: 'x', status: 400, errors: { 'a.$.b': ['x'], $xa: ['x'], '$.c': ['x'] } }), ctx);
+    expect(narrow(e, 'bad_request').fields).toEqual(['a.$.b', '$xa', 'c']);
+  });
+
+  it.each(['1.5', '2x'])('FR-025: 429 with Retry-After %s -> retryAfterMs undefined', (value) => {
+    const e = mapHttpError(res(429, {}, { ...JSON_CT, 'retry-after': value }), ctx);
+    expect(narrow(e, 'rate_limited').retryAfterMs).toBeUndefined();
+  });
 });
