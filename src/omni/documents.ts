@@ -104,9 +104,8 @@ export function omniDocuments<D, T>(
         const externalDocId = (document as { documentHeader?: DocumentHeader }).documentHeader?.sTT?.externalDocId;
         return { status: 'accepted', consignmentId, ...(externalDocId === undefined ? {} : { externalDocId }), attachments };
       } catch (e) {
-        // anything not from the transport failed before the request: nothing was sent
-        const err = isStralforsError(e) ? e : new StralforsError('request_invalid', { operation, fields: [] });
-        throw Object.assign(err, { outcome: err.outcome ?? 'not_sent', attachments });
+        // local checks set no outcome: they fail before anything is sent
+        throw isStralforsError(e) ? Object.assign(e, { outcome: e.outcome ?? 'not_sent', attachments }) : e;
       }
     },
   };

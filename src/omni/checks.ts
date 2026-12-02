@@ -15,13 +15,16 @@ const DATE_KEYS = new Set([
 
 const matches = (re: RegExp, v: unknown) => typeof v === 'string' && re.test(v);
 
-/** Collects the paths of malformed date fields under `v`. */
-function dates(v: unknown, path: string, bad: string[]): void {
-  for (const [k, x] of Object.entries(typeof v === 'object' && v !== null ? v : {})) {
+/** Collects the paths of malformed date fields under `v`; a cycle is not followed (the transport refuses it). */
+function dates(v: unknown, path: string, bad: string[], ancestors = new WeakSet<object>()): void {
+  if (typeof v !== 'object' || v === null || ancestors.has(v)) return;
+  ancestors.add(v);
+  for (const [k, x] of Object.entries(v)) {
     const p = `${path}.${k}`;
-    if (!DATE_KEYS.has(k)) dates(x, p, bad);
+    if (!DATE_KEYS.has(k)) dates(x, p, bad, ancestors);
     else if (x !== undefined && !matches(DATE, x)) bad.push(p);
   }
+  ancestors.delete(v);
 }
 
 /** Throws `request_invalid` naming every failing field of a validate or send request. */
