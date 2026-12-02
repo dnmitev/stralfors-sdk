@@ -5,7 +5,231 @@
 ```ts
 
 // @public
+export const API_LIFECYCLE_STATES: readonly ["active", "deprecated", "retired"];
+
+// @public
+export const BASE_URLS: {
+    readonly test: string;
+    readonly prod: string;
+};
+
+// @public
+export interface CallOptions {
+    // (undocumented)
+    maxBodyBytes?: number;
+    // (undocumented)
+    signal?: AbortSignal;
+    // (undocumented)
+    timeoutMs?: number;
+}
+
+// @public
+export interface ClientOptions {
+    baseUrl?: string;
+    ca?: string | Uint8Array;
+    // (undocumented)
+    credentials: Credentials;
+    environment: 'test' | 'prod';
+    maxBodyBytes?: number;
+    maxRequestBytes?: number;
+    onEvent?: (event: RequestEvent) => void;
+    timeoutMs?: number;
+}
+
+// @public
+export interface Credentials {
+    cert: PemSource;
+    // (undocumented)
+    clientId: string;
+    // (undocumented)
+    clientSecret: string;
+    key: PemSource;
+    passphrase?: string;
+}
+
+// @public
+export const ENDPOINTS: Readonly<{
+    readonly token: "/v1/oidc/token";
+    readonly omni: {
+        readonly apiInfo: "/rest/outputmanagement/apiomni/v2/apiinfo";
+        readonly invoices: {
+            readonly templates: "/rest/outputmanagement/apiomni/v2/invoices/templates";
+            readonly channels: "/rest/outputmanagement/apiomni/v2/invoices/channels";
+            readonly rules: "/rest/outputmanagement/apiomni/v2/invoices/rules";
+            readonly example: "/rest/outputmanagement/apiomni/v2/invoices/document";
+            readonly validate: "/rest/outputmanagement/apiomni/v2/invoices/validate";
+            readonly send: "/rest/outputmanagement/apiomni/v2/invoices/{test}";
+        };
+        readonly letters: {
+            readonly layouts: "/rest/outputmanagement/apiomni/v2/letters/layouts";
+            readonly channels: "/rest/outputmanagement/apiomni/v2/letters/channels";
+            readonly rules: "/rest/outputmanagement/apiomni/v2/letters/rules";
+            readonly example: "/rest/outputmanagement/apiomni/v2/letters/document";
+            readonly validate: "/rest/outputmanagement/apiomni/v2/letters/validate";
+            readonly send: "/rest/outputmanagement/apiomni/v2/letters/{test}";
+        };
+    };
+    readonly lookup: {
+        readonly start: "/rest/outputmanagement/channellookup/v1/lookup";
+        readonly read: "/rest/outputmanagement/channellookup/v1/lookup/{correlationId}";
+        readonly startExtended: "/rest/outputmanagement/channellookup/v1/extendedlookup";
+        readonly readExtended: "/rest/outputmanagement/channellookup/v1/extendedlookup/{correlationId}";
+    };
+    readonly tracking: {
+        readonly search: "/rest/outputmanagement/tracktrace/v1/document/documents";
+        readonly history: "/rest/outputmanagement/tracktrace/v1/document/{documentId}/documentinfohistory";
+    };
+}>;
+
+// @public
+export const ERROR_KINDS: readonly StralforsErrorKind[];
+
+// @public
+export const INVOICE_TYPE_CODES: readonly ["71", "80", "81", "82", "83", "84", "102", "218", "219", "331", "380", "381", "382", "383", "386", "388"];
+
+// @public
+export function isStralforsError(e: unknown): e is StralforsError;
+
+// @public
+export const LOOKUP_CHANNELS: readonly ["Kivra", "Billo", "eInvoiceB2C", "eInvoiceB2B"];
+
+// @public
+export type LookupChannel = (typeof LOOKUP_CHANNELS)[number];
+
+// @public
+export const OMNI_CHANNELS: readonly ["Print", "MinaMeddelanden", "Kivra", "Custom", "PFP", "eArchive", "eInvoice", "eBrev", "eBrevWeMail", "eMail", "eBoks", "SMS", "DynCom", "EDI", "WeMailNO", "Digipost", "Vipps", "MobileInvoice", "MobilePay", "MobilePayID", "ValidationErrors", "Avy", "WPS", "PhysicalMail", "PaymentService", "AvtaleGiro"];
+
+// @public
+export type OmniChannelName = (typeof OMNI_CHANNELS)[number];
+
+// @public
+export const PAYMENT_MEANS_CODES: readonly ["2", "3", "30", "31", "49", "59"];
+
+// @public
+export type PemSource = {
+    path: string;
+} | string | Uint8Array;
+
+// @public
+export const POSTAL_CLASSES: readonly ["A", "B", "Q"];
+
+// @public
+export interface RequestEvent {
+    // (undocumented)
+    durationMs: number;
+    // (undocumented)
+    errorKind?: StralforsErrorKind;
+    // (undocumented)
+    method: string;
+    // (undocumented)
+    operation: string;
+    retried: boolean;
+    status?: number;
+}
+
+// @public
+export const SCHEME_IDS: Readonly<{
+    readonly account: readonly ["BBAN", "IBAN", "Domestic account"];
+    readonly financialInstitution: readonly ["BIC"];
+    readonly documentReference: readonly ["ANP", "VN", "ACD", "IT", "AVE", "AVP"];
+}>;
+
+// @public
+export type StralforsError<K extends StralforsErrorKind = StralforsErrorKind> = K extends keyof StralforsErrorDetails ? StralforsErrorBase<K> & StralforsErrorDetails[K] : StralforsErrorBase<K>;
+
+// @public (undocumented)
+export const StralforsError: StralforsErrorConstructor;
+
+// @public
+export interface StralforsErrorBase<K extends StralforsErrorKind = StralforsErrorKind> extends Error {
+    readonly detail?: string;
+    // (undocumented)
+    readonly kind: K;
+    // (undocumented)
+    readonly name: 'StralforsError';
+    readonly operation: string;
+    readonly outcome?: 'not_sent' | 'unknown' | undefined;
+    readonly rawBody?: string;
+    readonly retryable: boolean;
+    readonly status?: number | undefined;
+    readonly traceId?: string | undefined;
+}
+
+// @public
+export interface StralforsErrorConstructor {
+    // (undocumented)
+    new <K extends StralforsErrorKind>(kind: K, init: StralforsErrorInit<K>): StralforsError<K>;
+    // (undocumented)
+    readonly prototype: StralforsError;
+}
+
+// @public
+export interface StralforsErrorDetails {
+    // (undocumented)
+    agreement_not_found: {
+        readonly actionId?: string | undefined;
+    };
+    // (undocumented)
+    bad_request: {
+        readonly fields: readonly string[];
+        readonly errors?: Readonly<Record<string, unknown>>;
+    };
+    // (undocumented)
+    config: {
+        readonly field?: string;
+    };
+    // (undocumented)
+    rate_limited: {
+        readonly retryAfterMs?: number | undefined;
+    };
+    // (undocumented)
+    request_invalid: {
+        readonly fields: readonly string[];
+    };
+    // (undocumented)
+    schema: {
+        readonly paths: readonly string[];
+    };
+    // (undocumented)
+    validation_failed: {
+        readonly violations: readonly Violation[];
+        readonly faults?: readonly unknown[];
+    };
+}
+
+// @public
+export type StralforsErrorInit<K extends StralforsErrorKind = StralforsErrorKind> = {
+    operation: string;
+    status?: number | undefined;
+    traceId?: string | undefined;
+    outcome?: 'not_sent' | 'unknown' | undefined;
+    faults?: readonly unknown[];
+    errors?: Readonly<Record<string, unknown>>;
+    detail?: string;
+    actionId?: string | undefined;
+    rawBody?: string;
+} & (K extends keyof StralforsErrorDetails ? Omit<StralforsErrorDetails[K], 'faults' | 'errors' | 'actionId'> : unknown);
+
+// @public
+export type StralforsErrorKind = 'config' | 'tls' | 'auth' | 'forbidden' | 'agreement_not_found' | 'route_not_found' | 'bad_request' | 'validation_failed' | 'conflict' | 'rate_limited' | 'upstream' | 'timeout' | 'too_large' | 'schema' | 'token_format' | 'request_invalid' | 'not_dry_run' | 'cancelled';
+
+// @public
+export const TEMPLATE_STANDARD_IDS: readonly [0, 2, 3];
+
+// @public
+export const TRACKING_STATUSES: readonly ["Registered", "RegisteredInFile", "Processing", "Test", "PrintFileCreated", "ProductionFileCreated", "Delivered", "VerifiedDelivered", "Opened", "PaymentRegistered", "PaymentRejected", "PaymentLinkOpened", "PaymentCancelled", "PaymentOpened", "ApprovedForPayment", "Paid", "FeedbackReceived", "Rejected", "Cancelled", "Deleted", "Error", "FileEmpty", "ValidationFailed"];
+
+// @public
 export const VERSION: string;
+
+// @public
+export interface Violation {
+    criteria: string[];
+    path: string;
+    ruleId?: string | undefined;
+    serverFault?: true | undefined;
+    tag?: string | undefined;
+}
 
 // (No @packageDocumentation comment for this package)
 

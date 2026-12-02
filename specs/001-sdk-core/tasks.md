@@ -86,16 +86,16 @@ request pipeline that every story uses.
 
 ### Implementation (implementer)
 
-- [ ] T029 [P] Implement StralforsError, kinds, brand and `isStralforsError` in src/errors/error.ts, per contracts/errors.md and research R9
-- [ ] T030 Implement HTTP response → error mapping in src/errors/map.ts (depends on T029), per contracts/errors.md
-- [ ] T031 [P] Implement constants (BASE_URLS, ENDPOINTS, OMNI_CHANNELS, LOOKUP_CHANNELS, INVOICE_TYPE_CODES, PAYMENT_MEANS_CODES, SCHEME_IDS, POSTAL_CLASSES, TEMPLATE_STANDARD_IDS, TRACKING_STATUSES, API_LIFECYCLE_STATES, ERROR_KINDS) in src/constants.ts, per contracts/public-api.md and FR-035/FR-037
-- [ ] T032 [P] Implement ClientOptions, CallOptions and RequestEvent types and option validation in src/config.ts, per data-model.md ClientOptions.environment, ClientOptions.baseUrl, ClientOptions.timeoutMs, ClientOptions.maxBodyBytes, ClientOptions.maxRequestBytes, ClientOptions.onEvent
-- [ ] T033 [P] Implement credential loading and validation in src/credentials.ts, per data-model.md Credentials.clientId, Credentials.clientSecret, Credentials.cert, Credentials.key, Credentials.passphrase and research R3
-- [ ] T034 Implement the undici mTLS agent in src/transport/agent.ts (depends on T033), per research R1
-- [ ] T035 Implement the token source in src/transport/token.ts (depends on T034), per data-model.md Token.scopes, Token.expiresAt and research R4
-- [ ] T036 Implement the request pipeline in src/transport/request.ts (timeout via `AbortSignal.any`, streaming size limit, replay table from contracts/public-api.md, reset classification, `onEvent`, JSON-string unwrapping) (depends on T030, T035), per research R1, R2, R5
-- [ ] T037 [P] Create docs/drift.md with entries D-TOKEN-BASIC, D-TOKEN-GRANT-IGNORED, D-TOKEN-SCOPES, D-TLS-RESET, D-ROUTE-404, D-OMNI-FAULT-PARAMS, D-OMNI-PROBLEM-DETAILS, D-OMNI-DOUBLE-ENCODED (generic facts only), per FR-040 and research R13. Each entry has a `check:` field (`automatic` | `rule-tree` | `mapping` | `none`) so tests can enumerate the automatic ones (SC-002)
-- [ ] T038 Export errors, constants and types from src/index.ts; run gates; update etc/*.api.md
+- [X] T029 [P] Implement StralforsError, kinds, brand and `isStralforsError` in src/errors/error.ts, per contracts/errors.md and research R9
+- [X] T030 Implement HTTP response → error mapping in src/errors/map.ts (depends on T029), per contracts/errors.md
+- [X] T031 [P] Implement constants (BASE_URLS, ENDPOINTS, OMNI_CHANNELS, LOOKUP_CHANNELS, INVOICE_TYPE_CODES, PAYMENT_MEANS_CODES, SCHEME_IDS, POSTAL_CLASSES, TEMPLATE_STANDARD_IDS, TRACKING_STATUSES, API_LIFECYCLE_STATES, ERROR_KINDS) in src/constants.ts, per contracts/public-api.md and FR-035/FR-037
+- [X] T032 [P] Implement ClientOptions, CallOptions and RequestEvent types and option validation in src/config.ts, per data-model.md ClientOptions.environment, ClientOptions.baseUrl, ClientOptions.timeoutMs, ClientOptions.maxBodyBytes, ClientOptions.maxRequestBytes, ClientOptions.onEvent
+- [X] T033 [P] Implement credential loading and validation in src/credentials.ts, per data-model.md Credentials.clientId, Credentials.clientSecret, Credentials.cert, Credentials.key, Credentials.passphrase and research R3
+- [X] T034 Implement the undici mTLS agent in src/transport/agent.ts (depends on T033), per research R1
+- [X] T035 Implement the token source in src/transport/token.ts (depends on T034), per data-model.md Token.scopes, Token.expiresAt and research R4
+- [X] T036 Implement the request pipeline in src/transport/request.ts (timeout via `AbortSignal.any`, streaming size limit, replay table from contracts/public-api.md, reset classification, `onEvent`, JSON-string unwrapping) (depends on T030, T035), per research R1, R2, R5
+- [X] T037 [P] Create docs/drift.md with entries D-TOKEN-BASIC, D-TOKEN-GRANT-IGNORED, D-TOKEN-SCOPES, D-TLS-RESET, D-ROUTE-404, D-OMNI-FAULT-PARAMS, D-OMNI-PROBLEM-DETAILS, D-OMNI-DOUBLE-ENCODED (generic facts only), per FR-040 and research R13. Each entry has a `check:` field (`automatic` | `rule-tree` | `mapping` | `none`) so tests can enumerate the automatic ones (SC-002)
+- [X] T038 Export errors, constants and types from src/index.ts; run gates; update etc/*.api.md
 
 ### Audit and records
 
