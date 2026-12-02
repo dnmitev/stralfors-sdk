@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+CLAUDE.local.md
+.claude/settings.local.json
+# Vendor OpenAPI specs are licensed "Proprietary": fetch at build time, never commit.
+specs-vendor/
+
+# Archify working folders (final diagrams live in docs/diagrams/)
+.archify/
