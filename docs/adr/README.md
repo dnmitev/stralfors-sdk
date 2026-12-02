@@ -29,3 +29,7 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0022](0022-no-document-storage-digests-on-receipt.md) | No document storage; digests on receipt | Accepted | 2026-12-02 |
 | [0023](0023-role-separated-phase-delivery.md) | Role-separated phase delivery with independent audit | Accepted | 2026-12-02 |
 | [0024](0024-release-changesets-trusted-publishing.md) | Semver releases with Changesets and trusted publishing | Accepted | 2026-12-02 |
+| [0025](0025-serialise-body-before-token.md) | Serialise the request body before fetching a token | Accepted | 2026-12-02 |
+| [0026](0026-replay-allow-list.md) | 401 replay keyed by method and operation, failing closed | Accepted | 2026-12-02 |
+| [0027](0027-json-detected-by-parsing.md) | Detect JSON by parsing the body, not by content type | Accepted | 2026-12-02 |
+| [0028](0028-strict-retry-after.md) | Strict Retry-After parsing | Accepted | 2026-12-02 |

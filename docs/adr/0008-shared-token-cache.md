@@ -16,4 +16,11 @@ never replayed after a 401 (ADR 0012).
 
 Alternatives: Fetch per call: slow and hammers the endpoint.
 
-Links: research R4; FR-002, FR-003, SC-006; contracts/public-api.md (401 replay table).
+Implemented (phase 02): `src/transport/token.ts`. The token text sits in a `#private` field of a
+`Token` object and leaves only through `bearer()`, so spread, JSON and `util.inspect` never show it.
+Expiry comes from the `exp` claim, or from `expires_in` when `exp` is missing or already past
+(clock skew). Token endpoint 400/401/403 is `auth`; other statuses map as API errors; a malformed
+body is `schema`. The token wait counts against the call's timeout; a waiter cut off by that
+timeout reports `timeout`, by the caller's signal `cancelled`. Replay rules: ADR 0026.
+
+Links: research R4; FR-002, FR-003, SC-006; contracts/public-api.md (401 replay table); diagrams/token-lifecycle.md; commits a3510f6, 2cbf3b8.

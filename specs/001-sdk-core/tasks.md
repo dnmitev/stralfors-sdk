@@ -100,7 +100,7 @@ request pipeline that every story uses.
 ### Audit and records
 
 - [X] T039 Phase-auditor: audit phase-02 into specs/001-sdk-core/audits/phase-02.md (include mutation run on src/errors and src/transport/token.ts)
-- [ ] T040 ADR-writer: record error model, transport and token decisions; add token-lifecycle and error-kind diagrams in docs/diagrams/
+- [X] T040 ADR-writer: record error model, transport and token decisions; add token-lifecycle and error-kind diagrams in docs/diagrams/
 
 **Checkpoint**: foundation ready; user stories may start (US1 first as MVP).
 

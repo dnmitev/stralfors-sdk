@@ -14,4 +14,8 @@ client is running is reported as `upstream` until the pool reconnects.
 
 Alternatives: Always `tls`: misreports keep-alive races. Never `tls`: hides bad certificates.
 
-Links: research R2; contracts/errors.md; drift D-TLS-RESET.
+Implemented (phase 02): `src/transport/agent.ts`. "Proven" is tracked per agent in a `WeakSet`;
+`EPIPE` counts as a reset. The error code is read from the error or up to five `cause` levels.
+Known limit: a genuine network reset on the very first request is reported as `tls`.
+
+Links: research R2; contracts/errors.md; drift D-TLS-RESET; diagrams/error-kinds.md; commits a3510f6, 2cbf3b8.

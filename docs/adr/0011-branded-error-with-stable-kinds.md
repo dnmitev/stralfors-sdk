@@ -15,4 +15,9 @@ Consequences: Consumers branch on `kind`. Canary tests prove spread, `JSON.strin
 
 Alternatives: Subclass per kind with `instanceof`: breaks across builds. Plain objects: no stack.
 
-Links: research R9; constitution II, III, VI; contracts/errors.md; diagrams/architecture.md.
+Implemented (phase 02): `src/errors/error.ts`. One table fixes message and `retryable` per kind.
+The brand sits on the prototype; `name` is `StralforsError`. Raw fields (`faults`, `errors`,
+`detail`, `actionId`, `rawBody`) are defined non-enumerable; unset safe fields stay absent from
+`Object.keys`. `toJSON` and `inspect.custom` emit the safe-field list only.
+
+Links: research R9; constitution II, III, VI; contracts/errors.md; diagrams/architecture.md; diagrams/error-kinds.md; commits a3510f6, 2cbf3b8.

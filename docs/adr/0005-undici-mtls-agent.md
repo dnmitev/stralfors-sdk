@@ -15,4 +15,9 @@ Alternatives: Global `fetch`: still needs an undici agent for client certificate
 control over body limits. `node:https`: callback API, no pooling control. Third-party HTTP
 library: extra dependency (ADR 0002).
 
-Links: research R1; plan Project Structure (`src/transport/agent.ts`, `request.ts`).
+Implemented (phase 02): `src/transport/agent.ts`. An optional `ca` is added to Node's default
+root certificates, never a replacement, so a private CA cannot silently drop public trust.
+`rejectUnauthorized` is always true. One `exchange()` function carries every request, token
+included, and throws only `StralforsError`.
+
+Links: research R1; plan Project Structure (`src/transport/agent.ts`, `request.ts`); commits a3510f6, 2cbf3b8.

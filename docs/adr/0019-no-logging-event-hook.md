@@ -15,4 +15,7 @@ Consequences: Applications wire their own logging and metrics in a few lines.
 Alternatives: Bundled logger: dependency and leak risk. Own spans and metrics: OpenTelemetry
 dependency. Separate `-otel` package or a `diagnostics_channel` publisher: deferred until asked.
 
-Links: research R16; constitution II; contracts/public-api.md (Observability recipes).
+Implemented (phase 02): `src/transport/request.ts`. One event per call, after the 401 replay if
+any. An exception thrown by the hook is swallowed so it never changes the call's result.
+
+Links: research R16; constitution II; contracts/public-api.md (Observability recipes); commits a3510f6.
