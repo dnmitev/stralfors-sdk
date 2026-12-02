@@ -248,10 +248,10 @@ not configured; read returns pending then done; mapping gives per-candidate bool
 
 ### Tests (test-writer)
 
-- [ ] T081 [P] [US5] Write unit tests in test/unit/lookup-checks.test.ts for FR-018 and Story 5 #4, #8: data-model.md LookupRequest.channels, LookupRequest.candidates, ExtendedLookupRequest.candidates (referenceId unique, recipient present, known keys), LookupStarted.correlationId (UUID, any case, D-LOOKUP-ID-FORMAT); errors name top-level fields only
-- [ ] T082 [P] [US5] Write integration tests in test/integration/lookup.test.ts for Story 5 #1–#3, #5, #7, FR-017: plain read 404 → `{ state: 'pending' }` (D-LOOKUP-PENDING-404); extended read 400 "invalid lookup" → pending (D-LOOKUP-EXTENDED-PENDING-400); done results typed; candidates only in bodies (FR-020); starts replayed once on 401
-- [ ] T083 [P] [US5] Write unit tests in test/unit/lookup-map.test.ts and test/unit/wait.test.ts for Story 5 #1–#2, #6 and FR-019: matched-only → per-candidate booleans (spelling-insensitive), `not_configured` vs `error` without vendor text, failed channel not reported per candidate, missing reference ids; wait defaults 10 × 1 s with fake timers, abort, returns pending at the limit
-- [ ] T084 [P] [US5] Write type tests in test/types/lookup.test-d.ts: read results are a closed union of done and pending (FR-031)
+- [x] T081 [P] [US5] Write unit tests in test/unit/lookup-checks.test.ts for FR-018 and Story 5 #4, #8: data-model.md LookupRequest.channels, LookupRequest.candidates, ExtendedLookupRequest.candidates (referenceId unique, recipient present, known keys), LookupStarted.correlationId (UUID, any case, D-LOOKUP-ID-FORMAT); errors name top-level fields only
+- [x] T082 [P] [US5] Write integration tests in test/integration/lookup.test.ts for Story 5 #1–#3, #5, #7, FR-017: plain read 404 → `{ state: 'pending' }` (D-LOOKUP-PENDING-404); extended read 400 "invalid lookup" → pending (D-LOOKUP-EXTENDED-PENDING-400); done results typed; candidates only in bodies (FR-020); starts replayed once on 401
+- [x] T083 [P] [US5] Write unit tests in test/unit/lookup-map.test.ts and test/unit/wait.test.ts for Story 5 #1–#2, #6 and FR-019: matched-only → per-candidate booleans (spelling-insensitive), `not_configured` vs `error` without vendor text, failed channel not reported per candidate, missing reference ids; wait defaults 10 × 1 s with fake timers, abort, returns pending at the limit
+- [x] T084 [P] [US5] Write type tests in test/types/lookup.test-d.ts: read results are a closed union of done and pending (FR-031)
 
 ### Implementation (implementer)
 
