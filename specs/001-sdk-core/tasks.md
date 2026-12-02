@@ -182,7 +182,7 @@ to violations; no planted id leaks.
 - [X] T060 [P] [US3] Write tests in test/unit/request-size.test.ts for data-model.md ClientOptions.maxRequestBytes (FR-042): off by default; over the limit → `request_invalid` naming largest attachments, no request; the same limit applies to `validate` for invoices and letters (FR-042, phase-04 audit)
 - [X] T061 [P] [US3] Write type tests in test/types/send.test-d.ts: `send` returns `SendReceipt`; send errors expose `outcome` and `attachments` (FR-031)
 - [X] T062 [P] [US3] Write unit tests in test/unit/format.test.ts for FR-015 and FR-038: `formatTimestamp` gives `YYYY-MM-DDTHH:mm:ssZ` (literal Z, no ms); `pdfAttachment` returns object, sha256 and size, and its sha256 equals the receipt digest for the same bytes (Story 3 #7)
-- [ ] T062a [US3] Phase-05 audit gaps in test/integration/send.test.ts and test/integration/transport.test.ts: a 2xx send answer other than 201 is not a receipt (`upstream`, outcome `unknown`, FR-009); send `RequestEvent.attachments` equals the receipt digests (data-model.md RequestEvent, R19); one object referenced twice in the body; abort, timeout or token-endpoint failure during the token step gives `not_sent`; request.ts survivors
+- [X] T062a [US3] Phase-05 audit gaps in test/integration/send.test.ts and test/integration/transport.test.ts: a 2xx send answer other than 201 is not a receipt (`upstream`, outcome `unknown`, FR-009); send `RequestEvent.attachments` equals the receipt digests (data-model.md RequestEvent, R19); one object referenced twice in the body; abort, timeout or token-endpoint failure during the token step gives `not_sent`; request.ts survivors
 
 ### Implementation (implementer)
 

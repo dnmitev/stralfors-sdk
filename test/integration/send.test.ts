@@ -19,8 +19,9 @@ let pki: Pki;
 let server: TestServer;
 const open: StralforsClient[] = [];
 
-const client = () => {
+const client = (extra: Partial<Parameters<typeof createClient>[0]> = {}) => {
   const c = createClient({
+    ...extra,
     environment: 'test',
     baseUrl: server.url,
     ca: pki.ca,
@@ -37,10 +38,11 @@ const PDFS = [
   { filename: 'attachment-a.pdf', bytes: Buffer.from(`%PDF-1.4 synthetic ${randomUUID()}`) },
   { filename: 'attachment-b.pdf', bytes: Buffer.from(`%PDF-1.4 synthetic ${randomUUID()} ${'x'.repeat(300)}`) },
 ];
-const embedded = PDFS.map((p) => ({ attachment: { embeddedDocumentBinaryObject: { filename: p.filename, mimeCode: 'application/pdf', value: p.bytes.toString('base64') } } }));
+const EMBEDDED = PDFS.map((p) => ({ attachment: { embeddedDocumentBinaryObject: { filename: p.filename, mimeCode: 'application/pdf', value: p.bytes.toString('base64') } } }));
 const DIGESTS = PDFS.map((p) => ({ filename: p.filename, sha256: createHash('sha256').update(p.bytes).digest('hex'), size: p.bytes.length }));
 
 const requestOf = (type: Type) => {
+  const embedded = structuredClone(EMBEDDED); // cases below edit the request; keep the shared list intact
   const documentHeader = { timeStamp: '2026-01-01T00:00:00Z', sTT: { externalDocId: 'ext-0001' } };
   return {
     actionId: randomUUID() as string,
@@ -249,6 +251,12 @@ type Req = ReturnType<typeof requestOf>;
 const invoiceOf = (req: Req) => (req.document as unknown as { invoice: Record<string, unknown> & { additionalDocumentReference: unknown[] } }).invoice;
 const EXTRA = Buffer.from(`%PDF-1.4 synthetic ${randomUUID()}`);
 const DIGEST_CASES: [string, (r: Req) => unknown, unknown[]][] = [
+    [
+      // JSON.stringify writes a shared (non-cyclic) object once per reference, so the body carries it twice
+      'one embedded object referenced twice is digested twice, as serialised',
+      (r) => (invoiceOf(r).additionalDocumentReference = [EMBEDDED[0], EMBEDDED[0]]),
+      [DIGESTS[0], DIGESTS[0]],
+    ],
     ['a null object in the body is skipped', (r) => (invoiceOf(r)['projectReference'] = null), DIGESTS],
     ['a string value under another key is not digested', (r) => (invoiceOf(r)['invoiceLine'] = [{ note: { value: EXTRA.toString('base64') } }]), DIGESTS],
     [
@@ -271,5 +279,75 @@ describe('Story 3 #7, FR-009: which body parts are digested', () => {
     edit(req);
     const receipt = await send(client(), 'invoices', req);
     expect(receipt.attachments).toEqual(expected);
+  });
+});
+
+describe.each(TYPES)('%s send: non-201 success statuses', (type) => {
+  it.each([
+    [200, (res: Parameters<typeof accepted>[0]) => json(res, 200, {})],
+    [204, (res: Parameters<typeof accepted>[0]) => { res.writeHead(204); res.end(); }],
+  ] as const)('FR-009: %i -> no receipt; upstream, unknown, exactly one request', async (status, answer) => {
+    server = await startServer(pki);
+    server.route(`POST ${SEND(type, false)}`, (_q, res) => answer(res));
+    sendError(await rejection(send(client(), type, requestOf(type))), 'upstream', 'unknown');
+    expect(sends()).toHaveLength(1);
+  });
+});
+
+describe('FR-009: failure during the token step -> not_sent, no API request', () => {
+  it.each([
+    ['token endpoint 500', 'upstream', (_q: unknown, res: Parameters<typeof accepted>[0]) => json(res, 500, {}), {}],
+    ['token endpoint 401', 'auth', (_q: unknown, res: Parameters<typeof accepted>[0]) => json(res, 401, {}), {}],
+    ['timeout while the token request is pending', 'timeout', () => {}, { timeoutMs: 200 }],
+  ] as const)('FR-009: %s -> %s, not_sent', async (_label, kind, token, opts) => {
+    server = await startServer(pki, { token });
+    server.route(`POST ${SEND('invoices', false)}`, (_q, res) => accepted(res));
+    sendError(await rejection(send(client(), 'invoices', requestOf('invoices'), opts)), kind, 'not_sent');
+    expect(sends()).toHaveLength(0);
+  });
+
+  it('FR-009, Story 3 #5: abort while the token request is pending -> cancelled, not_sent', async () => {
+    const ac = new AbortController();
+    server = await startServer(pki, { token: () => ac.abort() });
+    server.route(`POST ${SEND('invoices', false)}`, (_q, res) => accepted(res));
+    sendError(await rejection(send(client(), 'invoices', requestOf('invoices'), { signal: ac.signal })), 'cancelled', 'not_sent');
+    expect(sends()).toHaveLength(0);
+  });
+});
+
+/** A client whose events are recorded. */
+const recorder = () => {
+  const events: Record<string, unknown>[] = [];
+  return { events, c: client({ onEvent: (e) => events.push(e as unknown as Record<string, unknown>) }) };
+};
+
+describe('FR-027, FR-009: send events carry the attachment digests (research R19)', () => {
+  it.each(TYPES)('FR-027, FR-009: %s send accepted -> event attachments equal the receipt digests', async (type) => {
+    server = await startServer(pki);
+    server.route(`POST ${SEND(type, false)}`, (_q, res) => accepted(res));
+    const { events, c } = recorder();
+    const receipt = await send(c, type, requestOf(type));
+    expect(events).toHaveLength(1);
+    expect(events[0]!['attachments']).toEqual(receipt.attachments);
+  });
+
+  it('FR-027, FR-009: failed send -> event attachments equal the error attachments', async () => {
+    server = await startServer(pki);
+    server.route(`POST ${SEND('invoices', false)}`, (_q, res) => json(res, 503, {}));
+    const { events, c } = recorder();
+    const e = sendError(await rejection(send(c, 'invoices', requestOf('invoices'))), 'upstream', 'unknown');
+    expect(events).toHaveLength(1);
+    expect(events[0]!['attachments']).toEqual((e as { attachments?: unknown }).attachments);
+  });
+
+  it('FR-027: validate and apiInfo events have no attachments, even when the body embeds files', async () => {
+    server = await startServer(pki);
+    server.route(`PUT ${OMNI}/invoices/validate`, (_q, res) => json(res, 200, { guid: randomUUID(), isTest: true }));
+    server.route(`GET ${API_INFO}`, (_q, res) => json(res, 200, { status: 'active' }));
+    const { events, c } = recorder();
+    await c.omni.invoices.validate(requestOf('invoices') as never);
+    await c.omni.apiInfo();
+    expect(events.map((e) => e['operation'])).toEqual(['omni.invoices.validate', 'omni.apiInfo']);
+    for (const e of events) expect('attachments' in e).toBe(false);
   });
 });

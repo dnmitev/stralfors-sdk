@@ -253,3 +253,119 @@ describe('request pipeline', () => {
     expect(server.requests).toHaveLength(0);
   });
 });
+
+// Audit phase-05 finding: request.ts survivors (parseBody, call options, headers, events, replay table).
+describe('request pipeline details', () => {
+  const LOOKUP = '/rest/outputmanagement/channellookup/v1/lookup';
+  const EXTENDED = '/rest/outputmanagement/channellookup/v1/lookup/extended';
+  const cyclic: Record<string, unknown> = {};
+  cyclic['self'] = cyclic;
+
+  it.each([
+    ['BigInt', { document: { amount: 1n } }],
+    ['circular', { document: cyclic }],
+  ])('FR-025: refusal of a body that cannot be serialised (%s) names no fields', async (_label, body) => {
+    server = await startServer(pki);
+    const e = narrow(await fail(transport().request({ ...send, body })), 'request_invalid');
+    expect(e.fields).toEqual([]);
+  });
+
+  it.each([
+    ['plain text', 'not json', 'not json'],
+    ['a JSON string that is not JSON inside', JSON.stringify('hello'), 'hello'],
+    ['a JSON string encoding a number', JSON.stringify('42'), '42'],
+    ['a JSON string encoding null', JSON.stringify('null'), 'null'],
+    ['a JSON number', '42', 42],
+  ] as const)('FR-010 D-OMNI-DOUBLE-ENCODED: 2xx body of %s is returned as is', async (_label, text, expected) => {
+    server = await startServer(pki);
+    server.route(`GET ${API_INFO}`, (_q, res) => json(res, 200, text));
+    await expect(transport().request(apiInfo)).resolves.toEqual(expected);
+  });
+
+  it('FR-010: an empty 2xx body resolves to undefined', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${API_INFO}`, (_q, res) => { res.writeHead(204); res.end(); });
+    await expect(transport().request(apiInfo)).resolves.toBeUndefined();
+  });
+
+  it('FR-010: status 299 is a success', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${API_INFO}`, (_q, res) => json(res, 299, { ok: true }));
+    await expect(transport().request(apiInfo)).resolves.toEqual({ ok: true });
+  });
+
+  it.each(['timeoutMs', 'maxBodyBytes'] as const)('FR-039: invalid CallOptions.%s -> config naming it, nothing sent', async (field) => {
+    server = await startServer(pki);
+    const e = narrow(await fail(transport().request(apiInfo, { [field]: 0 })), 'config');
+    expect(e.field).toBe(field);
+    expect(server.requests).toHaveLength(0);
+  });
+
+  it('FR-039: token request exceeding the call timeout -> timeout, no API request', async () => {
+    server = await startServer(pki, { token: () => {} }); // never answers
+    expect(await fail(transport().request(apiInfo, { timeoutMs: 150 }))).toMatchObject({ kind: 'timeout', operation: 'omni.apiInfo' });
+    expect(server.apiRequests()).toHaveLength(0);
+  });
+
+  it('FR-002: a body is sent as JSON with accept and content-type; a GET has no content-type', async () => {
+    server = await startServer(pki);
+    server.route(`PUT ${VALIDATE}`, (_q, res) => json(res, 200, {}));
+    server.route(`GET ${API_INFO}`, (_q, res) => json(res, 200, {}));
+    const t = transport();
+    await t.request(validate);
+    await t.request(apiInfo);
+    const [put, get] = server.apiRequests();
+    expect([put!.headers['accept'], put!.headers['content-type'], put!.body]).toEqual(['application/json', 'application/json', JSON.stringify(validate.body)]);
+    expect([get!.headers['accept'], get!.headers['content-type']]).toEqual(['application/json', undefined]);
+  });
+
+  it('FR-002: a 401 that is not replayed drops the token, so the next call fetches a fresh one', async () => {
+    server = await startServer(pki);
+    server.route(`POST ${SEND}`, (_q, res) => json(res, 401, {}));
+    const t = transport();
+    await fail(t.request(send));
+    await fail(t.request(send));
+    expect(server.tokenRequests()).toHaveLength(2);
+  });
+
+  it.each([
+    ['lookup.start', LOOKUP],
+    ['lookup.startExtended', EXTENDED],
+  ])('FR-002: %s 401 -> one repeat', async (operation, path) => {
+    server = await startServer(pki);
+    let n = 0;
+    server.route(`POST ${path}`, (_q, res) => (n++ === 0 ? json(res, 401, {}) : json(res, 200, { ok: true })));
+    await expect(transport().request({ operation, method: 'POST', path, body: {} })).resolves.toEqual({ ok: true });
+    expect(server.apiRequests()).toHaveLength(2);
+  });
+
+  it('FR-007: 404 -> agreement_not_found carries the agreement id the call used', async () => {
+    server = await startServer(pki);
+    const actionId = randomUUID();
+    server.route(`PUT ${VALIDATE}`, (_q, res) => json(res, 404, { message: 'Agreement not found' }));
+    const e = narrow(await fail(transport().request({ ...validate, actionId })), 'agreement_not_found');
+    expect(e.actionId).toBe(actionId);
+  });
+
+  it('FR-027: event of a call without a response has no status; a successful call has no errorKind', async () => {
+    server = await startServer(pki, { serverCert: 'selfSigned' });
+    const events: Record<string, unknown>[] = [];
+    await fail(transport({ onEvent: (e) => events.push(e as Record<string, unknown>) }).request(apiInfo));
+    await server.close();
+    server = await startServer(pki);
+    server.route(`GET ${API_INFO}`, (_q, res) => json(res, 200, {}));
+    await transport({ onEvent: (e) => events.push(e as Record<string, unknown>) }).request(apiInfo);
+    expect(['status' in events[0]!, 'errorKind' in events[1]!]).toEqual([false, false]);
+  });
+
+  it('FR-027: durationMs is the elapsed time of the call', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${API_INFO}`, (_q, res) => json(res, 200, {}));
+    const events: Record<string, unknown>[] = [];
+    const started = performance.now();
+    await transport({ onEvent: (e) => events.push(e as Record<string, unknown>) }).request(apiInfo);
+    const elapsed = performance.now() - started;
+    const d = events[0]!['durationMs'] as number;
+    expect(d >= 0 && d <= elapsed).toBe(true);
+  });
+});
