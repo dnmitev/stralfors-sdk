@@ -266,7 +266,7 @@ not configured; read returns pending then done; mapping gives per-candidate bool
 ### Audit and records
 
 - [X] T090 [US5] Phase-auditor: audit phase-07 into specs/001-sdk-core/audits/phase-07.md (mutation on src/helpers/lookup-map.ts)
-- [ ] T091 [US5] ADR-writer: record pending-state model; add lookup lifecycle diagram
+- [X] T091 [US5] ADR-writer: record pending-state model; add lookup lifecycle diagram
 
 **Checkpoint**: lookup usable independently.
 

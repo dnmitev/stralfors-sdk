@@ -39,3 +39,7 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0032](0032-send-test-flag-path-segment.md) | Send test flag is a strict path segment, never a dry run | Accepted | 2026-12-02 |
 | [0033](0033-local-check-certainty-policy.md) | Local check certainty policy | Accepted | 2026-12-02 |
 | [0034](0034-pattern-checks-timed-sandbox.md) | Pattern checks screened and run under a time budget | Accepted | 2026-12-02 |
+| [0035](0035-lookup-pending-as-typed-result.md) | Lookup pending state is a typed result, not an error | Accepted | 2026-12-03 |
+| [0036](0036-lookup-personal-data.md) | Lookup candidates stay in request bodies and out of errors | Accepted | 2026-12-03 |
+| [0037](0037-lookup-mapping-helpers.md) | Lookup mapping helpers give per-candidate answers and fixed reasons | Accepted | 2026-12-03 |
+| [0038](0038-wait-for-lookup.md) | waitForLookup polls a bounded number of times and returns pending at the limit | Accepted | 2026-12-03 |

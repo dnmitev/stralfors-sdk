@@ -1,0 +1,295 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Channel Lookup Lifecycle",
+    "output": "docs/diagrams/lookup-lifecycle.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/dnmitev/stralfors-sdk.git",
+      "provider": "github",
+      "revision": "063fee4e8aacc89e533a6c5bdf059e88c80ccb53"
+    }
+  },
+  "mainPath": [
+    "requested",
+    "started",
+    "reading",
+    "done",
+    "mapped"
+  ],
+  "states": [
+    {
+      "id": "requested",
+      "type": "start",
+      "label": "Requested",
+      "sublabel": "local check (FR-018)",
+      "tag": "no network",
+      "step": "01",
+      "sources": [
+        {
+          "path": "src/lookup/checks.ts",
+          "line": 15,
+          "end_line": 39
+        }
+      ]
+    },
+    {
+      "id": "started",
+      "type": "active",
+      "label": "Started",
+      "sublabel": "POST, candidates in body",
+      "tag": "UUID id",
+      "step": "02",
+      "sources": [
+        {
+          "path": "src/lookup/api.ts",
+          "line": 61,
+          "end_line": 75
+        },
+        {
+          "path": "src/schemas/lookup.ts",
+          "line": 8,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "type": "decision",
+      "label": "Reading",
+      "sublabel": "GET, UUID-checked id",
+      "tag": "fallback hook",
+      "step": "03",
+      "sources": [
+        {
+          "path": "src/lookup/api.ts",
+          "line": 36,
+          "end_line": 46
+        },
+        {
+          "path": "src/transport/request.ts",
+          "line": 133,
+          "end_line": 141
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "type": "success",
+      "label": "Done",
+      "sublabel": "state: done, schema checked",
+      "tag": "result",
+      "step": "04",
+      "sources": [
+        {
+          "path": "src/schemas/lookup.ts",
+          "line": 10,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "mapped",
+      "type": "success",
+      "label": "Mapped",
+      "sublabel": "booleans, fixed reasons",
+      "tag": "helpers",
+      "step": "05",
+      "sources": [
+        {
+          "path": "src/helpers/lookup-map.ts",
+          "line": 18,
+          "end_line": 48
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "Pending",
+      "sublabel": "not ready or unknown id",
+      "tag": "typed result",
+      "sources": [
+        {
+          "path": "src/helpers/wait.ts",
+          "line": 28,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "type": "neutral",
+      "label": "Still pending",
+      "sublabel": "returned at attempt limit",
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "src/helpers/wait.ts",
+          "line": 38,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "invalid",
+      "type": "failure",
+      "label": "request_invalid",
+      "sublabel": "top-level field names",
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "src/lookup/checks.ts",
+          "line": 9,
+          "end_line": 11
+        }
+      ]
+    },
+    {
+      "id": "startfail",
+      "type": "failure",
+      "label": "Start error",
+      "sublabel": "fields trimmed to top level",
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "src/lookup/api.ts",
+          "line": 47,
+          "end_line": 54
+        }
+      ]
+    },
+    {
+      "id": "readfail",
+      "type": "failure",
+      "label": "Read error",
+      "sublabel": "non-JSON 404: route_not_found",
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "src/transport/request.ts",
+          "line": 138,
+          "end_line": 141
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "cancelled",
+      "sublabel": "abort, also before sleep",
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "src/helpers/wait.ts",
+          "line": 6,
+          "end_line": 21
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-start",
+      "from": "requested",
+      "to": "started",
+      "label": "check ok"
+    },
+    {
+      "id": "t-read",
+      "from": "started",
+      "to": "reading",
+      "label": "poll"
+    },
+    {
+      "id": "t-done",
+      "from": "reading",
+      "to": "done",
+      "label": "2xx",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-map",
+      "from": "done",
+      "to": "mapped",
+      "label": "map"
+    },
+    {
+      "id": "t-invalid",
+      "from": "requested",
+      "to": "invalid",
+      "label": "check fails",
+      "variant": "security"
+    },
+    {
+      "id": "t-startfail",
+      "from": "started",
+      "to": "startfail",
+      "label": "error",
+      "variant": "security"
+    },
+    {
+      "id": "t-pending",
+      "from": "reading",
+      "to": "pending",
+      "label": "not ready"
+    },
+    {
+      "id": "t-again",
+      "from": "pending",
+      "to": "reading",
+      "label": "retry",
+      "variant": "dashed"
+    },
+    {
+      "id": "t-limit",
+      "from": "pending",
+      "to": "limit",
+      "label": "attempts used"
+    },
+    {
+      "id": "t-readfail",
+      "from": "reading",
+      "to": "readfail",
+      "label": "error",
+      "variant": "security"
+    },
+    {
+      "id": "t-cancel",
+      "from": "pending",
+      "to": "cancelled",
+      "label": "abort"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Pending is not an error",
+      "items": [
+        "Plain read: 404 with a JSON body",
+        "Extended read: 400 \"invalid lookup\"",
+        "Event has status 404 or 400 and no errorKind"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Personal data (FR-020)",
+      "items": [
+        "Candidates only in POST bodies",
+        "Only a UUID-checked id goes in a URL",
+        "Start errors keep top-level field names only"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "waitForLookup",
+      "items": [
+        "Defaults: 10 attempts, 1 s apart",
+        "Returns the last pending read at the limit",
+        "Abort rejects cancelled at once: before a read, before the sleep, during the sleep"
+      ]
+    }
+  ]
+}
