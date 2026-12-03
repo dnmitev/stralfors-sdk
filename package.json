@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "description": "Unofficial TypeScript SDK for the Stralfors APIs; not affiliated with Stralfors",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dnmitev/stralfors-sdk.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=24"

@@ -1,0 +1,35 @@
+# Publishes to npm when a version tag (v<package.json version>) is pushed (ADR 0024).
+# Uses npm trusted publishing (OIDC): no npm token is stored anywhere. Before the first run,
+# configure a trusted publisher for this repository and workflow on the package's npm settings.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for npm trusted publishing
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - name: Tag matches package.json version
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "tag $GITHUB_REF_NAME does not match package.json ($expected)"; exit 1
+          fi
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run pack:check
+      - run: npm publish --access public
