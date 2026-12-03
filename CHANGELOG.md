@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+### Patch Changes
+
+- 394d7b8: Name the vendor correctly as PostNord Strålfors in the package description and README. Package and
+  code names keep the ASCII spelling `stralfors`.
+
 ## 0.1.0
 
 ### Minor Changes
