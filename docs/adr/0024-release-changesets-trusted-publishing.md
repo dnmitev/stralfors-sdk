@@ -13,4 +13,11 @@ Consequences: No long-lived publish token. Error kinds are versioned like export
 
 Alternatives: semantic-release: less review control. Manual publishing: no provenance.
 
+Amendment (2026-12-03): implemented as `.github/workflows/release.yml`, triggered by a pushed
+`v<version>` tag that must match `package.json`. It reruns tests, build and pack check, then
+publishes through npm trusted publishing (OIDC, `id-token: write`, GitHub environment `npm`). The
+first version is published by hand, because npm attaches a trusted publisher to an existing
+package. npm only attaches provenance when the source repository is public. Versioning stays a
+reviewed `release-*` PR running `changeset version`; the changesets bot is not used.
+
 Links: constitution VI; research R12.

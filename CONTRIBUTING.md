@@ -36,3 +36,20 @@ writes the code that makes it pass.
 
 The commit-msg hook and CI reject a `feat(phase-…)` commit that touches `test/**` and a
 `test(phase-…)` commit that touches `src/**` (`scripts/check-commit-roles.ts`).
+
+## Releasing
+
+1. Merge a release PR from a `release-*` branch that ran `npx changeset version` (bumps
+   `package.json`, writes `CHANGELOG.md`) and synced `package-lock.json`.
+2. Tag the merge on `main` with the new version and push the tag:
+
+   ```bash
+   git tag v0.1.0 && git push origin v0.1.0
+   ```
+
+3. `.github/workflows/release.yml` checks that the tag matches `package.json`, runs the tests,
+   build and pack check, and publishes with npm trusted publishing. No npm token is stored.
+
+One-time setup: the first version is published by hand (`npm login`, then `npm publish --access
+public`), because npm configures a trusted publisher per existing package. Then, on npmjs.com,
+add a trusted publisher for this repository, workflow `release.yml` and environment `npm`.
