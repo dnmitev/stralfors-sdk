@@ -86,10 +86,10 @@ declare const meter: {
 
 const duration = meter.createHistogram('stralfors.client.request.duration', {
   unit: 'ms',
-  description: 'Duration of Stralfors SDK calls',
+  description: 'Duration of PostNord Strålfors SDK calls',
 });
 const errors = meter.createCounter('stralfors.client.request.errors', {
-  description: 'Failed Stralfors SDK calls',
+  description: 'Failed PostNord Strålfors SDK calls',
 });
 
 function record(e: RequestEvent): void {
