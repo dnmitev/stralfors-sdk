@@ -92,23 +92,32 @@ try {
   await check('omni.apiInfo', async () => shape(await client.omni.apiInfo()));
   // With an agreement id the channel lists are the agreement's, as in an application.
   const query = actionId === undefined ? {} : { actionId };
-  let channel = 'Print';
+  // Rules and examples need a channel the server knows; never guess one.
+  let channel: string | undefined;
   await check('omni.invoices.channels', async () => {
     const r = await client.omni.invoices.channels(query);
-    channel = r.channels[0] ?? channel;
+    channel = r.channels[0];
     return `scope=${r.scope} known=${r.channels.length} unknown=${r.unknown.length}`;
   });
-  let letterChannel = 'Print';
+  let letterChannel: string | undefined;
   await check('omni.letters.channels', async () => {
     const r = await client.omni.letters.channels(query);
-    letterChannel = r.channels[0] ?? letterChannel;
+    letterChannel = r.channels[0];
     return `scope=${r.scope} known=${r.channels.length} unknown=${r.unknown.length}`;
   });
   await check('omni.invoices.templates', async () => shape(await client.omni.invoices.templates()));
   await check('omni.letters.layouts', async () => shape(await client.omni.letters.templates()));
-  await check('omni.invoices.rules', async () => `rules=${(await client.omni.invoices.rules({ channel })).rules?.length ?? 0}`);
-  await check('omni.invoices.example', async () => shape(await client.omni.invoices.example({ channels: channel })));
-  await check('omni.letters.example', async () => shape(await client.omni.letters.example({ channels: letterChannel })));
+  const ic = channel, lc = letterChannel;
+  if (ic === undefined) console.log('skip  omni.invoices.rules/example: no invoice channel listed');
+  else {
+    await check('omni.invoices.rules', async () => `rules=${(await client.omni.invoices.rules({ channel: ic })).rules?.length ?? 0}`);
+    await check('omni.invoices.example', async () => shape(await client.omni.invoices.example({ channels: ic })));
+  }
+  if (lc === undefined) console.log('skip  omni.letters.rules/example: no letter channel listed');
+  else {
+    await check('omni.letters.rules', async () => `rules=${(await client.omni.letters.rules({ channel: lc })).rules?.length ?? 0}`);
+    await check('omni.letters.example', async () => shape(await client.omni.letters.example({ channels: lc })));
+  }
   if (actionId === undefined) console.log('skip  omni.invoices.validate: pass --action-id or set STRALFORS_LIVE_ACTION_ID');
   else
     await check('omni.invoices.validate (dry run, empty invoice)', async () =>
