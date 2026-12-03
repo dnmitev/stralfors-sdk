@@ -956,6 +956,12 @@ export interface PayeeParty {
 }
 
 // @public
+export const PAYMENT_MEANS_CODE_INFO: Readonly<Record<PaymentMeansCode, {
+    readonly name: string;
+    readonly description: string;
+}>>;
+
+// @public
 export const PAYMENT_MEANS_CODES: readonly ["2", "3", "30", "31", "49", "59"];
 
 // @public
@@ -978,6 +984,9 @@ export interface PaymentMeans {
     // (undocumented)
     paymentMeansCode?: string;
 }
+
+// @public
+export type PaymentMeansCode = (typeof PAYMENT_MEANS_CODES)[number];
 
 // @public
 export interface PaymentTerms {
@@ -1245,6 +1254,8 @@ export interface TrackedChannelRaw {
     channelId: number;
     // (undocumented)
     channelName: string;
+    deliveryTime?: string | null;
+    pages?: number;
     // (undocumented)
     status: string;
     // (undocumented)
@@ -1254,28 +1265,26 @@ export interface TrackedChannelRaw {
 // @public
 export interface TrackedDocumentRaw {
     // (undocumented)
-    deliveryTime?: string | null;
-    pages?: number;
     [key: string]: unknown;
     channels: TrackedChannelRaw[];
     // (undocumented)
     documentId: string;
+    documentKeyId?: number;
     // (undocumented)
     extDocumentId?: string | null;
+    fileId?: number;
     // (undocumented)
     invoiceNumber?: string | null;
+    lastChange?: string | null;
 }
 
 // @public
 export const TRACKING_STATUSES: readonly ["Registered", "RegisteredInFile", "Processing", "Test", "PrintFileCreated", "ProductionFileCreated", "Delivered", "VerifiedDelivered", "Opened", "PaymentRegistered", "PaymentRejected", "PaymentLinkOpened", "PaymentCancelled", "PaymentOpened", "ApprovedForPayment", "Paid", "FeedbackReceived", "Rejected", "Cancelled", "Deleted", "Error", "FileEmpty", "ValidationFailed"];
 
-    documentKeyId?: number;
 // @public
 export interface TrackingApi {
-    fileId?: number;
     history(documentId: string, opts?: CallOptions): Promise<DocumentHistory>;
     search(query: TrackQuery, opts?: CallOptions): Promise<TrackPage>;
-    lastChange?: string | null;
 }
 
 // @public

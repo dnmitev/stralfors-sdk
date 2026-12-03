@@ -79,8 +79,20 @@ export const INVOICE_TYPE_CODE_INFO: Readonly<Record<InvoiceTypeCode, { readonly
   '388': { name: 'Tax invoice', description: 'An invoice for tax purposes.' },
 });
 
-/** Payment means codes the API accepts. */
+/** Payment means codes (UNCL4461 subset) the API accepts. */
 export const PAYMENT_MEANS_CODES = Object.freeze(['2', '3', '30', '31', '49', '59'] as const);
+/** A payment means code from `PAYMENT_MEANS_CODES`. */
+export type PaymentMeansCode = (typeof PAYMENT_MEANS_CODES)[number];
+
+/** UNCL4461 name and description of each code in `PAYMENT_MEANS_CODES`. */
+export const PAYMENT_MEANS_CODE_INFO: Readonly<Record<PaymentMeansCode, { readonly name: string; readonly description: string }>> = Object.freeze({
+  '2': { name: 'Automated clearing house credit', description: 'A credit transaction made through the automated clearing house system.' },
+  '3': { name: 'Automated clearing house debit', description: 'A debit transaction made through the automated clearing house system.' },
+  '30': { name: 'Credit transfer', description: 'Payment by credit movement of funds from one account to another.' },
+  '31': { name: 'Debit transfer', description: 'Payment by debit movement of funds from one account to another.' },
+  '49': { name: 'Direct debit', description: "The amount is to be, or has been, directly debited to the customer's bank account." },
+  '59': { name: 'SEPA direct debit', description: 'Direct debit inside the Single Euro Payment Area (SEPA) system.' },
+});
 
 /** Identifier scheme ids, by the field that takes them. */
 export const SCHEME_IDS = Object.freeze({
@@ -98,7 +110,10 @@ export const POSTAL_CLASSES = Object.freeze(['A', 'B', 'Q'] as const);
 /** Template standard ids: 0 embedded PDF, 2 and 3 customer templates. */
 export const TEMPLATE_STANDARD_IDS = Object.freeze([0, 2, 3] as const);
 
-/** Track & Trace status names known to the SDK; the API may report others. */
+/**
+ * Track & Trace status names known to the SDK; the API may report others.
+ * `channelOutcome` (helpers entry point) tells whether a status means delivered, in progress, refused or failed.
+ */
 export const TRACKING_STATUSES = Object.freeze([
   'Registered', 'RegisteredInFile', 'Processing', 'Test', 'PrintFileCreated', 'ProductionFileCreated',
   'Delivered', 'VerifiedDelivered', 'Opened', 'PaymentRegistered', 'PaymentRejected', 'PaymentLinkOpened',

@@ -14,6 +14,7 @@ export {
   INVOICE_TYPE_CODES,
   LOOKUP_CHANNELS,
   OMNI_CHANNELS,
+  PAYMENT_MEANS_CODE_INFO,
   PAYMENT_MEANS_CODES,
   POSTAL_CLASSES,
   SCHEME_IDS,
@@ -22,6 +23,7 @@ export {
   type InvoiceTypeCode,
   type LookupChannel,
   type OmniChannelName,
+  type PaymentMeansCode,
 } from './constants.js';
 export type { Credentials, PemSource } from './credentials.js';
 export {
