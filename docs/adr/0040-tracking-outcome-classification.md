@@ -21,6 +21,11 @@ name that shares its prefix. Paper documents never reach `delivered`.
 Alternatives: Exact match only: misses spacing and case variants. Best outcome across channels:
 hides a later failure. Throw on unknown names: breaks callers on every vendor addition.
 
+Amendment (phase 11, T132): the helper passes a raw status through only as a single word of
+letters, 1 to 64 long. Anything else becomes `other`. Exact known names no longer get a wider test
+that ignored whitespace and case, because that let free text shaped like a known name through.
+Ruling R1 in audits/phase-11.md; commit ffa5501.
+
 Links: FR-022, FR-037 (TRACKING_STATUSES), Story 6 #3, #4, #6; drift D-TT-STATUS-VOCABULARIES,
 D-TT-FALLBACK-LAST-WINS, D-TT-PAPER-INVISIBLE, D-TT-CHANNEL-NAMES; `src/helpers/tracking-map.ts`;
 diagrams/tracking-outcome.md; commits 1429955, 802b337.

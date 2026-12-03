@@ -14,4 +14,8 @@ Consequences: Readable public types and a clean API report; schema drift fails t
 Alternatives: `z.infer` as the public type: types live in schema code and the API report becomes
 zod-shaped.
 
+Amendment (phase 11, T124): response schemas are derived from the real response shapes and need
+no `as unknown as` casts to satisfy `z.ZodType<PublicType>`. The tracking history schema is
+shape-checked as well. Commit e651aed.
+
 Links: research R8; constitution II; contracts/errors.md (`schema`).

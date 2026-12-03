@@ -23,7 +23,7 @@ flowchart TD
   fix["Fix items routed<br/>to owner role"]
   adr["ADR writer<br/>docs/adr/**, docs/diagrams/**<br/>commit docs(adr)"]
   next(["Next phase"])
-  hook["Commit check:<br/>feat must not touch test/**<br/>test must not touch src/**"]
+  hook["Commit check:<br/>feat and fix must not touch test/**<br/>test must not touch src/**<br/>any scope or none"]
 
   brief --> tw --> red
   red -- no --> tw

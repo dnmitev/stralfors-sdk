@@ -20,4 +20,10 @@ The brand sits on the prototype; `name` is `StralforsError`. Raw fields (`faults
 `detail`, `actionId`, `rawBody`) are defined non-enumerable; unset safe fields stay absent from
 `Object.keys`. `toJSON` and `inspect.custom` emit the safe-field list only.
 
+Amendment (phase 11, T125): an unlisted 4xx status maps to `bad_request`, which is not
+retryable, with `fields: []` when the body names no fields. 408, 5xx and all other statuses stay
+`upstream`. Before, any unlisted 4xx was `upstream` (retryable), which told `send` callers to
+resend and contradicted FR-025. `too_large` was rejected for this: it means the response was too
+big. Ruling R2 in audits/phase-11.md; commit 5b0a8b0.
+
 Links: research R9; constitution II, III, VI; contracts/errors.md; diagrams/architecture.md; diagrams/error-kinds.md; commits a3510f6, 2cbf3b8.
