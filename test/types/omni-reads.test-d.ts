@@ -12,6 +12,7 @@ import {
   type LetterDocument,
   type LetterLayout,
   type OmniChannelName,
+  type SendRequest,
   type StralforsClient,
 } from '../../src/index.js';
 
@@ -66,9 +67,9 @@ describe('API Omni read types', () => {
     expectTypeOf(client.omni.letters.templates).returns.resolves.toEqualTypeOf<LetterLayout[]>();
   });
 
-  it('FR-005: example resolves to the document type of its endpoint', () => {
-    expectTypeOf(client.omni.invoices.example).returns.resolves.toEqualTypeOf<InvoiceDocument>();
-    expectTypeOf(client.omni.letters.example).returns.resolves.toEqualTypeOf<LetterDocument>();
+  it('FR-005: example resolves to the send request of its endpoint document type', () => {
+    expectTypeOf(client.omni.invoices.example).returns.resolves.toEqualTypeOf<SendRequest<InvoiceDocument>>();
+    expectTypeOf(client.omni.letters.example).returns.resolves.toEqualTypeOf<SendRequest<LetterDocument>>();
     expectTypeOf(client.omni.invoices.example).parameter(0).toHaveProperty('channels').toEqualTypeOf<string | string[]>();
   });
 

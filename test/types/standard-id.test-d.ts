@@ -1,6 +1,6 @@
 // Letters take `layoutStandardId`, invoices `templateStandardId` (FR-016, FR-031, D-RULES-TEMPLATE-HIDDEN).
 import { describe, expectTypeOf, it } from 'vitest';
-import type { InvoiceDocument, LetterDocument, SendRequest, StralforsClient } from '../../src/index.js';
+import type { StralforsClient } from '../../src/index.js';
 
 declare const client: StralforsClient;
 
@@ -21,10 +21,5 @@ describe('standard id option per document type', () => {
     expectTypeOf(client.omni.invoices.rules({ channel: 'Kivra', layoutStandardId: 2 })).not.toBeAny();
     // @ts-expect-error invoices have templates, not layouts
     expectTypeOf(client.omni.invoices.example({ channels: 'Print', layoutStandardId: 2 })).not.toBeAny();
-  });
-
-  it('FR-005: example resolves to the full send request of its document type', () => {
-    expectTypeOf(client.omni.invoices.example).returns.toEqualTypeOf<Promise<SendRequest<InvoiceDocument>>>();
-    expectTypeOf(client.omni.letters.example).returns.toEqualTypeOf<Promise<SendRequest<LetterDocument>>>();
   });
 });
