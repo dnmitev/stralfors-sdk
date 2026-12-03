@@ -73,7 +73,7 @@ time per client (SC-006).
 | `timeStamp` | `string` | `YYYY-MM-DDTHH:mm:ssZ`, no ms, no offset (FR-008; D-OMNI-TIMESTAMP) |
 | `channelPriority` | `OmniChannel[]` | exact casing; contract decides validity (D-OMNI-CHANNEL-CASING) |
 | `templateParameter` | `{ standardId?: 0 \| 2 \| 3; customId?; logotype? }` | `standardId` and `customId` exclusive |
-| `channelMetadata` | per-channel objects (eBrevWeMail, Kivra, Digipost, eInvoice, …) | channel rules via rule tree |
+| `channelMetadata` | per-channel objects keyed by lowerCamelCase metadata keys, not channel names (invoice: eBrevWeMail, weMailNO, eMail, eInvoice, kivra, digipost, custom, sms, edi; letter: physicalMail, custom, minaMeddelanden, eMail, kivra) | channel rules via rule tree |
 | `sTT.externalDocId` | `string` | `^[a-zA-Z0-9-_.]+$`; the caller's tracking reference (Story 3 #6) |
 | `customData` | `{ key; value }[]` | key `^[a-zA-Z0-9_]+$`, unique |
 
@@ -155,7 +155,10 @@ has_dependencies, validation_criteria, pattern) plus `{ kind: 'unknown'; raw: st
 | `LookupChannel` | `'Kivra' \| 'Billo' \| 'eInvoiceB2C' \| 'eInvoiceB2B'` | FR-037 |
 
 Helper outputs: `LookupChannelResult = { channel; available: boolean[] } | { channel; failed: true;
-reason: 'not_configured' | 'error' }` (FR-019).
+reason: 'not_configured' | 'error' }` (FR-019). `ExtendedLookupResult = { results: { referenceId; available: string[];
+notAvailable: string[]; missing?: true }[]; failedChannels: { channel; reason }[] }`: a channel that failed
+for the whole lookup is listed once in `failedChannels` and removed from every candidate's lists;
+`missing` marks a requested reference id the server did not answer (FR-019).
 
 ## Track & Trace
 
@@ -167,7 +170,7 @@ reason: 'not_configured' | 'error' }` (FR-019).
 | `DocumentHistory` | full typed vendor history | raw |
 
 Helper outputs: `Outcome = 'delivered' | 'in_progress' | 'refused' | 'failed' | 'unknown'`;
-`TrackedDocument { documentId?; outcome; channels: { channelId; channelName; status?; outcome }[] }`
+`TrackedDocument { documentId?; outcome; channels: { channelId; channelName; status?; outcome }[] }` — `status` is the raw value only when it is a known status name or matches `^[A-Za-z]{1,64}$`, otherwise `'other'` (FR-022, Story 6 #7)
 built from an allow-list; last channel decides the document outcome (FR-022, FR-023).
 
 ## Errors

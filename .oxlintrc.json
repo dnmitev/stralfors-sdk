@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "import", "node", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "no-console": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    { "files": ["scripts/**", "test/consumers/**"], "rules": { "no-console": "off" } }
+  ],
+  "ignorePatterns": ["dist/**", "coverage/**", "etc/**", ".stryker-tmp/**", "reports/**"]
+}

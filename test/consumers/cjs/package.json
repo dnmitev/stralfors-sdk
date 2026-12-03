@@ -1,0 +1,8 @@
+{
+  "name": "stralfors-sdk-consumer-cjs",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.cjs"
+  }
+}

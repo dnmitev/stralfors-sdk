@@ -1,0 +1,341 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Phase delivery workflow",
+    "output": "docs/diagrams/phase-workflow.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/dnmitev/stralfors-sdk.git",
+      "provider": "github",
+      "revision": "aebeff443299d0c382642433f4f64f1d19d9c1da"
+    }
+  },
+  "lanes": [
+    {
+      "id": "orch",
+      "label": "Orchestrator"
+    },
+    {
+      "id": "tw",
+      "label": "Test writer"
+    },
+    {
+      "id": "impl",
+      "label": "Implementer"
+    },
+    {
+      "id": "aud",
+      "label": "Auditor"
+    },
+    {
+      "id": "adr",
+      "label": "ADR writer"
+    }
+  ],
+  "mainPath": [
+    "brief",
+    "tests",
+    "red",
+    "impl",
+    "green",
+    "audit",
+    "verdict",
+    "adr",
+    "next"
+  ],
+  "nodes": [
+    {
+      "id": "brief",
+      "lane": "orch",
+      "col": 0,
+      "type": "external",
+      "label": "Phase brief",
+      "sublabel": "tasks, spec ids, files",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 165,
+          "end_line": 188
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "lane": "tw",
+      "col": 1,
+      "type": "backend",
+      "label": "Write tests",
+      "sublabel": "test/** only",
+      "tag": "test(phase-NN)",
+      "sources": [
+        {
+          "path": ".claude/agents/test-writer.md",
+          "line": 1,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "red",
+      "lane": "tw",
+      "col": 2,
+      "type": "security",
+      "label": "Red run",
+      "sublabel": "fails for the right reason?",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 179,
+          "end_line": 180
+        }
+      ]
+    },
+    {
+      "id": "hook",
+      "lane": "impl",
+      "col": 1,
+      "type": "security",
+      "label": "Commit check",
+      "sublabel": "role file boundaries",
+      "sources": [
+        {
+          "path": "scripts/check-commit-roles.ts",
+          "line": 1,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "impl",
+      "lane": "impl",
+      "col": 2,
+      "type": "backend",
+      "label": "Implement",
+      "sublabel": "src/**, docs/**",
+      "tag": "feat(phase-NN)",
+      "sources": [
+        {
+          "path": ".claude/agents/implementer.md",
+          "line": 1,
+          "end_line": 59
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "lane": "impl",
+      "col": 3,
+      "type": "security",
+      "label": "Green run",
+      "sublabel": "tests and gates pass?",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 181,
+          "end_line": 184
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "lane": "aud",
+      "col": 3,
+      "type": "backend",
+      "label": "Audit",
+      "sublabel": "audits/phase-NN.md",
+      "sources": [
+        {
+          "path": ".claude/agents/phase-auditor.md",
+          "line": 1,
+          "end_line": 58
+        },
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 185,
+          "end_line": 185
+        }
+      ]
+    },
+    {
+      "id": "verdict",
+      "lane": "aud",
+      "col": 4,
+      "type": "security",
+      "label": "Verdict",
+      "sublabel": "GO, ATTENTION, NO-GO",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 206,
+          "end_line": 208
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "lane": "orch",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Fix items",
+      "sublabel": "orchestrator routes to owner",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 206,
+          "end_line": 208
+        }
+      ]
+    },
+    {
+      "id": "adr",
+      "lane": "adr",
+      "col": 5,
+      "type": "database",
+      "label": "Record decisions",
+      "sublabel": "docs/adr, docs/diagrams",
+      "tag": "docs(adr)",
+      "sources": [
+        {
+          "path": ".claude/agents/adr-writer.md",
+          "line": 1,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "lane": "orch",
+      "col": 5,
+      "type": "external",
+      "label": "Next phase",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 186,
+          "end_line": 188
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "brief-tests",
+      "from": "brief",
+      "to": "tests",
+      "variant": "emphasis"
+    },
+    {
+      "id": "tests-red",
+      "from": "tests",
+      "to": "red"
+    },
+    {
+      "id": "red-impl",
+      "from": "red",
+      "to": "impl",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "red-retry",
+      "from": "red",
+      "to": "tests",
+      "label": "no",
+      "role": "return"
+    },
+    {
+      "id": "impl-green",
+      "from": "impl",
+      "to": "green"
+    },
+    {
+      "id": "green-retry",
+      "from": "green",
+      "to": "impl",
+      "label": "no",
+      "role": "return"
+    },
+    {
+      "id": "test-wrong",
+      "from": "impl",
+      "to": "tests",
+      "label": "test looks wrong",
+      "role": "error",
+      "variant": "dashed"
+    },
+    {
+      "id": "green-audit",
+      "from": "green",
+      "to": "audit",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "audit-verdict",
+      "from": "audit",
+      "to": "verdict"
+    },
+    {
+      "id": "verdict-adr",
+      "from": "verdict",
+      "to": "adr",
+      "label": "GO or accepted ATTENTION",
+      "variant": "emphasis"
+    },
+    {
+      "id": "verdict-fix",
+      "from": "verdict",
+      "to": "fix",
+      "label": "NO-GO",
+      "role": "error"
+    },
+    {
+      "id": "fix-tests",
+      "from": "fix",
+      "to": "tests",
+      "role": "return",
+      "variant": "dashed"
+    },
+    {
+      "id": "hook-tests",
+      "from": "hook",
+      "to": "tests",
+      "label": "guards",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "hook-impl",
+      "from": "hook",
+      "to": "impl",
+      "label": "guards",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "adr-next",
+      "from": "adr",
+      "to": "next"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Role separation",
+      "items": [
+        "The agent that writes a test never writes the code that makes it pass",
+        "feat commits may not touch test/**; test commits may not touch src/**"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Gates",
+      "items": [
+        "NO-GO does not merge",
+        "ATTENTION needs written acceptance of each listed item"
+      ]
+    }
+  ]
+}

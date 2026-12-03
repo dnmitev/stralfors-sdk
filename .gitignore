@@ -13,3 +13,8 @@ specs-vendor/
 
 # Archify working folders (final diagrams live in docs/diagrams/)
 .archify/
+
+# Local denylist of private identifier patterns for `npm run safety`; never commit.
+.safety-denylist
+.stryker-tmp/
+reports/

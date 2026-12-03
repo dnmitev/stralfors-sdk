@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Send sequence with outcomes",
+    "output": "docs/diagrams/send-sequence.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/dnmitev/stralfors-sdk.git",
+      "provider": "github",
+      "revision": "aebeff443299d0c382642433f4f64f1d19d9c1da"
+    }
+  },
+  "participants": [
+    {
+      "id": "app",
+      "type": "external",
+      "label": "Application",
+      "sublabel": "caller"
+    },
+    {
+      "id": "send",
+      "type": "backend",
+      "label": "send()",
+      "sublabel": "invoices or letters",
+      "sources": [
+        {
+          "path": "src/omni/documents.ts",
+          "line": 111,
+          "end_line": 132
+        },
+        {
+          "path": "src/omni/checks.ts",
+          "line": 1,
+          "end_line": 46
+        },
+        {
+          "path": "src/omni/attachments.ts",
+          "line": 1,
+          "end_line": 26
+        }
+      ]
+    },
+    {
+      "id": "req",
+      "type": "backend",
+      "label": "Request pipeline",
+      "sublabel": "undici + mTLS",
+      "sources": [
+        {
+          "path": "src/transport/request.ts",
+          "line": 90,
+          "end_line": 180
+        }
+      ]
+    },
+    {
+      "id": "tok",
+      "type": "security",
+      "label": "Token source",
+      "sublabel": "shared cache",
+      "sources": [
+        {
+          "path": "src/transport/token.ts",
+          "line": 50,
+          "end_line": 113
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "cloud",
+      "label": "Omni v2",
+      "sublabel": "vendor API",
+      "sources": [
+        {
+          "path": "src/constants.ts",
+          "line": 19,
+          "end_line": 19
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 233,
+      "label": "Local checks"
+    },
+    {
+      "from": 248,
+      "to": 509,
+      "label": "Serialise, token, abort check"
+    },
+    {
+      "from": 524,
+      "to": 813,
+      "label": "Dispatch and outcomes"
+    }
+  ],
+  "messages": [
+    {
+      "id": "call",
+      "from": "app",
+      "to": "send",
+      "y": 165,
+      "label": "send(request, { signal?, timeoutMs?, test? })",
+      "variant": "emphasis"
+    },
+    {
+      "id": "local-fail",
+      "from": "send",
+      "to": "app",
+      "y": 193,
+      "label": "config or request_invalid, not_sent",
+      "variant": "return",
+      "note": "bad test flag or failed check"
+    },
+    {
+      "id": "post",
+      "from": "send",
+      "to": "req",
+      "y": 263,
+      "label": "POST /{invoices|letters}/{true|false}",
+      "variant": "emphasis"
+    },
+    {
+      "id": "too-big",
+      "from": "req",
+      "to": "app",
+      "y": 291,
+      "label": "request_invalid, not_sent",
+      "variant": "return",
+      "note": "no serialise, or over maxRequestBytes"
+    },
+    {
+      "id": "get-token",
+      "from": "req",
+      "to": "tok",
+      "y": 341,
+      "label": "get token"
+    },
+    {
+      "id": "tok-fail",
+      "from": "tok",
+      "to": "app",
+      "y": 369,
+      "label": "auth / timeout / cancelled, not_sent",
+      "variant": "return",
+      "note": "token error, abort or timeout"
+    },
+    {
+      "id": "token",
+      "from": "tok",
+      "to": "req",
+      "y": 419,
+      "label": "access token",
+      "variant": "return",
+      "note": "cached, or one shared fetch"
+    },
+    {
+      "id": "pre-abort",
+      "from": "req",
+      "to": "app",
+      "y": 469,
+      "label": "cancelled, not_sent",
+      "variant": "return",
+      "note": "checked before the body-sent mark"
+    },
+    {
+      "id": "body",
+      "from": "req",
+      "to": "api",
+      "y": 539,
+      "label": "request body over mTLS, once",
+      "variant": "security"
+    },
+    {
+      "id": "created",
+      "from": "api",
+      "to": "req",
+      "y": 567,
+      "label": "201 (no document id)",
+      "variant": "return"
+    },
+    {
+      "id": "receipt",
+      "from": "req",
+      "to": "app",
+      "y": 595,
+      "label": "SendReceipt: consignmentId, externalDocId, attachments",
+      "variant": "return"
+    },
+    {
+      "id": "other2xx",
+      "from": "api",
+      "to": "req",
+      "y": 623,
+      "label": "200, 202, ...",
+      "variant": "dashed"
+    },
+    {
+      "id": "upstream",
+      "from": "req",
+      "to": "app",
+      "y": 651,
+      "label": "upstream, unknown",
+      "variant": "return"
+    },
+    {
+      "id": "client-err",
+      "from": "api",
+      "to": "req",
+      "y": 679,
+      "label": "400, 401, 403, 404, 409",
+      "variant": "dashed"
+    },
+    {
+      "id": "not-sent",
+      "from": "req",
+      "to": "app",
+      "y": 707,
+      "label": "matching kind, not_sent",
+      "variant": "return"
+    },
+    {
+      "id": "server-err",
+      "from": "api",
+      "to": "req",
+      "y": 735,
+      "label": "5xx, reset, timeout, abort after the mark",
+      "variant": "dashed"
+    },
+    {
+      "id": "unknown",
+      "from": "req",
+      "to": "app",
+      "y": 763,
+      "label": "upstream / timeout / cancelled, unknown",
+      "variant": "return",
+      "note": "resend with the same consignment id"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "not_sent",
+      "items": [
+        "Local check failed, test flag not boolean, or body too large",
+        "Token step failed, or aborted before the body-sent mark",
+        "Server answered 400, 401, 403, 404 or 409"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "unknown",
+      "items": [
+        "Timeout, reset, abort after the mark, 5xx, or a 2xx other than 201",
+        "Retryable: resend with the same consignment id"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Notes",
+      "items": [
+        "Every send error carries outcome and attachments",
+        "test: true is still a real send on PROD"
+      ]
+    }
+  ]
+}
