@@ -414,3 +414,20 @@ after Phase 5 if useful (release pipeline is a separate feature).
   auditor.
 - Every constrained field is cited as `data-model.md Entity.field` in its implementing task.
 - Synthetic data only; drift entries are generic facts (constitution I, VII).
+
+## Phase 11: Convergence
+
+- [ ] T122 Run the full PR gate set (lint, typecheck, test:types, test:property, api:check, mutation) in .github/workflows/release.yml before `npm publish`, so a release is blocked when the mutation score is below the threshold per Constitution V (contradicts)
+- [ ] T123 Add type tests in test/types/ for `parseRules`, `hintsFor`, `localCheck`, `formatTimestamp`, `digitsOnly`, `pdfAttachment`, `setCredentials` and `close` (exact parameter and result types, `@ts-expect-error` misuse) per SC-010 (partial)
+- [ ] T124 Add type tests that compare each runtime schema's output type with its public type, remove or justify the `as unknown as` casts in src/schemas/{omni,lookup,tracking}.ts, and shape-check the nested history answer per FR-031 (partial)
+- [ ] T125 Map unlisted 4xx statuses (e.g. 405, 413, 415, 422) to a non-retryable kind instead of `upstream` in src/errors/map.ts and align contracts/errors.md per FR-025 (contradicts)
+- [ ] T126 Add src/tracking/api.ts, src/lookup/api.ts, src/omni/attachments.ts and the send-outcome logic in src/transport/request.ts to `mutate` in stryker.config.json per SC-008 (partial)
+- [ ] T127 Extend scripts/check-commit-roles.ts to check `feat`, `fix` and `test` subjects with or without a phase scope per plan: Implementation workflow enforcement (partial)
+- [ ] T128 Publish prereleases with `--tag next` in .github/workflows/release.yml when the version has a prerelease part per Constitution VI (contradicts)
+- [ ] T129 Name D-OMNI-CHANNELS-SCOPE, D-RULES-EXPECTED-PATTERN, D-RULES-KEY-CASING, D-RULES-PARTY-SEGMENT and D-RULES-FREE-TEXT in the matching test titles and cite D-OMNI-ENGINE-EXCEPTION in src/errors/map.ts per FR-040 (partial)
+- [ ] T130 Adopt fast-check for the property tests, or amend plan.md Technical Context, ADR 0021 and the constitution wording to the seeded generator, per plan: Testing decision (contradicts)
+- [ ] T131 Type-check the consumer projects without `--skipLibCheck` (or add a lib-check pass over dist/*.d.*ts) in scripts/test-consumers.ts per FR-041 part a (partial)
+- [ ] T132 Pass a tracking status through the outcome helper only on an exact `TRACKING_STATUSES` match or the single-word rule in src/helpers/tracking-map.ts per FR-022 / US6/AC7 (contradicts)
+- [ ] T133 Limit the test-writer and implementer agent tools to their roles, or state in plan.md that role separation relies on the commit check and the auditor, per plan: Implementation workflow (partial)
+- [ ] T134 Mark the `token_format` error kind as reserved in contracts/errors.md, or define when it is raised, per FR-024 (unrequested)
+- [ ] T135 Record the hand-published 0.1.0 as an accepted one-time exception, or amend Constitution VI, per Constitution VI (contradicts)
