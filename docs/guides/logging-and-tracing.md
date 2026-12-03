@@ -21,8 +21,11 @@ const example: RequestEvent = {
 };
 ```
 
-Events carry no ids, URLs, headers, tokens, request or response bodies. They are safe to log as
-they are. The hook is called synchronously once per call, just before the call settles; an exception thrown by the hook
+Events carry no ids, URLs, headers, tokens, request or response bodies. The one exception to
+"safe to log as is" is `attachments` on send events: it holds the attachment **file names** (plus
+digests and sizes), and a file name can contain a customer name or number. Drop `attachments`, or
+log only the digests and sizes, unless your logs may hold file names. Every other field is safe to
+log as it is. The hook is called synchronously once per call, just before the call settles; an exception thrown by the hook
 does not change the call's result, but keep it cheap and non-throwing anyway.
 
 ## Forwarding to a logger

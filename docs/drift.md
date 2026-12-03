@@ -306,6 +306,20 @@ Each entry has a `check:` field:
 - tests: test/unit/local-check-audit.test.ts
 - check: rule-tree
 
+## D-RULES-PARTY-SEGMENT
+
+- documented: UBL parties in a document are wrapped in a `party` object (for example
+  `accountingCustomerParty.party.partyName`); `payeeParty` is flat.
+- observed: rule-tree paths keep the wrapper as a `Party` segment, for example
+  `Document.Invoice.BuyerCustomerParty.Party.PartyIdentification[].Id.SchemeId`.
+- SDK handling: none needed. `toJsonPath` (`src/helpers/rules.ts`) only lower-cases the first
+  letter of each segment, so the rule path maps to the wrapped JSON path
+  (`document.invoice.buyerCustomerParty.party.partyIdentification[].id.schemeId`) that `localCheck`
+  walks. A rule path without the segment would find no value and give no finding.
+- tests: test/unit/rules.test.ts (path mapping); party rules in the accepted-document corpus of
+  test/unit/local-check.test.ts (audit phase-10, finding 1)
+- check: rule-tree
+
 ## D-LOOKUP-PENDING-404
 
 - documented: reading a plain lookup result returns the result.

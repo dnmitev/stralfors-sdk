@@ -1133,7 +1133,6 @@ export interface StralforsErrorBase<K extends StralforsErrorKind = StralforsErro
 export interface StralforsErrorConstructor {
     // (undocumented)
     new <K extends StralforsErrorKind>(kind: K, init: StralforsErrorInit<K>): StralforsError<K>;
-    // (undocumented)
     readonly prototype: StralforsError;
 }
 

@@ -74,9 +74,15 @@ export interface StralforsErrorBase<K extends StralforsErrorKind = StralforsErro
 /** Kind-specific fields. */
 export interface StralforsErrorDetails {
   /** option or credential field that failed, never its value */
-  config: { /** option path, for example `credentials.cert` */ readonly field?: string };
+  config: {
+    /** option path, for example `credentials.cert`; `client` after `close()` */
+    readonly field?: string;
+  };
   /** the agreement (`actionId`) is unknown to the API */
-  agreement_not_found: { /** agreement id the call used; non-enumerable */ readonly actionId?: string | undefined };
+  agreement_not_found: {
+    /** agreement id the call used; non-enumerable */
+    readonly actionId?: string | undefined;
+  };
   /** the API could not bind the request body */
   bad_request: {
     /** binding-error field names (`$.` stripped) */
@@ -92,11 +98,20 @@ export interface StralforsErrorDetails {
     readonly faults?: readonly unknown[];
   };
   /** HTTP 429 */
-  rate_limited: { /** from `Retry-After` (delta-seconds or HTTP date); absent when missing or unreadable */ readonly retryAfterMs?: number | undefined };
+  rate_limited: {
+    /** from `Retry-After` (delta-seconds or HTTP date); absent when missing or unreadable */
+    readonly retryAfterMs?: number | undefined;
+  };
   /** the response did not match the expected shape */
-  schema: { /** paths that did not match; never values */ readonly paths: readonly string[] };
+  schema: {
+    /** paths that did not match; never values */
+    readonly paths: readonly string[];
+  };
   /** a local check failed before any request */
-  request_invalid: { /** paths of the failing fields */ readonly fields: readonly string[] };
+  request_invalid: {
+    /** paths of the failing fields, never values */
+    readonly fields: readonly string[];
+  };
 }
 
 /** An SDK error; narrow by `kind` to reach kind-specific fields. */
@@ -106,20 +121,30 @@ export type StralforsError<K extends StralforsErrorKind = StralforsErrorKind> = 
 
 /** Constructor arguments: safe fields plus raw vendor payloads (stored non-enumerable). */
 export type StralforsErrorInit<K extends StralforsErrorKind = StralforsErrorKind> = {
+  /** operation name, for example `omni.invoices.send` */
   operation: string;
+  /** HTTP status when there was a response */
   status?: number | undefined;
+  /** trace id from a problem-details body */
   traceId?: string | undefined;
+  /** whether a send reached the API */
   outcome?: 'not_sent' | 'unknown' | undefined;
+  /** raw composite faults; stored non-enumerable */
   faults?: readonly unknown[];
+  /** raw problem-details `errors` map; stored non-enumerable */
   errors?: Readonly<Record<string, unknown>>;
+  /** raw vendor detail text; stored non-enumerable */
   detail?: string;
+  /** agreement id the call used; stored non-enumerable */
   actionId?: string | undefined;
+  /** raw response body; stored non-enumerable */
   rawBody?: string;
 } & (K extends keyof StralforsErrorDetails ? Omit<StralforsErrorDetails[K], 'faults' | 'errors' | 'actionId'> : unknown);
 
 /** Constructor of `StralforsError`. Use {@link isStralforsError}, not `instanceof`, to recognise errors. */
 export interface StralforsErrorConstructor {
   new <K extends StralforsErrorKind>(kind: K, init: StralforsErrorInit<K>): StralforsError<K>;
+  /** shared prototype of every SDK error */
   readonly prototype: StralforsError;
 }
 
