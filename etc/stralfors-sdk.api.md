@@ -116,11 +116,8 @@ export const BASE_URLS: {
 
 // @public
 export interface CallOptions {
-    // (undocumented)
     maxBodyBytes?: number;
-    // (undocumented)
     signal?: AbortSignal;
-    // (undocumented)
     timeoutMs?: number;
 }
 
@@ -232,7 +229,6 @@ export interface ChannelMetadata {
 export interface ClientOptions {
     baseUrl?: string;
     ca?: string | Uint8Array;
-    // (undocumented)
     credentials: Credentials;
     environment: 'test' | 'prod';
     maxBodyBytes?: number;
@@ -259,9 +255,7 @@ export function createClient(options: ClientOptions): StralforsClient;
 // @public
 export interface Credentials {
     cert: PemSource;
-    // (undocumented)
     clientId: string;
-    // (undocumented)
     clientSecret: string;
     key: PemSource;
     passphrase?: string;
@@ -873,7 +867,6 @@ export interface OmniDocumentApi<D, T> {
     send(req: SendRequest<D>, opts?: CallOptions & {
         test?: boolean;
     }): Promise<SendReceipt>;
-    // (undocumented)
     templates(opts?: CallOptions): Promise<T[]>;
     validate(req: SendRequest<D>, opts?: CallOptions): Promise<ValidateResult>;
 }
@@ -1018,13 +1011,9 @@ export interface Quantity {
 // @public
 export interface RequestEvent {
     attachments?: AttachmentDigest[];
-    // (undocumented)
     durationMs: number;
-    // (undocumented)
     errorKind?: StralforsErrorKind;
-    // (undocumented)
     method: string;
-    // (undocumented)
     operation: string;
     retried: boolean;
     status?: number;
@@ -1108,10 +1097,8 @@ export interface SendRequest<D> {
 // @public
 export interface StralforsClient {
     close(): Promise<void>;
-    // (undocumented)
     readonly environment: 'test' | 'prod';
     lookup: LookupApi;
-    // (undocumented)
     omni: {
         apiInfo(opts?: CallOptions): Promise<ApiInfo>;
         invoices: OmniDocumentApi<InvoiceDocument, InvoiceTemplate>;
@@ -1125,16 +1112,14 @@ export interface StralforsClient {
 // @public
 export type StralforsError<K extends StralforsErrorKind = StralforsErrorKind> = K extends keyof StralforsErrorDetails ? StralforsErrorBase<K> & StralforsErrorDetails[K] : StralforsErrorBase<K>;
 
-// @public (undocumented)
+// @public
 export const StralforsError: StralforsErrorConstructor;
 
 // @public
 export interface StralforsErrorBase<K extends StralforsErrorKind = StralforsErrorKind> extends Error {
     readonly attachments?: readonly AttachmentDigest[] | undefined;
     readonly detail?: string;
-    // (undocumented)
     readonly kind: K;
-    // (undocumented)
     readonly name: 'StralforsError';
     readonly operation: string;
     readonly outcome?: 'not_sent' | 'unknown' | undefined;
@@ -1154,32 +1139,25 @@ export interface StralforsErrorConstructor {
 
 // @public
 export interface StralforsErrorDetails {
-    // (undocumented)
     agreement_not_found: {
         readonly actionId?: string | undefined;
     };
-    // (undocumented)
     bad_request: {
         readonly fields: readonly string[];
         readonly errors?: Readonly<Record<string, unknown>>;
     };
-    // (undocumented)
     config: {
         readonly field?: string;
     };
-    // (undocumented)
     rate_limited: {
         readonly retryAfterMs?: number | undefined;
     };
-    // (undocumented)
     request_invalid: {
         readonly fields: readonly string[];
     };
-    // (undocumented)
     schema: {
         readonly paths: readonly string[];
     };
-    // (undocumented)
     validation_failed: {
         readonly violations: readonly Violation[];
         readonly faults?: readonly unknown[];

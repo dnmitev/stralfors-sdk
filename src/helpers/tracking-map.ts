@@ -8,15 +8,19 @@ export type Outcome = 'delivered' | 'in_progress' | 'refused' | 'failed' | 'unkn
 
 /** A tracked document reduced to its outcome; free text and recipient data are never copied. */
 export interface TrackedDocument {
+  /** the API's document id */
   documentId?: string;
   /** the last channel's outcome (D-TT-FALLBACK-LAST-WINS); `unknown` without channels */
   outcome: Outcome;
+  /** channels in the order received */
   channels: {
+    /** channel id as received */
     channelId: number;
     /** tracking vocabulary, passed through (D-TT-CHANNEL-NAMES) */
     channelName: string;
     /** the status as received when it is a known name or a single word, else `'other'` (Story 6 #7) */
     status?: string;
+    /** outcome of this channel */
     outcome: Outcome;
   }[];
 }

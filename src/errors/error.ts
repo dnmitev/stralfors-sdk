@@ -49,7 +49,9 @@ export interface Violation {
 
 /** Fields every SDK error carries. */
 export interface StralforsErrorBase<K extends StralforsErrorKind = StralforsErrorKind> extends Error {
+  /** always `'StralforsError'` */
   readonly name: 'StralforsError';
+  /** stable error kind; branch on this, never on `message` */
   readonly kind: K;
   /** operation name, for example `omni.invoices.send` */
   readonly operation: string;
@@ -71,22 +73,30 @@ export interface StralforsErrorBase<K extends StralforsErrorKind = StralforsErro
 
 /** Kind-specific fields. */
 export interface StralforsErrorDetails {
-  config: { readonly field?: string };
+  /** option or credential field that failed, never its value */
+  config: { /** option path, for example `credentials.cert` */ readonly field?: string };
+  /** the agreement (`actionId`) is unknown to the API */
   agreement_not_found: { /** agreement id the call used; non-enumerable */ readonly actionId?: string | undefined };
+  /** the API could not bind the request body */
   bad_request: {
     /** binding-error field names (`$.` stripped) */
     readonly fields: readonly string[];
     /** raw problem-details `errors` map; non-enumerable */
     readonly errors?: Readonly<Record<string, unknown>>;
   };
+  /** the server dry run or send rejected the document */
   validation_failed: {
+    /** one entry per failed rule */
     readonly violations: readonly Violation[];
     /** raw composite faults; non-enumerable */
     readonly faults?: readonly unknown[];
   };
-  rate_limited: { readonly retryAfterMs?: number | undefined };
+  /** HTTP 429 */
+  rate_limited: { /** from `Retry-After` (delta-seconds or HTTP date); absent when missing or unreadable */ readonly retryAfterMs?: number | undefined };
+  /** the response did not match the expected shape */
   schema: { /** paths that did not match; never values */ readonly paths: readonly string[] };
-  request_invalid: { readonly fields: readonly string[] };
+  /** a local check failed before any request */
+  request_invalid: { /** paths of the failing fields */ readonly fields: readonly string[] };
 }
 
 /** An SDK error; narrow by `kind` to reach kind-specific fields. */
@@ -143,6 +153,10 @@ class ErrorImpl extends Error {
 Object.defineProperty(ErrorImpl.prototype, 'name', { value: 'StralforsError' });
 Object.defineProperty(ErrorImpl.prototype, BRAND, { value: true });
 
+/**
+ * The SDK's error class. Every operation throws only this type; narrow with {@link isStralforsError}
+ * and `kind`. Messages are fixed per kind and never contain ids or payload values.
+ */
 export const StralforsError = ErrorImpl as unknown as StralforsErrorConstructor;
 
 /** True for an SDK error from any copy of this package (ESM or CommonJS build, FR-032). */

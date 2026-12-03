@@ -9,7 +9,14 @@ export const formatTimestamp = (d: Date): string => `${d.toISOString().slice(0, 
  * A PDF attachment object (an `EmbeddedDocumentBinaryObject`) plus the digest the send receipt
  * reports for the same bytes.
  */
-export function pdfAttachment(bytes: Uint8Array, filename: string): { object: EmbeddedDocumentBinaryObject; sha256: string; size: number } {
+export function pdfAttachment(bytes: Uint8Array, filename: string): {
+  /** the attachment object for the document */
+  object: EmbeddedDocumentBinaryObject;
+  /** hex SHA-256 of `bytes` */
+  sha256: string;
+  /** byte length of `bytes` */
+  size: number;
+} {
   return { object: { filename, mimeCode: 'application/pdf', value: Buffer.from(bytes).toString('base64') }, sha256: sha256(bytes), size: bytes.length };
 }
 

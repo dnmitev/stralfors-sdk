@@ -16,6 +16,7 @@ import { checkSendRequest } from './checks.js';
 export interface OmniDocumentApi<D, T> {
   /** client-wide catalogue without `actionId`, the agreement's channels with it (D-OMNI-CHANNELS-SCOPE) */
   channels(q?: { actionId?: string }, opts?: CallOptions): Promise<ChannelList>;
+  /** invoice templates, or letter layouts */
   templates(opts?: CallOptions): Promise<T[]>;
   /**
    * Rule tree for one channel, returned as received; `templateStandardId` defaults to 0 (FR-016,

@@ -4,11 +4,13 @@ import { readFileSync } from 'node:fs';
 import { StralforsError } from './errors/error.js';
 
 /** PEM material: a file path, PEM text or bytes. */
-export type PemSource = { path: string } | string | Uint8Array;
+export type PemSource = { /** file path, read once at client creation */ path: string } | string | Uint8Array;
 
 /** API user credentials and the mTLS client certificate. */
 export interface Credentials {
+  /** OIDC client id of the API user */
   clientId: string;
+  /** OIDC client secret of the API user */
   clientSecret: string;
   /** client certificate (PEM) */
   cert: PemSource;

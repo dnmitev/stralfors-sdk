@@ -8,6 +8,7 @@ import type { AttachmentDigest } from './types/omni.js';
 export interface ClientOptions {
   /** picks the base URL */
   environment: 'test' | 'prod';
+  /** API user and mTLS material; checked at creation */
   credentials: Credentials;
   /** `https:` base URL override, for tests and mocks */
   baseUrl?: string;
@@ -25,18 +26,25 @@ export interface ClientOptions {
 
 /** Options every operation takes (FR-026, FR-039). */
 export interface CallOptions {
+  /** aborts the call; a send aborted after its body left reports `outcome: 'unknown'` */
   signal?: AbortSignal;
+  /** overrides the client's per-request timeout */
   timeoutMs?: number;
+  /** overrides the client's response size limit */
   maxBodyBytes?: number;
 }
 
 /** Per-call event for observability (FR-027). */
 export interface RequestEvent {
+  /** operation name, for example `omni.invoices.send` */
   operation: string;
+  /** HTTP method */
   method: string;
   /** HTTP status of the last response, when there was one */
   status?: number;
+  /** wall time of the whole call, including a 401 repeat */
   durationMs: number;
+  /** set when the call failed */
   errorKind?: StralforsErrorKind;
   /** a 401 was answered with a fresh token and one repeat */
   retried: boolean;

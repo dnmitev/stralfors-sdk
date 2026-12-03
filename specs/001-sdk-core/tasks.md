@@ -347,12 +347,12 @@ within 100 ms; other waiters still get the token.
 - [x] T113 [P] Implement scripts/live-check.ts (opt-in, credentials file outside the repo, read and dry-run operations only, prints shapes, counts and error kinds) and script `live:check`, per FR-033; include one letters layout read and one example read to confirm their response shapes (phase-03 audit)
 - [x] T113a Contract-drift findings, tests: pin the UBL `party` wrapper on invoice parties (accountingSupplier, accountingCustomer, buyerCustomer, sellerSupplier incl. accountingContact, taxRepresentative) and letter receiver/sender parties, flat `payeeParty`; the optional vendor fields on apiInfo (description, contact, documentation), template `type.value`, plain lookup `subCustomers` and read `subCustomerId` (FR-036)
 - [x] T113b Contract-drift findings, code: fix src/types/omni.ts and src/types/lookup.ts per T113a, update fixtures' expectations via the test-writer only, refresh scripts/contract-drift.baseline.txt so `contract-drift` exits 0
-- [ ] T114 Write README.md (install, quickstart with fake values, credentials, PROD warning, errors and resend, link to guides) per FR-030 (FR-029: test-flag sends to PROD are processed for real; validate is the only side-effect-free check)
-- [ ] T115 [P] Write docs/guides/sending.md (idempotency, outcomes, receipts, archiving attachments before send keyed by digest and consignment id)
-- [ ] T116 [P] Write docs/guides/validation.md (automatic checks, rule-tree helper, dry run)
-- [ ] T117 [P] Write docs/guides/lookup.md and docs/guides/tracking.md
-- [ ] T118 [P] Write docs/guides/logging-and-tracing.md (onEvent → logger; metric names per contracts/public-api.md with OpenTelemetry and prom-client recipes; HTTP spans via undici instrumentation)
-- [ ] T119 Add TSDoc to every export; generate the TypeDoc reference; run all gates, consumer matrix and `mutation`; add a Changeset for 0.1.0
+- [x] T114 Write README.md (install, quickstart with fake values, credentials, PROD warning, errors and resend, link to guides) per FR-030 (FR-029: test-flag sends to PROD are processed for real; validate is the only side-effect-free check)
+- [x] T115 [P] Write docs/guides/sending.md (idempotency, outcomes, receipts, archiving attachments before send keyed by digest and consignment id)
+- [x] T116 [P] Write docs/guides/validation.md (automatic checks, rule-tree helper, dry run)
+- [x] T117 [P] Write docs/guides/lookup.md and docs/guides/tracking.md
+- [x] T118 [P] Write docs/guides/logging-and-tracing.md (onEvent → logger; metric names per contracts/public-api.md with OpenTelemetry and prom-client recipes; HTTP spans via undici instrumentation)
+- [x] T119 Add TSDoc to every export; generate the TypeDoc reference; run all gates, consumer matrix and `mutation`; add a Changeset for 0.1.0
 
 ### Audit and records
 

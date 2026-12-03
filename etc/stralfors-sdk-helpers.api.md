@@ -6,11 +6,8 @@
 
 // @public
 export interface CallOptions {
-    // (undocumented)
     maxBodyBytes?: number;
-    // (undocumented)
     signal?: AbortSignal;
-    // (undocumented)
     timeoutMs?: number;
 }
 
@@ -231,14 +228,12 @@ export interface TrackedChannelRaw {
 
 // @public
 export interface TrackedDocument {
-    // (undocumented)
     channels: {
         channelId: number;
         channelName: string;
         status?: string;
         outcome: Outcome;
     }[];
-    // (undocumented)
     documentId?: string;
     outcome: Outcome;
 }

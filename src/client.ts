@@ -12,6 +12,7 @@ import type { ApiInfo, InvoiceDocument, InvoiceTemplate, LetterDocument, LetterL
 
 /** An SDK client; one connection pool and one token cache per client. */
 export interface StralforsClient {
+  /** environment chosen at creation */
   readonly environment: 'test' | 'prod';
   /** scopes of the current token; fetches a token when none is cached (FR-003) */
   scopes(opts?: CallOptions): Promise<string[]>;
@@ -19,10 +20,13 @@ export interface StralforsClient {
   setCredentials(credentials: Credentials): void;
   /** closes the connection pool; later calls reject with `config` */
   close(): Promise<void>;
+  /** Omni API: invoices and letters */
   omni: {
     /** API info, the health and lifecycle signal (research R15) */
     apiInfo(opts?: CallOptions): Promise<ApiInfo>;
+    /** invoice operations */
     invoices: OmniDocumentApi<InvoiceDocument, InvoiceTemplate>;
+    /** letter operations; `templates` reads layouts */
     letters: OmniDocumentApi<LetterDocument, LetterLayout>;
   };
   /** Channel Lookup: start, then read until done (FR-017) */

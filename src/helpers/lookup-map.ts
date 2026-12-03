@@ -15,7 +15,12 @@ const normalise = (s: string): string => s.normalize('NFKC').toLowerCase().repla
  * (D-LOOKUP-MATCHED-ONLY). Candidates compare ignoring case, spaces and punctuation. `unrecognised`
  * counts matched entries that match no input candidate.
  */
-export function mapLookup(candidates: readonly string[], read: Extract<LookupRead, { state: 'done' }>): { results: LookupChannelResult[]; unrecognised: number } {
+export function mapLookup(candidates: readonly string[], read: Extract<LookupRead, { state: 'done' }>): {
+  /** one entry per channel, `available` in candidate order */
+  results: LookupChannelResult[];
+  /** matched entries that match no input candidate */
+  unrecognised: number;
+} {
   const keys = candidates.map(normalise);
   const known = new Set(keys.filter((k) => k !== ''));
   let unrecognised = 0;
