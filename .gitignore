@@ -6,6 +6,9 @@ coverage/
 *.pem
 *.key
 *.p12
+# Local live-check credentials (copy creds.example.json); never commit.
+creds.json
+.local/
 CLAUDE.local.md
 .claude/settings.local.json
 # Vendor OpenAPI specs are licensed "Proprietary": fetch at build time, never commit.

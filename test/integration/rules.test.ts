@@ -48,22 +48,46 @@ describe.each(TYPES)('%s rules', (type) => {
     server.route(`GET ${OMNI}/${type}/rules`, (_q, res) => json(res, 200, corpusRules(type, 'Kivra')));
   };
 
-  it('Story 4 #5, FR-016, D-RULES-TEMPLATE-HIDDEN: no template given -> templateStandardId=0 is requested', async () => {
+  it.runIf(type === 'invoices')('Story 4 #5, FR-016, D-RULES-TEMPLATE-HIDDEN: no template given -> templateStandardId=0 is requested', async () => {
     await serve();
-    await client().omni[type].rules({ channel: 'Kivra' });
+    await client().omni.invoices.rules({ channel: 'Kivra' });
     expect(query(0).get('channel')).toBe('Kivra');
     expect(query(0).get('templateStandardId')).toBe('0');
   });
 
-  it('FR-016: an explicit template is requested as given', async () => {
+  it.runIf(type === 'invoices')('FR-016: an explicit template is requested as given', async () => {
     await serve();
-    await client().omni[type].rules({ channel: 'Kivra', templateStandardId: 2 });
+    await client().omni.invoices.rules({ channel: 'Kivra', templateStandardId: 2 });
     expect(query(0).get('templateStandardId')).toBe('2');
   });
 
   it('FR-005: the rules answer is returned as received', async () => {
     await serve();
     await expect(client().omni[type].rules({ channel: 'Kivra' })).resolves.toMatchObject({ channel: 'Kivra', rules: corpusRules(type, 'Kivra').rules });
+  });
+});
+
+const serveLetterRules = async () => {
+  server = await startServer(pki);
+  server.route(`GET ${OMNI}/letters/rules`, (_q, res) => json(res, 200, corpusRules('letters', 'Kivra')));
+};
+
+describe('letters rules query (FR-016, D-RULES-TEMPLATE-HIDDEN)', () => {
+
+  it('FR-016, D-RULES-TEMPLATE-HIDDEN: letters rules with no layout given -> layoutStandardId=0, no templateStandardId', async () => {
+    await serveLetterRules();
+    await client().omni.letters.rules({ channel: 'Kivra' });
+    expect(query(0).get('channel')).toBe('Kivra');
+    expect(query(0).get('layoutStandardId')).toBe('0');
+    expect(query(0).has('templateStandardId')).toBe(false);
+  });
+
+  it('FR-016: letters rules with an explicit layout -> layoutStandardId as given, no templateStandardId', async () => {
+    await serveLetterRules();
+    await client().omni.letters.rules({ channel: 'Kivra', layoutStandardId: 2 });
+    expect(query(0).get('channel')).toBe('Kivra');
+    expect(query(0).get('layoutStandardId')).toBe('2');
+    expect(query(0).has('templateStandardId')).toBe(false);
   });
 });
 

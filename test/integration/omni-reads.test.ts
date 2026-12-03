@@ -1,6 +1,7 @@
 // API Omni read operations through the public client against the local mTLS server
 // (Story 1 #1-#7, FR-005, FR-010, FR-011, FR-037). Rules defaults (FR-016) are pinned in phase 06.
 import { randomUUID } from 'node:crypto';
+import { inspect } from 'node:util';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { API_LIFECYCLE_STATES, createClient, type RequestEvent, type StralforsClient } from '../../src/index.ts';
 import { narrow } from '../helpers/kinds.ts';
@@ -36,10 +37,14 @@ const client = (onEvent?: (e: RequestEvent) => void) => {
 const rejection = (p: Promise<unknown>) => p.then(() => { throw new Error('expected a rejection'); }, (e: unknown) => e);
 const query = (i: number) => new URL(server.apiRequests()[i]!.url, 'https://x').searchParams;
 
-// Synthetic example document; the field values are placeholders, not vendor data.
+// Synthetic example answer, a full send request; the field values are placeholders, not vendor data.
 const exampleOf = (type: (typeof TYPES)[number]) => ({
-  documentHeader: { timeStamp: '2026-01-01T00:00:00Z', channelPriority: ['Print'], sTT: { externalDocId: 'ext-0001' } },
-  [BODY[type]]: { id: 'example-0001', note: 'placeholder' },
+  actionId: '00000000-0000-4000-8000-000000000000',
+  consignmentId: 'example-consignment-0001',
+  document: {
+    documentHeader: { timeStamp: '2026-01-01T00:00:00Z', channelPriority: ['Print'], sTT: { externalDocId: 'ext-0001' } },
+    [BODY[type]]: { id: 'example-0001', note: 'placeholder' },
+  },
 });
 
 beforeAll(async () => {
@@ -154,14 +159,29 @@ describe('malformed answers (FR-028)', () => {
     ['apiInfo', `GET ${OMNI}/apiinfo`, ['active'], (c: StralforsClient) => c.omni.apiInfo()],
     ['invoices.channels', `GET ${OMNI}/invoices/channels`, { channels: ['Print'] }, (c: StralforsClient) => c.omni.invoices.channels()],
     ['invoices.templates', `GET ${OMNI}/invoices/templates`, [1, 2], (c: StralforsClient) => c.omni.invoices.templates()],
-    ['invoices.example', `GET ${OMNI}/invoices/document`, { documentHeader: {} }, (c: StralforsClient) => c.omni.invoices.example({ channels: 'Print' })],
-    ['letters.example', `GET ${OMNI}/letters/document`, { documentHeader: {}, invoice: {} }, (c: StralforsClient) => c.omni.letters.example({ channels: 'Print' })],
+    ['invoices.example (no body part)', `GET ${OMNI}/invoices/document`, { actionId: 'a', consignmentId: 'c', document: { documentHeader: {} } }, (c: StralforsClient) => c.omni.invoices.example({ channels: 'Print' })],
+    ['letters.example (invoice body part)', `GET ${OMNI}/letters/document`, { actionId: 'a', consignmentId: 'c', document: { documentHeader: {}, invoice: {} } }, (c: StralforsClient) => c.omni.letters.example({ channels: 'Print' })],
+    ['invoices.example (bare document)', `GET ${OMNI}/invoices/document`, { documentHeader: {}, invoice: {} }, (c: StralforsClient) => c.omni.invoices.example({ channels: 'Print' })],
   ] as const;
 
   it.each(cases)('FR-028: a malformed %s answer -> schema', async (_name, route, body, call) => {
     server = await startServer(pki);
     server.route(route, (_q, res) => json(res, 200, body));
     expect(narrow(await rejection(call(client())), 'schema').kind).toBe('schema');
+  });
+});
+
+describe('schema errors keep the raw body (FR-028)', () => {
+  it('FR-028: a wrong-shape invoices.example answer -> schema with rawBody readable by name, absent from every rendering', async () => {
+    const sentinel = `raw-${randomUUID()}`;
+    const raw = JSON.stringify({ invoice: { id: sentinel } });
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/invoices/document`, (_q, res) => json(res, 200, { invoice: { id: sentinel } }));
+    const e = narrow(await rejection(client().omni.invoices.example({ channels: 'Print' })), 'schema');
+    expect(e.rawBody).toBe(raw);
+    expect(Object.keys(e)).not.toContain('rawBody');
+    const rendered = `${e.message} ${JSON.stringify(e)} ${JSON.stringify({ ...e })} ${Object.keys(e).join(',')} ${inspect(e, { depth: 10 })}`;
+    expect(rendered).not.toContain(sentinel);
   });
 });
 
@@ -182,10 +202,17 @@ describe('operation names and example query (FR-027, FR-034)', () => {
     expect(ops).toEqual(['omni.apiInfo', `omni.${type}.channels`, `omni.${type}.templates`, `omni.${type}.example`]);
   });
 
-  it.each(TYPES)('FR-034: %s example joins channels with commas and sends defaultChannel and templateStandardId', async (type) => {
+  it('FR-034: invoices example joins channels with commas and sends defaultChannel and templateStandardId', async () => {
     server = await startServer(pki);
-    server.route(`GET ${OMNI}/${type}/document`, (_q, res) => json(res, 200, exampleOf(type)));
-    await client().omni[type].example({ channels: ['Kivra', 'Print'], defaultChannel: 'Print', templateStandardId: 2 });
+    server.route(`GET ${OMNI}/invoices/document`, (_q, res) => json(res, 200, exampleOf('invoices')));
+    await client().omni.invoices.example({ channels: ['Kivra', 'Print'], defaultChannel: 'Print', templateStandardId: 2 });
     expect(Object.fromEntries(query(0))).toEqual({ channels: 'Kivra,Print', defaultChannel: 'Print', templateStandardId: '2' });
+  });
+
+  it('FR-034, FR-016: letters example sends layoutStandardId as given, no templateStandardId', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/letters/document`, (_q, res) => json(res, 200, exampleOf('letters')));
+    await client().omni.letters.example({ channels: ['Kivra', 'Print'], defaultChannel: 'Print', layoutStandardId: 2 });
+    expect(Object.fromEntries(query(0))).toEqual({ channels: 'Kivra,Print', defaultChannel: 'Print', layoutStandardId: '2' });
   });
 });

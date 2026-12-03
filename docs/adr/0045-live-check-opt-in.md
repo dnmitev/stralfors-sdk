@@ -23,5 +23,15 @@ Alternatives: Nightly live smoke test in CI: needs stored credentials (rejected 
 Allow PROD: a send cannot be made safe there. Include a send on TEST: still creates a real document
 on the vendor side; the dry run gives the same coverage.
 
+Amendment (2026-12-03): for local use the credentials may also live inside the repository,
+as long as git ignores them. `creds.example.json` is a tracked template with placeholders; the
+maintainer copies it to `creds.json` (git-ignored) and puts the PEM files in `.local/` (git-ignored).
+With no flag or environment variable the script reads `creds.json`. Any credentials or PEM path
+inside the repository that `git check-ignore` does not report as ignored stops the script with
+code 2, so a committed secret cannot be used by accident. PEM paths resolve relative to the
+credentials file. The agreement id (`actionId`) is not a credential: like an application, the
+script takes it per call, from `--action-id` or `STRALFORS_LIVE_ACTION_ID`, and uses it for the
+channel lists and the validate dry run. Credentials still never go into CI or GitHub secrets.
+
 Links: FR-033, SC-001; constitution I, V; ADR 0021, 0031, 0032; drift
 D-OMNI-PROD-TEST-FLAG-REAL; `scripts/live-check.ts`; commit 0e29be1.

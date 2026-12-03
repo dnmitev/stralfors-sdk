@@ -117,10 +117,13 @@ Each entry has a `check:` field:
 ## D-OMNI-EXAMPLE-PLACEHOLDERS
 
 - documented: the example document endpoint returns an example document for the given channels.
-- observed: the example's values are placeholders (pattern texts, generic strings, placeholder
-  ids); it is not a valid document and its leaves need not match their field types.
-- SDK handling: `example()` checks only that the header and the body part are objects and returns
-  the document as given. It is a shape reference; the SDK never uses it to fill a request.
+- observed: the answer is a full send request (`actionId`, `consignmentId`, `document`) with a
+  placeholder agreement id and consignment id. Its values are placeholders (pattern texts, generic
+  strings, placeholder ids); it is not a valid request and its leaves need not match their field
+  types. It must never be sent as-is.
+- SDK handling: `example()` checks only that `document` holds an object header and body part, and
+  returns the send request as given; the ids pass through unchecked. It is a shape reference; the
+  SDK never uses it to fill a request. A bare document answer is a `schema` error.
 - tests: test/integration/omni-reads.test.ts
 - check: none
 
@@ -235,11 +238,15 @@ Each entry has a `check:` field:
 
 ## D-RULES-TEMPLATE-HIDDEN
 
-- documented: `templateStandardId` is an optional query parameter of the rules request.
+- documented: `templateStandardId` (invoices) and `layoutStandardId` (letters) are optional query
+  parameters of the rules and example requests. Letters do not take `templateStandardId`. The
+  rules answer names the field `templateStandardId` for both document types.
 - observed: without it, template-dependent rules (for example the mandatory embedded PDF
   attachment of layout templates) are left out of the answer.
-- SDK handling: `rules()` sends `templateStandardId=0` when none is given.
-- tests: test/integration/rules.test.ts
+- SDK handling: `invoices.rules()` sends `templateStandardId=0` and `letters.rules()` sends
+  `layoutStandardId=0` when none is given; the option name is typed per document type.
+- tests: test/integration/rules.test.ts, test/integration/omni-reads.test.ts,
+  test/types/standard-id.test-d.ts
 - check: none
 
 ## D-RULES-DOTNET-PATTERNS

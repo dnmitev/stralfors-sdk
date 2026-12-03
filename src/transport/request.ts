@@ -148,7 +148,7 @@ export function createTransport(o: TransportOptions, credentialsOp?: string): Tr
       if (!req.schema) return value as T;
       const parsed = req.schema.safeParse(value);
       if (parsed.success) return parsed.data;
-      throw new StralforsError('schema', { operation, status: res.status, paths: [...new Set(parsed.error.issues.map((i) => i.path.join('.')))] });
+      throw new StralforsError('schema', { operation, status: res.status, rawBody: res.body, paths: [...new Set(parsed.error.issues.map((i) => i.path.join('.')))] });
     }
   }
 

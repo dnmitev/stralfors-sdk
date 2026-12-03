@@ -5,7 +5,7 @@ import type { Credentials } from './credentials.js';
 import { StralforsError } from './errors/error.js';
 import { lookupApi, type LookupApi } from './lookup/api.js';
 import { omniDocuments, type OmniDocumentApi } from './omni/documents.js';
-import { apiInfoSchema, invoiceDocumentSchema, letterDocumentSchema, templatesSchema } from './schemas/omni.js';
+import { apiInfoSchema, invoiceExampleSchema, letterExampleSchema, templatesSchema } from './schemas/omni.js';
 import { trackingApi, type TrackingApi } from './tracking/api.js';
 import { createTransport, type Transport, type TransportRequest } from './transport/request.js';
 import type { ApiInfo, InvoiceDocument, InvoiceTemplate, LetterDocument, LetterLayout } from './types/omni.js';
@@ -27,7 +27,7 @@ export interface StralforsClient {
     /** invoice operations */
     invoices: OmniDocumentApi<InvoiceDocument, InvoiceTemplate>;
     /** letter operations; `templates` reads layouts */
-    letters: OmniDocumentApi<LetterDocument, LetterLayout>;
+    letters: OmniDocumentApi<LetterDocument, LetterLayout, 'layoutStandardId'>;
   };
   /** Channel Lookup: start, then read until done (FR-017) */
   lookup: LookupApi;
@@ -69,8 +69,8 @@ export function createClient(options: ClientOptions): StralforsClient {
     close: () => (closing ??= current.transport.close()),
     omni: {
       apiInfo: (opts) => request({ operation: 'omni.apiInfo', method: 'GET', path: ENDPOINTS.omni.apiInfo, schema: apiInfoSchema }, opts),
-      invoices: omniDocuments(request, 'invoices', resolved, { document: invoiceDocumentSchema, templates: templatesSchema }),
-      letters: omniDocuments(request, 'letters', resolved, { document: letterDocumentSchema, templates: templatesSchema }),
+      invoices: omniDocuments(request, 'invoices', resolved, { example: invoiceExampleSchema, templates: templatesSchema }),
+      letters: omniDocuments(request, 'letters', resolved, { example: letterExampleSchema, templates: templatesSchema }),
     },
     lookup: lookupApi(request),
     tracking: trackingApi(request),
