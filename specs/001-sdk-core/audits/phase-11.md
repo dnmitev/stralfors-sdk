@@ -100,3 +100,42 @@ findings:
 deductions: -5 mutation not re-run by the auditor (orchestrator log at the same sha e276514 inspected); -5 T136 agent separation evidenced only by commit content and trailers; -5 judgement that T124/T132 behaviour changes need a changeset and T125 counts as breaking under Constitution VI.
 
 Path to GO: add the changeset (finding 1) and the constants tests with the user's recorded exception (finding 2); the low findings can follow as ATTENTION items.
+
+## Re-audit (after 631fe4f, c868aed)
+
+# Phase 11 re-audit — ATTENTION (90)
+
+Scope: `301ba03..c868aed`. 631fe4f touches only test/** (3 files); c868aed touches only .changeset/** (2 files).
+
+User exception (recorded): the user accepted the test-after order of `INVOICE_TYPE_CODE_INFO` /
+`PAYMENT_MEANS_CODE_INFO` (feat commits d5de356, c807ebe, tests added later in 631fe4f) as a one-time
+exception to Constitution V. It sets no precedent. The user chose "Minor, marked breaking" for the bump.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | Traceability | PASS | test/unit/constants-info.test.ts and test/types/constants-info.test-d.ts cite FR-037; test/integration/tracking.test.ts new cases cite FR-031 (history shape) and FR-043 (new fields). |
+| 2 | TDD evidence | PASS (with user exception) | T122–T136 as before. Constants: test-after, accepted by the user as a one-time exception (above). 631fe4f is a test commit after the code, so it was green when written (no red run possible). |
+| 3 | Role separation | PASS | `git diff --name-only` 631fe4f: test/** only; c868aed: .changeset/** only. |
+| 4 | Gates | PASS | Own runs at c868aed: `npm test` 1347 passed / 2 skipped (33 files), run twice, same result; `npm run test:types` 85 passed (11 files); typecheck rc=0; lint rc=0; safety rc=0 (gitleaks: no leaks found). No src/** change since e276514, so earlier mutation, build and consumer runs still hold. |
+| 5 | Constitution I–VII + Security | PASS | VI: .changeset/phase-11-convergence.md `minor`, opens with **Breaking:** for unlisted 4xx -> non-retryable `bad_request`; .changeset/describe-code-lists.md now `minor`. Wording checked against the code: src/errors/map.ts:93-96 (4xx except 408 -> `badRequest`, fields from `errors` or []; 408/5xx/other -> `upstream`); src/helpers/tracking-map.ts:64 `latestDocument`; src/helpers/tracking-map.ts:50 single-word rule -> `other`; src/schemas/tracking.ts:11-20 (new fields), :33-40 (history shape check); contracts/errors.md:43 `token_format` reserved. Test data synthetic (randomUUID, `INV-…`, `2030-…`). No dependency, logging or src change. |
+| 6 | Test quality | PASS with findings | constants-info: key set equals the code lists, names and descriptions non-empty; type test pins keys to the unions. tracking: nested `statusHistory` not an array -> `schema`, well-formed history passes, the 5 new fields pass through and each wrong type -> `schema`. Error tests assert `kind` and `operation` only, not the issue path (residual, below). |
+| 7 | Lazy code | PASS | No code change. One `withFields` helper used by 6 cases. |
+
+Finding status:
+1. .changeset missing (high): RESOLVED in c868aed (phase-11-convergence.md, minor, breaking note; wording matches the code).
+2. constants untested (high): RESOLVED in 631fe4f (unit + type tests); test-after order closed by the user's one-time exception.
+3. describe-code-lists patch (low): RESOLVED in c868aed (`minor`).
+4. 418 row left red over 5b0a8b0..57bfee5 (medium, process): OPEN, ATTENTION. No code fix; process rule stands. owner: test-writer, implementer.
+5. nested history shape untested at runtime (low): RESOLVED in 631fe4f (test/integration/tracking.test.ts, `statusHistory: 'not-an-array'` -> `schema`). Residual: the test does not assert the issue path. owner: test-writer.
+6. new tracking fields not exercised (low): RESOLVED in 631fe4f (pass-through and 5 wrong-type cases). Residual: `fileId` / `documentKeyId` typed `number` (src/types/tracking.ts:49,51) with no drift record backing the type; a string from the API now raises `schema`. owner: implementer (confirm with a drift id or relax to `number | string`).
+7. 488a9d3, a5f616e no red/green summary (low): OPEN, ATTENTION. fix: summarise in the PR description. owner: test-writer, implementer.
+8. docs/diagrams/phase-workflow.html stale (low): OPEN, ATTENTION. fix: regenerate from docs/diagrams/phase-workflow.md. owner: adr-writer.
+
+findings:
+- test/unit/errors.map.test.ts:97: medium (process, finding 4) red suite committed across 9 commits. fix: test writer sweeps assertions a ruling touches; implementer stops on any unrelated red. owner: test-writer, implementer.
+- 488a9d3, a5f616e: low no red/green run summary (finding 7). fix: PR description. owner: test-writer, implementer.
+- docs/diagrams/phase-workflow.html: low stale Archify view (finding 8). fix: regenerate. owner: adr-writer.
+- src/types/tracking.ts:49: low `fileId`/`documentKeyId` number type not backed by a drift id (finding 6 residual). fix: cite or record the observed type in docs/drift.md, or widen. owner: implementer.
+- test/integration/tracking.test.ts:165: low schema error test checks kind only, not the path (finding 5 residual). fix: assert the issue path names `statusHistory`. owner: test-writer.
+
+deductions: -5 mutation, build and consumer gates not re-run (no src change since e276514, earlier runs carried over); -5 open process findings 4 and 7 and the unconfirmed number type for `fileId`/`documentKeyId`.
