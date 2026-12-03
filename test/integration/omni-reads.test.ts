@@ -197,17 +197,17 @@ describe('operation names and example query (FR-027, FR-034)', () => {
     expect(ops).toEqual(['omni.apiInfo', `omni.${type}.channels`, `omni.${type}.templates`, `omni.${type}.example`]);
   });
 
-  it.each(TYPES)('FR-034: %s example joins channels with commas and sends defaultChannel and templateStandardId', async (type) => {
+  it('FR-034: invoices example joins channels with commas and sends defaultChannel and templateStandardId', async () => {
     server = await startServer(pki);
-    server.route(`GET ${OMNI}/${type}/document`, (_q, res) => json(res, 200, exampleOf(type)));
-    await client().omni[type].example({ channels: ['Kivra', 'Print'], defaultChannel: 'Print', templateStandardId: 2 });
+    server.route(`GET ${OMNI}/invoices/document`, (_q, res) => json(res, 200, exampleOf('invoices')));
+    await client().omni.invoices.example({ channels: ['Kivra', 'Print'], defaultChannel: 'Print', templateStandardId: 2 });
     expect(Object.fromEntries(query(0))).toEqual({ channels: 'Kivra,Print', defaultChannel: 'Print', templateStandardId: '2' });
   });
 
   it('FR-034, FR-016: letters example sends layoutStandardId as given, no templateStandardId', async () => {
     server = await startServer(pki);
     server.route(`GET ${OMNI}/letters/document`, (_q, res) => json(res, 200, exampleOf('letters')));
-    await client().omni.letters.example({ channels: ['Kivra', 'Print'], layoutStandardId: 2 });
-    expect(Object.fromEntries(query(0))).toEqual({ channels: 'Kivra,Print', layoutStandardId: '2' });
+    await client().omni.letters.example({ channels: ['Kivra', 'Print'], defaultChannel: 'Print', layoutStandardId: 2 });
+    expect(Object.fromEntries(query(0))).toEqual({ channels: 'Kivra,Print', defaultChannel: 'Print', layoutStandardId: '2' });
   });
 });
