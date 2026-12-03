@@ -42,7 +42,8 @@ jobs:
         if: github.event_name == 'pull_request'
         run: node scripts/check-commit-roles.ts --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
       - name: Changesets status
-        if: github.event_name == 'pull_request'
+        # A release PR (branch release-*) consumes the changesets, so it has none to report.
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release-')
         run: npx changeset status --since="origin/${{ github.base_ref }}"
 
   consumers:
