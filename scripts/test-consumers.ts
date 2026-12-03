@@ -42,7 +42,9 @@ try {
       console.log(`${name}: type-check ok with TypeScript ${run(dir, 'npx', ['tsc', '-v']).trim()}`);
     }
   }
-} catch {
+} catch (error) {
+  // Report the failing step: without this a CI failure shows only "exit code 1".
+  console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 } finally {
   pki.cleanup();
