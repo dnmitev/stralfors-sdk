@@ -10,6 +10,7 @@ export {
   API_LIFECYCLE_STATES,
   BASE_URLS,
   ENDPOINTS,
+  INVOICE_TYPE_CODE_INFO,
   INVOICE_TYPE_CODES,
   LOOKUP_CHANNELS,
   OMNI_CHANNELS,
@@ -18,6 +19,7 @@ export {
   SCHEME_IDS,
   TEMPLATE_STANDARD_IDS,
   TRACKING_STATUSES,
+  type InvoiceTypeCode,
   type LookupChannel,
   type OmniChannelName,
 } from './constants.js';

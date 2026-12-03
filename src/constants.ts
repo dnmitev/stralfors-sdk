@@ -56,6 +56,28 @@ export type LookupChannel = (typeof LOOKUP_CHANNELS)[number];
 // ponytail: the rule trees list more UNCL1001 codes than these; extend when a rule tree shows them.
 /** Invoice type codes (UNCL1001 subset) seen in the API's rule trees; 380 invoice, 381 credit note. */
 export const INVOICE_TYPE_CODES = Object.freeze(['71', '80', '81', '82', '83', '84', '102', '218', '219', '331', '380', '381', '382', '383', '386', '388'] as const);
+/** An invoice type code from `INVOICE_TYPE_CODES`. */
+export type InvoiceTypeCode = (typeof INVOICE_TYPE_CODES)[number];
+
+/** UNCL1001 name and description of each code in `INVOICE_TYPE_CODES`. */
+export const INVOICE_TYPE_CODE_INFO: Readonly<Record<InvoiceTypeCode, { readonly name: string; readonly description: string }>> = Object.freeze({
+  '71': { name: 'Request for payment', description: 'Document/message issued by a creditor to a debtor to request payment of one or more invoices past due.' },
+  '80': { name: 'Debit note related to goods or services', description: 'Debit information related to a transaction for goods or services to the relevant party.' },
+  '81': { name: 'Credit note related to goods or services', description: 'Document message used to provide credit information related to a transaction for goods or services to the relevant party.' },
+  '82': { name: 'Metered services invoice', description: 'Document/message claiming payment for the supply of metered services (e.g., gas, electricity, etc.) supplied to a fixed meter whose consumption is measured over a period of time.' },
+  '83': { name: 'Credit note related to financial adjustments', description: 'Document message for providing credit information related to financial adjustments to the relevant party, e.g., bonuses.' },
+  '84': { name: 'Debit note related to financial adjustments', description: 'Document/message for providing debit information related to financial adjustments to the relevant party.' },
+  '102': { name: 'Tax notification', description: 'Used to specify that the message is a tax notification.' },
+  '218': { name: 'Final payment request based on completion of work', description: 'The final payment request of a series of payment requests submitted upon completion of all the work.' },
+  '219': { name: 'Payment request for completed units', description: 'A request for payment for completed units.' },
+  '331': { name: 'Commercial invoice which includes a packing list', description: 'Commercial transaction (invoice) will include a packing list.' },
+  '380': { name: 'Commercial invoice', description: 'Document/message claiming payment for goods or services supplied under conditions agreed between seller and buyer.' },
+  '381': { name: 'Credit note', description: 'Document/message for providing credit information to the relevant party.' },
+  '382': { name: 'Commission note', description: 'Document/message in which a seller specifies the amount of commission, the percentage of the invoice amount, or some other basis for the calculation of the commission to which a sales agent is entitled.' },
+  '383': { name: 'Debit note', description: 'Document/message for providing debit information to the relevant party.' },
+  '386': { name: 'Prepayment invoice', description: 'An invoice to pay amounts for goods and services in advance; these amounts will be subtracted from the final invoice.' },
+  '388': { name: 'Tax invoice', description: 'An invoice for tax purposes.' },
+});
 
 /** Payment means codes the API accepts. */
 export const PAYMENT_MEANS_CODES = Object.freeze(['2', '3', '30', '31', '49', '59'] as const);
