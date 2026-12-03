@@ -7,11 +7,16 @@ const channel = z.looseObject({
   channelName: z.string(),
   status: z.string(),
   statusComments: z.array(z.looseObject({})).nullable().exactOptional(),
+  deliveryTime: z.string().nullable().exactOptional(),
+  pages: z.number().exactOptional(),
 });
 const document = z.looseObject({
   documentId: z.string(),
   extDocumentId: z.string().nullable().exactOptional(),
   invoiceNumber: z.string().nullable().exactOptional(),
+  lastChange: z.string().nullable().exactOptional(),
+  fileId: z.number().exactOptional(),
+  documentKeyId: z.number().exactOptional(),
   channels: z.array(channel),
 });
 

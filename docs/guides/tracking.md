@@ -27,8 +27,24 @@ for (;;) {
 }
 ```
 
-A search with no match returns `documents: []`. One invoice number can match several documents
-(for example after a resend); they come in server order and you pick the one you need.
+A search with no match returns `documents: []`. One invoice number can match several documents:
+a resend creates a new document, so the old one (for example rejected) and the new one (for example
+delivered) both come back, in server order
+([D-TT-RESEND-NEW-DOCUMENT](../drift.md#d-tt-resend-new-document)). To get the current state of the
+invoice, use `latestDocument`: it picks the document with the latest `lastChange`, and falls back to
+the last one in server order when a time is missing. Reading `documents[0]` would report the old,
+rejected attempt.
+
+```ts
+import type { StralforsClient } from '@dnmitev/stralfors-sdk';
+import { latestDocument, trackedDocument } from '@dnmitev/stralfors-sdk/helpers';
+
+declare const client: StralforsClient;
+
+const page = await client.tracking.search({ invoiceNumber: '900001' });
+const latest = latestDocument(page.documents);
+console.log(latest === undefined ? 'not found' : trackedDocument(latest).outcome);
+```
 
 ## Raw answers contain recipient data
 

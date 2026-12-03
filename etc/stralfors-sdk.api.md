@@ -1254,6 +1254,8 @@ export interface TrackedChannelRaw {
 // @public
 export interface TrackedDocumentRaw {
     // (undocumented)
+    deliveryTime?: string | null;
+    pages?: number;
     [key: string]: unknown;
     channels: TrackedChannelRaw[];
     // (undocumented)
@@ -1267,10 +1269,13 @@ export interface TrackedDocumentRaw {
 // @public
 export const TRACKING_STATUSES: readonly ["Registered", "RegisteredInFile", "Processing", "Test", "PrintFileCreated", "ProductionFileCreated", "Delivered", "VerifiedDelivered", "Opened", "PaymentRegistered", "PaymentRejected", "PaymentLinkOpened", "PaymentCancelled", "PaymentOpened", "ApprovedForPayment", "Paid", "FeedbackReceived", "Rejected", "Cancelled", "Deleted", "Error", "FileEmpty", "ValidationFailed"];
 
+    documentKeyId?: number;
 // @public
 export interface TrackingApi {
+    fileId?: number;
     history(documentId: string, opts?: CallOptions): Promise<DocumentHistory>;
     search(query: TrackQuery, opts?: CallOptions): Promise<TrackPage>;
+    lastChange?: string | null;
 }
 
 // @public

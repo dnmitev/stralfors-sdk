@@ -31,6 +31,10 @@ export interface TrackedChannelRaw {
   channelName: string;
   status: string;
   statusComments?: TrackStatusComment[] | null;
+  /** when the channel delivered, as received */
+  deliveryTime?: string | null;
+  /** page count of the channel's document */
+  pages?: number;
   [key: string]: unknown;
 }
 
@@ -39,6 +43,12 @@ export interface TrackedDocumentRaw {
   documentId: string;
   extDocumentId?: string | null;
   invoiceNumber?: string | null;
+  /** time of the last change, as received; tells a resent invoice's newest document (D-TT-RESEND-NEW-DOCUMENT) */
+  lastChange?: string | null;
+  /** id of the file the document came in */
+  fileId?: number;
+  /** the API's document key id */
+  documentKeyId?: number;
   /** in channel order; the last channel is the latest attempt (D-TT-FALLBACK-LAST-WINS) */
   channels: TrackedChannelRaw[];
   [key: string]: unknown;
