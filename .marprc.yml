@@ -1,0 +1,8 @@
+# Marp CLI options for the demo deck (docs/slides/deck.md); see specs/002-sdk-demo-slides/research.md R1, R4.
+template: bespoke
+html: false
+options:
+  # Emoji are converted to images loaded from a CDN by default; keep the deck offline.
+  emoji:
+    shortcode: false
+    unicode: false

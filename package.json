@@ -61,7 +61,10 @@
     "mutation": "stryker run",
     "docs:check": "npm run build && node scripts/check-doc-examples.ts && typedoc --emit none",
     "contract-drift": "node scripts/contract-drift.ts",
-    "live:check": "npm run build && node scripts/live-check.ts"
+    "live:check": "npm run build && node scripts/live-check.ts",
+    "slides:build": "marp docs/slides/deck.md -o reports/slides/index.html",
+    "slides:preview": "marp -s docs/slides",
+    "slides:check": "node scripts/check-slides.ts docs/slides/deck.md reports/slides/index.html"
   },
   "dependencies": {
     "undici": "^8.14.0",
@@ -70,6 +73,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@changesets/cli": "^3.1.0",
+    "@marp-team/marp-cli": "^4.5.1",
     "@microsoft/api-extractor": "^7.60.2",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
