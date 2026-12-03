@@ -1,32 +1,46 @@
 // Opt-in live check against the TEST environment (FR-033). Maintainer only, never in CI.
-// Usage: STRALFORS_LIVE_CREDENTIALS=/abs/path/outside/repo/credentials.json npm run live:check
-//    or: npm run live:check -- --credentials /abs/path/outside/repo/credentials.json
+// Usage: cp creds.example.json creds.json (fill in; PEMs in .local/), then npm run live:check
+//    or: STRALFORS_LIVE_CREDENTIALS=/path/to/credentials.json npm run live:check
+//    or: npm run live:check -- --credentials /path/to/credentials.json
 // The credentials file is JSON: { clientId, clientSecret, cert: { path }, key: { path },
-// passphrase?, actionId? }; it and the PEM files must live outside this repository. `actionId`
-// (an agreement on TEST) enables the validate dry run.
+// passphrase?, actionId? }; PEM paths are relative to the credentials file. Inside this
+// repository the file and the PEMs must be git-ignored (creds.json and .local/ are), so they can
+// never be committed. `actionId` (an agreement on TEST) enables the validate dry run.
 // Calls read and dry-run operations only; `send` is never called. Prints response shapes, counts
 // and error kinds, never values or identifiers.
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import type { Credentials } from '../src/index.ts';
 
 
 const ENV = 'STRALFORS_LIVE_CREDENTIALS';
+const LOCAL = 'creds.json';
 function stop(msg: string): never {
   console.error(`live:check: ${msg}`);
   process.exit(2);
 }
-const outside = (p: string): boolean => {
-  const rel = relative(process.cwd(), resolve(p));
-  return rel.startsWith('..') || isAbsolute(rel);
+const inRepo = (p: string): boolean => {
+  const rel = relative(process.cwd(), p);
+  return !rel.startsWith('..') && !isAbsolute(rel);
 };
+const ignored = (p: string): boolean => {
+  try {
+    execFileSync('git', ['check-ignore', '-q', p], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+};
+// A path inside the repository is allowed only when git ignores it.
+const safe = (p: string): boolean => !inRepo(p) || ignored(p);
 
 const flag = process.argv.indexOf('--credentials');
-const file = flag >= 0 ? process.argv[flag + 1] : process.env[ENV];
-if (file === undefined || file === '') stop(`opt-in: set ${ENV} (or pass --credentials) to a credentials file outside the repository`);
-if (!isAbsolute(file) || !outside(file)) stop('the credentials file must be an absolute path outside the repository');
-if (!existsSync(file)) stop('the credentials file does not exist');
+const given = flag >= 0 ? process.argv[flag + 1] : process.env[ENV];
+const file = resolve(given === undefined || given === '' ? LOCAL : given);
+if (!existsSync(file)) stop(`opt-in: copy creds.example.json to ${LOCAL} (git-ignored), or set ${ENV} / pass --credentials`);
+if (!safe(file)) stop('a credentials file inside the repository must be git-ignored');
 let parsed: Credentials & { actionId?: string };
 try {
   parsed = JSON.parse(readFileSync(file, 'utf8')) as Credentials & { actionId?: string };
@@ -35,7 +49,10 @@ try {
 }
 const { actionId, ...credentials } = parsed;
 for (const pem of [credentials.cert, credentials.key])
-  if (typeof pem === 'object' && pem !== null && 'path' in pem && !outside(pem.path)) stop('certificate and key files must live outside the repository');
+  if (typeof pem === 'object' && pem !== null && 'path' in pem) {
+    pem.path = resolve(dirname(file), pem.path);
+    if (!safe(pem.path)) stop('certificate and key files inside the repository must be git-ignored');
+  }
 
 // Structure only: object keys, array lengths and primitive types, never values.
 const shape = (v: unknown, depth = 0): string => {

@@ -93,8 +93,13 @@ try {
 ## 5. Opt-in live check (maintainer, TEST only)
 
 ```bash
-npm run live:check -- --credentials /path/outside/repo/credentials.json
+cp creds.example.json creds.json   # fill in; put the PEM files in .local/
+npm run live:check
 ```
+
+`creds.json` and `.local/` are git-ignored; the script refuses any credentials or PEM path inside
+the repository that git does not ignore. A file elsewhere works too:
+`npm run live:check -- --credentials /path/to/credentials.json`.
 
 Expected: prints response shapes, counts and error kinds per read and dry-run operation; never
 payloads or identifiers. Not run in CI.
