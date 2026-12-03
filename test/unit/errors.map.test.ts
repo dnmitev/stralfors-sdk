@@ -94,8 +94,8 @@ describe('mapHttpError', () => {
     [500, 'upstream', true],
     [502, 'upstream', true],
     [503, 'upstream', true],
-    [418, 'upstream', true],
-  ] as const)('FR-024: status %i -> %s (retryable %s)', (status, kind, retryable) => {
+    [418, 'bad_request', false],
+  ] as const)('FR-024, phase-11 R2: status %i -> %s (retryable %s)', (status, kind, retryable) => {
     const e = mapHttpError(res(status, { message: 'x' }), ctx);
     expect({ kind: e.kind, retryable: e.retryable }).toEqual({ kind, retryable });
   });

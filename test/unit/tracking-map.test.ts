@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { TRACKING_STATUSES } from '../../src/index.ts';
-import { channelOutcome, trackedDocument } from '../../src/helpers.ts';
+import { channelOutcome, latestDocument, trackedDocument } from '../../src/helpers.ts';
 
 type Raw = Parameters<typeof trackedDocument>[0];
 type Outcome = ReturnType<typeof channelOutcome>;
@@ -174,5 +174,56 @@ describe('status pass-through is exact or single word (T132, FR-022, Story 6 #7)
 
   it.each(['delivered', 'DELIVERED', 'VerifiedDelivered'])('T132, FR-022: the single word %j is kept as received', (status) => {
     expect(kept(status)).toBe(status);
+  });
+});
+
+describe('latestDocument (FR-043, Story 6 #8, D-TT-RESEND-NEW-DOCUMENT)', () => {
+  const at = (lastChange: unknown) => doc([channel('Delivered')], { invoiceNumber: 'INV-2030-0001', lastChange });
+
+  it('FR-043: an empty array -> undefined (D-TT-RESEND-NEW-DOCUMENT)', () => {
+    expect(latestDocument([])).toBeUndefined();
+  });
+
+  it('FR-043: one document -> that same document (D-TT-RESEND-NEW-DOCUMENT)', () => {
+    const only = at(undefined);
+    expect(latestDocument([only])).toBe(only);
+  });
+
+  it('Story 6 #8: the latest lastChange wins even when it is not last in server order (D-TT-RESEND-NEW-DOCUMENT)', () => {
+    const newest = at('2030-01-03T08:00:00');
+    const docs = [at('2030-01-01T08:00:00'), newest, at('2030-01-02T08:00:00')];
+    expect(latestDocument(docs)).toBe(newest);
+  });
+
+  it('Story 6 #8: equal lastChange -> the later one in server order (D-TT-RESEND-NEW-DOCUMENT)', () => {
+    const docs = [at('2030-01-02T10:00:00'), at('2030-01-02T10:00:00')];
+    expect(latestDocument(docs)).toBe(docs[1]);
+    const withOlderLast = [at('2030-01-02T10:00:00'), at('2030-01-02T10:00:00'), at('2030-01-01T10:00:00')];
+    expect(latestDocument(withOlderLast)).toBe(withOlderLast[1]);
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['null', null],
+    ['unparseable', 'not a date'],
+  ])('Story 6 #8: a %s lastChange -> last document in server order (D-TT-RESEND-NEW-DOCUMENT)', (_name, bad) => {
+    const docs = [at('2030-01-05T08:00:00'), at(bad), at('2030-01-01T08:00:00')];
+    expect(latestDocument(docs)).toBe(docs[2]);
+    const badFirst = [at(bad), at('2030-01-05T08:00:00'), at('2030-01-01T08:00:00')];
+    expect(latestDocument(badFirst)).toBe(badFirst[2]);
+  });
+
+  it('FR-043: fraction digits vary -> .72 is later than .157 (D-TT-RESEND-NEW-DOCUMENT)', () => {
+    const later = at('2030-01-02T10:00:11.72');
+    expect(latestDocument([later, at('2030-01-02T10:00:11.157')])).toBe(later);
+    expect(latestDocument([at('2030-01-02T10:00:11.157'), later])).toBe(later);
+  });
+
+  it('Story 6 #8: resend, old document rejected and new one delivered -> delivered (D-TT-RESEND-NEW-DOCUMENT)', () => {
+    const oldDoc = doc([channel('Rejected')], { invoiceNumber: 'INV-2030-0002', lastChange: '2030-02-01T09:00:00.5' });
+    const newDoc = doc([channel('Delivered')], { invoiceNumber: 'INV-2030-0002', lastChange: '2030-02-02T09:00:00.25' });
+    for (const docs of [[oldDoc, newDoc], [newDoc, oldDoc]]) {
+      expect(trackedDocument(latestDocument(docs)!).outcome).toBe('delivered');
+    }
   });
 });
