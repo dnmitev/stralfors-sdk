@@ -44,8 +44,9 @@ export function channelOutcome(status: string): Outcome {
 }
 
 // Story 6 #7: a status may be free text holding recipient data. Kept as received only when it is a
-// known name or a single word; anything else is shown as 'other'.
-const safeStatus = (status: string) => (EXACT.has(norm(status)) || /^[A-Za-z]{1,64}$/.test(status) ? status : 'other');
+// single word of letters (every known status name is one, so no separate known-name check, FR-022);
+// anything else is shown as 'other'.
+const safeStatus = (status: string) => (/^[A-Za-z]{1,64}$/.test(status) ? status : 'other');
 
 /** Maps a raw tracked document to its outcome from an allow-list of fields (FR-023). */
 export function trackedDocument(raw: TrackedDocumentRaw): TrackedDocument {
