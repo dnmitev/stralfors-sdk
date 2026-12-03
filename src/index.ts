@@ -1,5 +1,8 @@
-/** Version of this SDK package (semver). */
-export const VERSION: string = '0.0.0';
+// Replaced by the package.json version at build time (tsup `define`); absent when src runs directly.
+declare const STRALFORS_SDK_VERSION: string | undefined;
+
+/** Version of this SDK package (semver), taken from package.json at build time. */
+export const VERSION: string = typeof STRALFORS_SDK_VERSION === 'string' ? STRALFORS_SDK_VERSION : '0.0.0-dev';
 
 export { createClient, type StralforsClient } from './client.js';
 export type { CallOptions, ClientOptions, RequestEvent } from './config.js';
