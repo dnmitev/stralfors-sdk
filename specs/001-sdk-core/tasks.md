@@ -356,7 +356,7 @@ within 100 ms; other waiters still get the token.
 
 ### Audit and records
 
-- [ ] T120 Phase-auditor: final audit into specs/001-sdk-core/audits/phase-10.md including SC-001…SC-011 evidence table
+- [X] T120 Phase-auditor: final audit into specs/001-sdk-core/audits/phase-10.md including SC-001…SC-011 evidence table
 - [ ] T121 ADR-writer: refresh docs/adr/README.md index and all diagrams to "implemented"
 
 ---
