@@ -2,10 +2,15 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "Phase delivery workflow (planned view)",
+    "title": "Phase delivery workflow",
     "output": "docs/diagrams/phase-workflow.html",
     "quality_profile": "showcase",
-    "locale": "en"
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/dnmitev/stralfors-sdk.git",
+      "provider": "github",
+      "revision": "aebeff443299d0c382642433f4f64f1d19d9c1da"
+    }
   },
   "lanes": [
     {
@@ -47,7 +52,14 @@
       "col": 0,
       "type": "external",
       "label": "Phase brief",
-      "sublabel": "tasks, spec ids, files"
+      "sublabel": "tasks, spec ids, files",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 165,
+          "end_line": 188
+        }
+      ]
     },
     {
       "id": "tests",
@@ -56,7 +68,14 @@
       "type": "backend",
       "label": "Write tests",
       "sublabel": "test/** only",
-      "tag": "test(phase-NN)"
+      "tag": "test(phase-NN)",
+      "sources": [
+        {
+          "path": ".claude/agents/test-writer.md",
+          "line": 1,
+          "end_line": 52
+        }
+      ]
     },
     {
       "id": "red",
@@ -64,7 +83,14 @@
       "col": 2,
       "type": "security",
       "label": "Red run",
-      "sublabel": "fails for the right reason?"
+      "sublabel": "fails for the right reason?",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 179,
+          "end_line": 180
+        }
+      ]
     },
     {
       "id": "hook",
@@ -72,7 +98,14 @@
       "col": 1,
       "type": "security",
       "label": "Commit check",
-      "sublabel": "role file boundaries"
+      "sublabel": "role file boundaries",
+      "sources": [
+        {
+          "path": "scripts/check-commit-roles.ts",
+          "line": 1,
+          "end_line": 41
+        }
+      ]
     },
     {
       "id": "impl",
@@ -81,7 +114,14 @@
       "type": "backend",
       "label": "Implement",
       "sublabel": "src/**, docs/**",
-      "tag": "feat(phase-NN)"
+      "tag": "feat(phase-NN)",
+      "sources": [
+        {
+          "path": ".claude/agents/implementer.md",
+          "line": 1,
+          "end_line": 59
+        }
+      ]
     },
     {
       "id": "green",
@@ -89,7 +129,14 @@
       "col": 3,
       "type": "security",
       "label": "Green run",
-      "sublabel": "tests and gates pass?"
+      "sublabel": "tests and gates pass?",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 181,
+          "end_line": 184
+        }
+      ]
     },
     {
       "id": "audit",
@@ -97,7 +144,19 @@
       "col": 3,
       "type": "backend",
       "label": "Audit",
-      "sublabel": "audits/phase-NN.md"
+      "sublabel": "audits/phase-NN.md",
+      "sources": [
+        {
+          "path": ".claude/agents/phase-auditor.md",
+          "line": 1,
+          "end_line": 58
+        },
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 185,
+          "end_line": 185
+        }
+      ]
     },
     {
       "id": "verdict",
@@ -105,7 +164,14 @@
       "col": 4,
       "type": "security",
       "label": "Verdict",
-      "sublabel": "GO, ATTENTION, NO-GO"
+      "sublabel": "GO, ATTENTION, NO-GO",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 206,
+          "end_line": 208
+        }
+      ]
     },
     {
       "id": "fix",
@@ -113,7 +179,14 @@
       "col": 4,
       "type": "messagebus",
       "label": "Fix items",
-      "sublabel": "orchestrator routes to owner"
+      "sublabel": "orchestrator routes to owner",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 206,
+          "end_line": 208
+        }
+      ]
     },
     {
       "id": "adr",
@@ -122,14 +195,28 @@
       "type": "database",
       "label": "Record decisions",
       "sublabel": "docs/adr, docs/diagrams",
-      "tag": "docs(adr)"
+      "tag": "docs(adr)",
+      "sources": [
+        {
+          "path": ".claude/agents/adr-writer.md",
+          "line": 1,
+          "end_line": 70
+        }
+      ]
     },
     {
       "id": "next",
       "lane": "orch",
       "col": 5,
       "type": "external",
-      "label": "Next phase"
+      "label": "Next phase",
+      "sources": [
+        {
+          "path": "specs/001-sdk-core/plan.md",
+          "line": 186,
+          "end_line": 188
+        }
+      ]
     }
   ],
   "edges": [

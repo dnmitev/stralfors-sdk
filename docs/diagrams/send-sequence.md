@@ -1,6 +1,6 @@
 # Send sequence with outcomes
 
-Status: **implemented** (phase 05; pre-mark abort check phase 09).
+Status: **implemented** (phase 05; pre-mark abort check phase 09; unchanged through phase 10).
 
 Shows: one `omni.invoices.send()` (or `letters.send()`) call from local checks to the receipt,
 and which failures report outcome `not_sent` versus `unknown`. Send is never retried, not even
@@ -64,6 +64,6 @@ Every send error carries `outcome` and `attachments`; the call's `onEvent` recor
 `attachments`. A connect or TLS failure after the mark is reported `unknown` although nothing left
 (safe: a resend gets `conflict` at worst). `test: true` is still a real send on PROD.
 
-Rich view: [send-sequence.html](send-sequence.html) (Archify 3.2.0, Apache-2.0; candidate in [send-sequence.archify.json](send-sequence.archify.json)). Automated checks passed; not visually reviewed. The Mermaid above is the source of truth; the rich view still shows the phase-01 plan
-(no token-step outcomes, no non-201 branch, no pre-mark abort check) and was not regenerated
-for phase 05 or 09.
+Rich view: [send-sequence.html](send-sequence.html) (Archify 3.2.0, Apache-2.0; candidate in [send-sequence.archify.json](send-sequence.archify.json)). Regenerated in phase 10 with the token-step outcomes,
+the non-201 branch and the pre-mark abort check; automated checks passed, not visually reviewed.
+The Mermaid above is the source of truth.

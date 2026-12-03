@@ -1,6 +1,6 @@
 # Tracking outcome
 
-Status: **implemented** (phase 08).
+Status: **implemented** (phase 08; unchanged through phase 10).
 
 Shows: how a channel status becomes an outcome class, how a document's outcome comes from its last
 channel, and which data the raw operations and the outcome helper return.

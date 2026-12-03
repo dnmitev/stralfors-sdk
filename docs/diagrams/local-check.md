@@ -1,10 +1,12 @@
 # Local check decision flow
 
+Status: **implemented** (phase 06; party rule paths confirmed in phase 10, D-RULES-PARTY-SEGMENT).
+
 Shows: how `localCheck` decides, per rule and criterion, whether to emit a finding. Every "no"
 or "uncertain" branch ends in silence; the server dry run decides those cases.
 
 Covers: FR-013, FR-014; ADR 0033, 0034; drift D-RULES-DOTNET-PATTERNS, D-RULES-UNKNOWN-KINDS,
-D-RULES-ARRAY-MARK, D-RULES-DECIMAL-BOUNDS.
+D-RULES-ARRAY-MARK, D-RULES-DECIMAL-BOUNDS, D-RULES-PARTY-SEGMENT.
 
 Drawn from: `src/helpers/local-check.ts` (`localCheck`, `violates`, `patternViolated`,
 `compile`, `matches`), `src/helpers/rules.ts` (`parseRules`, `hintFor`).

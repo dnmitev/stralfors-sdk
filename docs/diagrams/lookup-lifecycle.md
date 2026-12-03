@@ -1,6 +1,6 @@
 # Lookup lifecycle
 
-Status: **implemented** (phase 07).
+Status: **implemented** (phase 07; unchanged through phase 10).
 
 Shows: one Channel Lookup from local check to mapped answer, for the plain and the extended
 variant. A read is either `pending` or `done`; pending is a typed result, not an error.

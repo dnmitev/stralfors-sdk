@@ -14,4 +14,15 @@ Consequences: Early warning without stored credentials or committed specs.
 
 Alternatives: Nightly live smoke test: needs stored credentials. Spec snapshots: proprietary.
 
+Amendment (phase 10): (a) `scripts/test-consumers.ts` generates a throwaway PKI per run (the
+test helper from ADR 0014) and passes it to each consumer as JSON in an environment variable, so
+the packed ESM and CJS builds make a real mTLS call to a local server; no certificate is stored.
+(c) `scripts/contract-drift.ts` compares 13 schema and type pairs by field path and kind. Accepted
+differences live in `scripts/contract-drift.baseline.txt`; a new difference or a stale entry fails
+the run. The 0.1.0 baseline has 81 entries, all SDK-only fields from the shared `DocumentHeader`
+(ADR 0001 amendment, phase 04): each document type lists the other's channel metadata and template
+keys. Splitting the header type would empty the baseline; not needed for 0.1.0. The nightly job
+has no write access to contents and opens an issue with field paths only. Commits 3915c80,
+0e29be1; audits/phase-10.md.
+
 Links: research R18; FR-041; constitution I, V; ADR 0001, 0004.

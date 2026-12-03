@@ -19,4 +19,12 @@ public field names only; no vendor descriptions or examples are copied. Invoices
 share one `DocumentHeader` type, a superset of both header shapes; the channel metadata and
 template keys each type accepts are named in doc comments, not enforced. FR-036; `src/types/omni.ts`.
 
+Amendment (phase 10): The contract drift check (ADR 0021) found that hand-written types can miss
+structure, not only fields: UBL parties were typed flat, but the API wraps them as
+`{ party: Party }` (`payeeParty` stays flat; `accountingContact` sits beside `party`). The types
+now carry the wrapper, and type tests reject the flat form. Rule-tree paths keep the wrapper as a
+`Party` segment, so the local check needed no change (D-RULES-PARTY-SEGMENT). Lesson: hand-written
+types rely on the drift check for shape, so it compares nested paths, not top-level names.
+Audit phase-10 D-01; commits 63ad456, 1b3e773, be9157f, 6941e75, ad4365c.
+
 Links: constitution I; research R8, R18; plan Project Structure.

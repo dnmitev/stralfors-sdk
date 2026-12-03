@@ -47,3 +47,6 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0040](0040-tracking-outcome-classification.md) | Tracking outcomes: normalised names, prefix families, last channel decides | Accepted | 2026-12-03 |
 | [0041](0041-tracking-query-rules.md) | Tracking search takes exactly one key, checked at compile time and at run time | Accepted | 2026-12-03 |
 | [0042](0042-cancellation-guarantees.md) | Cancellation guarantees for every async operation | Accepted | 2026-12-03 |
+| [0043](0043-typedoc-property-kind-excluded.md) | API reference: every export documented, vendor document fields exempt | Accepted | 2026-12-03 |
+| [0044](0044-version-injected-at-build.md) | VERSION injected from package.json at build time | Accepted | 2026-12-03 |
+| [0045](0045-live-check-opt-in.md) | Live check is opt-in, TEST only, and never sends | Accepted | 2026-12-03 |

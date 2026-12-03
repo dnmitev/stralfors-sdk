@@ -1,6 +1,6 @@
 # Token lifecycle
 
-Status: **implemented** (phase 02).
+Status: **implemented** (phase 02; cancellation rules phase 09; unchanged through phase 10).
 
 Shows: how one client gets, shares, refreshes and drops its access token, and when a call is
 replayed after a 401.

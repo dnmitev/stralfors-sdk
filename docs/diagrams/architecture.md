@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **implemented** after phase 08: credentials, options and constants (`src/credentials.ts`,
+Status: **implemented** (phases 01 to 10, release 0.1.0): credentials, options and constants (`src/credentials.ts`,
 `src/config.ts`, `src/constants.ts`), the transport (`src/transport/*`), the error model
 (`src/errors/*`), the client (`src/client.ts`), the Omni read operations, validate and send (`src/omni/documents.ts`), attachment digests
 (`src/omni/attachments.ts`), the automatic request checks (`src/omni/checks.ts`), their schemas
@@ -14,7 +14,7 @@ Shows: the consumer-facing entry points, the client and its modules, the transpo
 error model and the vendor APIs it calls.
 
 Covers: FR-002, FR-003, FR-004, FR-009, FR-013, FR-014, FR-017..FR-023, FR-026, FR-035..FR-039, SC-005, SC-006; ADR 0002, 0003,
-0005, 0007, 0008, 0011, 0012, 0017, 0018, 0019, 0022, 0025, 0026, 0029, 0030, 0031, 0032, 0033, 0034, 0035, 0036, 0037, 0038, 0039, 0040, 0041, 0042.
+0005, 0007, 0008, 0011, 0012, 0017, 0018, 0019, 0022, 0025, 0026, 0029, 0030, 0031, 0032, 0033, 0034, 0035, 0036, 0037, 0038, 0039, 0040, 0041, 0042, 0044.
 
 Drawn from: `specs/001-sdk-core/plan.md` (Project Structure), `specs/001-sdk-core/contracts/public-api.md`,
 `specs/001-sdk-core/research.md` (R1, R4, R9, R16). Code paths: `src/client.ts`, `src/omni/documents.ts`, `src/omni/attachments.ts`, `src/omni/checks.ts`, `src/helpers/format.ts`, `src/helpers/rules.ts`, `src/helpers/local-check.ts`, `src/schemas/omni.ts`, `src/types/omni.ts`, `src/lookup/*`, `src/schemas/lookup.ts`, `src/helpers/lookup-map.ts`, `src/helpers/wait.ts`, `src/tracking/api.ts`, `src/schemas/tracking.ts`, `src/helpers/tracking-map.ts`,
@@ -78,7 +78,8 @@ flowchart LR
   req -. "onEvent (no payloads)" .-> app
 ```
 
-Rich view: [architecture.html](architecture.html) (Archify 3.2.0, Apache-2.0; candidate in [architecture.archify.json](architecture.archify.json)). Automated checks passed; not visually reviewed. The Mermaid above is the source of truth; the rich view still shows the phase-01 plan and was not
-regenerated for phases 02 to 08. Local check decision flow: [local-check.md](local-check.md).
+Rich view: [architecture.html](architecture.html) (Archify 3.2.0, Apache-2.0; candidate in [architecture.archify.json](architecture.archify.json)). Regenerated in phase 10 at a higher level than the
+Mermaid (one node for the client operations); automated checks passed, not visually reviewed. The
+Mermaid above is the source of truth. Local check decision flow: [local-check.md](local-check.md).
 Lookup lifecycle: [lookup-lifecycle.md](lookup-lifecycle.md).
 Tracking outcome: [tracking-outcome.md](tracking-outcome.md).

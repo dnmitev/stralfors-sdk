@@ -1,13 +1,14 @@
 # Phase delivery workflow
 
-Status: **planned** view of the process (in use since phase 01). Draws process, not code.
+Status: **implemented**: the process used for phases 01 to 10. Draws process, not code.
 
 Shows: how one delivery phase moves from tests to audit to recorded decisions, and where it
 stops on a failing verdict.
 
 Covers: constitution V and Development Workflow; ADR 0023.
 
-Drawn from: `specs/001-sdk-core/plan.md` (Implementation workflow), `.claude/agents/*.md`.
+Drawn from: `specs/001-sdk-core/plan.md` (Implementation workflow), `.claude/agents/*.md`,
+`scripts/check-commit-roles.ts`.
 
 ```mermaid
 flowchart TD
@@ -39,4 +40,4 @@ flowchart TD
   hook -.guards.-> impl
 ```
 
-Rich view: [phase-workflow.html](phase-workflow.html) (Archify 3.2.0, Apache-2.0; candidate in [phase-workflow.archify.json](phase-workflow.archify.json)). Automated checks passed; not visually reviewed. The Mermaid above is the source of truth.
+Rich view: [phase-workflow.html](phase-workflow.html) (Archify 3.2.0, Apache-2.0; candidate in [phase-workflow.archify.json](phase-workflow.archify.json)). Regenerated in phase 10; automated checks passed, not visually reviewed. The Mermaid above is the source of truth.

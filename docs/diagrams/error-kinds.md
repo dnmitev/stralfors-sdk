@@ -3,7 +3,7 @@
 Status: **implemented** for transport and HTTP mapping (phase 02), and the automatic request
 checks (`request_invalid`) and `not_dry_run` (phase 04), the request size limit (`request_invalid`,
 FR-042), the send `outcome` and `attachments` fields and the non-201 send answer (phase 05).
-`token_format` is **planned**.
+Unchanged through phase 10. `token_format` is a declared kind that no 0.1.0 operation raises.
 
 Shows: which failure becomes which `StralforsError` kind, and whether it is retryable.
 
