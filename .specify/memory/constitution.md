@@ -105,9 +105,9 @@ than late ones.
   test servers (including mutual TLS with generated throwaway certificates) and recorded synthetic
   responses. A nightly job MAY fetch the public vendor specifications into the gitignored
   `specs-vendor/` directory for the contract drift check; it never commits them.
-- Parsers, error mapping, redaction and local checks have property-based tests (`fast-check`)
-  proving they never throw on arbitrary input, never reject a value the rule accepts, and never
-  leak planted identity values.
+- Parsers, error mapping, redaction and local checks have property-based tests (seeded,
+  reproducible generators) proving they never throw on arbitrary input, never reject a value the
+  rule accepts, and never leak planted identity values.
 - A consumer matrix installs the packed package into ESM and CommonJS projects on Node.js 24 and
   the latest Node.js, compiled with TypeScript 6.0, the latest 6.x and (non-blocking) 7.
 - Every code example in the documentation compiles in CI against the public types.
@@ -187,4 +187,4 @@ request that updates this file, states the reason, and bumps the version:
 
 Compliance is checked in every review and before every release.
 
-**Version**: 1.5.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.5.1 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-03
