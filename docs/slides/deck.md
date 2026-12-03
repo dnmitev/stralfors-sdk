@@ -70,7 +70,7 @@ console.log(info.status);
 
 ## Validation in three layers
 
-1. **Automatic checks** on every call: hidden API rules (patterns, value lists, date formats) fail fast as `request_invalid`, before any request
+1. **Automatic checks** inside `validate` and `send`: basic request rules (ids, required parts, date formats) fail fast as `request_invalid`, before any request
 2. **Offline rule check** (`localCheck`): the document against the rule tree for a channel, no network
 3. **Server dry run** (`validate`): the vendor's own validation, never sends
 
@@ -202,22 +202,24 @@ const latest = latestDocument(page.documents);
 console.log(latest === undefined ? 'not found' : trackedDocument(latest).outcome);
 ```
 
-- Search by invoice number, external document id and more; page with `lastDocumentId`
+- Search by exactly one key (invoice number, external document id, ...); page with `lastDocumentId`
 - `trackedDocument` maps raw statuses to a small outcome model
 
 ---
 
 ## Typed errors
 
-`isStralforsError(e)`, then branch on `e.kind`; messages never contain ids or payloads.
+<style scoped>table { font-size: 0.8em; }</style>
 
-| Kind | Meaning | Retry |
+`isStralforsError(e)`, then branch on `e.kind`. Messages never contain ids.
+
+| Kind | Meaning | `retryable` |
 |---|---|---|
 | `request_invalid` | local check failed, no request made | no |
-| `validation_failed` | server rejected it; see `violations` | no |
+| `validation_failed` | server rejected it (`violations`) | no |
 | `conflict` | consignment id already received | no |
 | `auth` `forbidden` `tls` | credentials, permissions, certificate | no |
-| `rate_limited` `timeout` | 429, lost connection (also `upstream`) | yes |
+| `rate_limited` `upstream` `timeout` | 429, server fault, lost connection | yes |
 
 <!-- isStralforsError works across the ESM and CommonJS builds; instanceof does not. Messages are fixed per kind. Raw vendor text is kept in non-enumerable fields so it does not leak into logs by accident. Full list: ERROR_KINDS. -->
 

@@ -17,6 +17,7 @@ of the procedure; this skill only adds rules for the assistant.
   content slides, report it as a gap rather than adding a slide past the limit.
 - Run every check in step 4. When the doc example check fails, fix the slide's example, not the
   checker.
+- Do not merge or drop slides to make room on your own: list the candidates in the report.
 - Look at each changed slide in the built deck (`reports/slides/index.html`) for overflow.
 
 ## Report

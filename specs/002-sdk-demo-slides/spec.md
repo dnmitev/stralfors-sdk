@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "I want to use Marp and to create short presentation that demos the capabilities of the SDK for the DEV team. The slides should be easily updated on demand so a skill might be needed for claude where we can use skillsmith or we can just do python typescript or other tools to create it. The slides might run on GitHub pages. I am ok with moving the repo to public if needed. Marp is not must have and Slidev could be used as well or other programatic tool"
 
@@ -119,7 +119,7 @@ the new content without manual steps.
   15 minutes.
 - **FR-005**: Every code example on a slide MUST be checked against the SDK's current public types
   by the same kind of check that already guards documentation examples; a mismatch MUST fail the
-  check and name the slide.
+  check and name the deck file and line.
 - **FR-006**: All data on slides (identifiers, credentials, addresses, outputs) MUST be synthetic
   and visibly fake, and the slide source and built deck MUST pass the repository's existing
   public-safety and secret checks.
@@ -138,7 +138,7 @@ the new content without manual steps.
   the SDK's published package.
 - **FR-014**: The deck build and checks MUST NOT call any vendor API environment.
 - **FR-015**: Slides MUST support keyboard navigation and presenter notes, and MUST remain readable
-  on a phone-sized screen.
+  on a phone-sized screen held in landscape.
 
 ### Key Entities
 

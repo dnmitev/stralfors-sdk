@@ -76,7 +76,7 @@ touching `test/**`).
 
 - [X] T010 [P] [US2] Write docs/slides/README.md with the sections of contracts/deck-format.md "Human guide": build and present, the numbered update procedure (read etc/*.api.md, README.md, docs/guides/*.md; compare with the capability table in data-model.md; edit only docs/slides/deck.md; bump data-model.md Deck.Date line; run the four checks; report changed slides and gaps), publishing, and rules (FR-008, FR-009)
 - [X] T011 [P] [US2] Write .claude/skills/update-demo-slides/SKILL.md per contracts/deck-format.md "Skill": front matter `name` and `description`, a pointer to docs/slides/README.md § Update procedure, and the assistant-only rules (edit only the deck, no live call output or private sources, end with the change and gap report) (FR-008)
-- [ ] T012 [US2] Dry-run the procedure: on a scratch branch rename a public option used on a slide, confirm `npm run docs:check` fails naming docs/slides/deck.md and the line, run the skill, confirm the diff touches only docs/slides/deck.md and the report names the slide; discard the branch (US2 acceptance 1–3)
+- [X] T012 [US2] Dry-run the procedure: on a scratch branch rename a public option used on a slide, confirm `npm run docs:check` fails naming docs/slides/deck.md and the line, run the skill, confirm the diff touches only docs/slides/deck.md and the report names the slide; discard the branch (US2 acceptance 1–3)
 
 **Checkpoint**: Deck refresh works by hand and through Claude.
 
@@ -102,7 +102,7 @@ touching `test/**`).
 
 - [X] T016 [P] Add a "Demo slides" link to the README.md Documentation list pointing at docs/slides/README.md (and at the Pages address once T015 is done)
 - [X] T017 Run the full gate set locally: `npm run lint`, `npm run typecheck`, `npm test`, `npm run docs:check`, `npm run safety`, `npm run pack:check` (FR-006, FR-013); confirm the packed package has no docs/slides files
-- [ ] T018 Run quickstart.md steps 1–6 and record results
+- [X] T018 Run quickstart.md steps 1–6 and record results
 - [ ] T019 Phase audit by the phase-auditor agent: traceability of FR-001..FR-015 and SC-001..SC-007 to tasks, TDD evidence for T003, T004 and T005, role separation, gates, constitution; record the verdict in specs/002-sdk-demo-slides/
 
 ---

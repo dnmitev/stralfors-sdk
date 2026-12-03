@@ -62,7 +62,7 @@
     "docs:check": "npm run build && node scripts/check-doc-examples.ts && typedoc --emit none",
     "contract-drift": "node scripts/contract-drift.ts",
     "live:check": "npm run build && node scripts/live-check.ts",
-    "slides:build": "marp docs/slides/deck.md -o reports/slides/index.html",
+    "slides:build": "marp --no-stdin docs/slides/deck.md -o reports/slides/index.html",
     "slides:preview": "marp -s docs/slides",
     "slides:check": "node scripts/check-slides.ts docs/slides/deck.md reports/slides/index.html"
   },
