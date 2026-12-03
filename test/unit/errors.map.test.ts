@@ -32,7 +32,7 @@ describe('mapHttpError', () => {
     ]);
   });
 
-  it('Story 2 #6 D-OMNI-FAULT-PARAMS: engine-exception text is removed from criteria and flagged serverFault', () => {
+  it('Story 2 #6 D-OMNI-FAULT-PARAMS D-OMNI-ENGINE-EXCEPTION: engine-exception text is removed from criteria and flagged serverFault', () => {
     const e = mapHttpError(compositeFault([{ param: '#77:documentHeader.sTT.externalDocId', value: `Required | ${ENGINE} ${randomUUID()}` }]), ctx);
     expect(narrow(e, 'validation_failed').violations).toEqual([{ ruleId: '77', path: 'documentHeader.sTT.externalDocId', criteria: ['Required'], serverFault: true }]);
   });

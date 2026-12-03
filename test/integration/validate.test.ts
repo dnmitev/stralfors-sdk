@@ -132,7 +132,7 @@ describe.each(TYPES)('%s validate (Story 2 #10)', (type) => {
     expect(e.operation).toBe(`omni.${type}.validate`);
   });
 
-  it('Story 2 #6, D-OMNI-FAULT-PARAMS: engine-exception text is removed, flagged serverFault, and its ids do not leak', async () => {
+  it('Story 2 #6, D-OMNI-FAULT-PARAMS, D-OMNI-ENGINE-EXCEPTION: engine-exception text is removed, flagged serverFault, and its ids do not leak', async () => {
     server = await startServer(pki);
     const planted = randomUUID();
     server.route(`PUT ${VALIDATE}`, (_q, res) =>

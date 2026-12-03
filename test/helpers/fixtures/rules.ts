@@ -142,8 +142,8 @@ export const corpusRules = (type: 'invoices' | 'letters', channel = 'Print'): Ra
       ...headerRules(),
       rawRule('9301', 'Document.Letter.Id', ['Required', `ExpectedPattern: ${CORPUS_PATTERNS.dotnetAnchors}`]),
       rawRule('9302', 'Document.Letter.IssueDate', ['Required', 'ExpectedPattern: ^\\d{4}-\\d{2}-\\d{2}$']),
-      rawRule('9303', 'Document.Letter.ReceiverParty.PostalAddress.PostalZone', ['NumericExpected']),
-      rawRule('9304', 'Document.Letter.ReceiverParty.PartyName[].Name', ['Required', UNKNOWN_CRITERION]),
+      rawRule('9303', 'Document.Letter.ReceiverParty.Party.PostalAddress.PostalZone', ['NumericExpected']),
+      rawRule('9304', 'Document.Letter.ReceiverParty.Party.PartyName[].Name', ['Required', UNKNOWN_CRITERION]),
       rawRule('9305', 'Document.Letter.AdditionalReference[].Attachment.EmbeddedDocumentBinaryObject.Filename', ['ArrayExpected', 'FileNameExpected', 'ValidationCriteria: (VPDF) print criteria']),
       // the letter body spells this key with a capital T; presence is matched case-insensitively
       rawRule('9306', 'Document.Letter.TypeCode', ['Required']),
@@ -175,11 +175,11 @@ export const corpusRules = (type: 'invoices' | 'letters', channel = 'Print'): Ra
     rawRule('9413', 'Document.Invoice.InvoiceLine[].Id', ['Required', 'NumericExpected', 'UniqueValueExpected']),
     rawRule('9414', 'Document.Invoice.InvoiceLine[].Item.Name', ['Required', 'InvalidWhen: Document.Invoice.InvoiceTypeCode = 999']),
     rawRule('9415', 'Document.Invoice.AdditionalDocumentReference[].Attachment.EmbeddedDocumentBinaryObject.Filename', ['ArrayExpected', 'FileNameExpected']),
-    rawRule('9416', 'Document.Invoice.AccountingCustomerParty.PartyName[].Name', ['Required'], {
+    rawRule('9416', 'Document.Invoice.AccountingCustomerParty.Party.PartyName[].Name', ['Required'], {
       dependencyOperator: 'AnyRequired',
       dependencies: [
-        rawRule('9417', 'Document.Invoice.AccountingCustomerParty.PostalAddress.PostalZone', ['NumericExpected']),
-        rawRule('9418', 'Document.Invoice.AccountingCustomerParty.PostalAddress.CityName', [`ExpectedPattern: ${UNSAFE_PATTERNS.unicodeClass.pattern}`]),
+        rawRule('9417', 'Document.Invoice.AccountingCustomerParty.Party.PostalAddress.PostalZone', ['NumericExpected']),
+        rawRule('9418', 'Document.Invoice.AccountingCustomerParty.Party.PostalAddress.CityName', [`ExpectedPattern: ${UNSAFE_PATTERNS.unicodeClass.pattern}`]),
       ],
     }),
   ], channel);

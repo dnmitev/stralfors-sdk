@@ -75,8 +75,29 @@ describe('no finding where the check is not certain (FR-014)', () => {
   });
 });
 
+// Rule path -> document values: `Document` dropped, each segment matched case-insensitively,
+// `[]` spreads an array. Kept independent of localCheck so the corpus cannot go vacuous unnoticed.
+const valuesAt = (doc: unknown, parameter: string): unknown[] =>
+  parameter.split('.').slice(1).reduce<unknown[]>((at, segment) => {
+    const name = segment.replace(/\[\]$/, '').toLowerCase();
+    return at.flatMap((v) => {
+      if (typeof v !== 'object' || v === null) return [];
+      const key = Object.keys(v).find((k) => k.toLowerCase() === name);
+      const next = key === undefined ? undefined : (v as Record<string, unknown>)[key];
+      return segment.endsWith('[]') && Array.isArray(next) ? next : [next];
+    });
+  }, [doc]).filter((v) => v !== undefined);
+const flatten = (rules: readonly RawRule[]): RawRule[] => rules.flatMap((r) => [r, ...flatten(r.dependencies)]);
+
 describe('accepted corpus', () => {
   it.each(ACCEPTED_DOCUMENTS.map((d) => [d.type, d.channel, d] as const))('SC-003: %s on %s -> zero findings', (type, channel, { document }) => {
     expect(localCheck(document, parseRules(corpusRules(type, channel)), TODAY)).toEqual([]);
+  });
+
+  it.each(['invoices', 'letters'] as const)('SC-003: every party rule of the %s corpus reaches a present value in an accepted document', (type) => {
+    const partyRules = flatten(corpusRules(type).rules).filter((r) => r.parameter.includes('Party.'));
+    const docs = ACCEPTED_DOCUMENTS.filter((d) => d.type === type).map((d) => d.document);
+    expect(partyRules.length).toBeGreaterThan(0);
+    expect(partyRules.filter((r) => !docs.some((d) => valuesAt(d, r.parameter).length > 0)).map((r) => r.id)).toEqual([]);
   });
 });
