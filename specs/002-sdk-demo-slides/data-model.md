@@ -24,20 +24,21 @@ No stored data. The "entities" are parts of the deck source file.
 | # | Area | Source of truth |
 |---|---|---|
 | 0 | Title | README intro |
-| 1 | Why this SDK, unofficial status | README intro |
-| 2 | Install, ESM and CommonJS | README Install |
-| 3 | Create a client, credentials | README Quickstart, Credentials |
-| 4 | API info call | README Quickstart |
-| 5 | Validation: automatic checks, `localCheck`, dry run | docs/guides/validation.md |
-| 6 | Sending and outcomes (`not_sent` / `unknown`), no retry | docs/guides/sending.md |
-| 7 | PROD warning | README PROD warning |
-| 8 | Channel Lookup | docs/guides/lookup.md |
-| 9 | Track & Trace | docs/guides/tracking.md |
-| 10 | Typed errors by `kind`, no identity leaks | README Errors |
-| 11 | `onEvent` observability hook | docs/guides/logging-and-tracing.md |
-| 12 | Helpers entry point | README, `etc/*helpers*.api.md` |
-| 13 | Quality: tests, type tests, mutation, safety | constitution summary |
-| 14 | Where to read more | README Documentation |
+| 1 | Why this SDK | README intro |
+| 2 | Install and entry points (main and `/helpers`) | README Install, `etc/*.api.md` |
+| 3 | Create a client, credentials, API info call | README Quickstart, Credentials |
+| 4 | Validation in three layers | docs/guides/validation.md |
+| 5 | Offline check with the rule tree (`localCheck`) | docs/guides/validation.md |
+| 6 | Server dry run (`validate`) | docs/guides/validation.md |
+| 7 | Sending: two outcomes, no retry | README Errors, docs/guides/sending.md |
+| 8 | Sending in code | README Errors |
+| 9 | PROD warning | README PROD warning |
+| 10 | Channel Lookup | docs/guides/lookup.md |
+| 11 | Track & Trace | docs/guides/tracking.md |
+| 12 | Typed errors by `kind`, no identity leaks | README Errors |
+| 13 | `onEvent` observability hook | docs/guides/logging-and-tracing.md |
+| 14 | How it is built | constitution summary |
+| 15 | Read more | README Documentation |
 | end | Questions | — |
 
 The update procedure keeps this table and the deck in step; a capability in the API reports or

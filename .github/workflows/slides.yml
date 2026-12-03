@@ -1,0 +1,51 @@
+name: Slides
+
+# Builds the SDK demo deck (docs/slides/deck.md), checks it and deploys it to GitHub Pages.
+# A failed build never reaches deploy, so the last good deck stays online. No secrets, no vendor calls.
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/slides/**
+      - scripts/check-slides.ts
+      - .marprc.yml
+      - .github/workflows/slides.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/check-doc-examples.ts docs/slides/deck.md
+      - run: npm run slides:build
+      - run: npm run slides:check
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: reports/slides
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

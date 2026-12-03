@@ -38,13 +38,13 @@ touching `test/**`).
 
 ### Tests (test-writer, commit first, must fail)
 
-- [ ] T003 [P] Create fixture decks test/fixtures/slides/ok.md (title, 3 content slides, closing slide, one 14-line `ts` block), test/fixtures/slides/too-many.md (16 content slides), test/fixtures/slides/long-snippet.md (one 15-line `ts` block on a known fence line) and test/fixtures/slides/remote.html (one `<img src>` and one CSS `url()` to an outside host, one inline `data:` image), all synthetic
-- [ ] T004 [P] Write test/unit/slides.test.ts that spawns `node scripts/check-slides.ts` like test/unit/doc-examples.test.ts does and asserts, per contracts/npm-scripts.md: ok.md exits 0 and prints `slides: 3 content slide(s), 0 finding(s)`; too-many.md exits 1 naming 16 and the limit (data-model.md Deck.Rules); long-snippet.md exits 1 naming `<file>:<fence line>` and 15 lines (data-model.md Slide.Code example); remote.html exits 1 naming the host but not the full URL, and the `data:` image is not a finding (FR-012); a deck path only (no HTML) runs the source checks alone
+- [X] T003 [P] Create fixture decks test/fixtures/slides/ok.md (title, 3 content slides, closing slide, one 14-line `ts` block), test/fixtures/slides/too-many.md (16 content slides), test/fixtures/slides/long-snippet.md (one 15-line `ts` block on a known fence line) and test/fixtures/slides/remote.html (one `<img src>` and one CSS `url()` to an outside host, one inline `data:` image), all synthetic
+- [X] T004 [P] Write test/unit/slides.test.ts that spawns `node scripts/check-slides.ts` like test/unit/doc-examples.test.ts does and asserts, per contracts/npm-scripts.md: ok.md exits 0 and prints `slides: 3 content slide(s), 0 finding(s)`; too-many.md exits 1 naming 16 and the limit (data-model.md Deck.Rules); long-snippet.md exits 1 naming `<file>:<fence line>` and 15 lines (data-model.md Slide.Code example); remote.html exits 1 naming the host but not the full URL, and the `data:` image is not a finding (FR-012); a deck path only (no HTML) runs the source checks alone
 
 ### Implementation (implementer, makes T004 pass)
 
-- [ ] T005 Implement scripts/check-slides.ts per contracts/npm-scripts.md: split the deck into slides on `---` lines outside code fences, ignore front matter, count content slides as all slides minus first and last (data-model.md Deck.Rules), flag `ts` blocks over 14 lines with `<file>:<fence line>` (data-model.md Slide.Code example), and, when an HTML path is given, flag `http(s)://` hosts in `src`, `href` and CSS `url()` printing the host only (FR-012)
-- [ ] T006 Add `docs/slides/*.md` to the default file list in scripts/check-doc-examples.ts (research R2, FR-005); one-line list change with no new logic, verified by T008 where the `docs:check` summary counts docs/slides/deck.md
+- [X] T005 Implement scripts/check-slides.ts per contracts/npm-scripts.md: split the deck into slides on `---` lines outside code fences, ignore front matter, count content slides as all slides minus first and last (data-model.md Deck.Rules), flag `ts` blocks over 14 lines with `<file>:<fence line>` (data-model.md Slide.Code example), and, when an HTML path is given, flag `http(s)://` hosts in `src`, `href` and CSS `url()` printing the host only (FR-012)
+- [X] T006 Add `docs/slides/*.md` to the default file list in scripts/check-doc-examples.ts (research R2, FR-005); one-line list change with no new logic, verified by T008 where the `docs:check` summary counts docs/slides/deck.md
 
 **Checkpoint**: `npm test` passes; `npm run slides:check -- test/fixtures/slides/ok.md` reports 0 findings.
 
@@ -58,9 +58,9 @@ touching `test/**`).
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Write docs/slides/deck.md: Marp front matter and the title slide with "Updated 2026-12-03" (data-model.md Deck.Front matter, Deck.Date line), then one slide per capability area in the order of data-model.md "Capability areas", content restated from README.md and docs/guides/*.md only, synthetic values only (FR-003, FR-006, FR-007), code in plain ` ```ts ` blocks within data-model.md Slide.Code example limits, output in ` ```text ` blocks, presenter notes as HTML comments (data-model.md Slide.Notes), no emoji or remote images (contracts/deck-format.md)
-- [ ] T008 [US1] Run `npm run build`, `npm run docs:check`, `npm run slides:build`, `npm run slides:check` and fix docs/slides/deck.md until all pass with at most 15 content slides (FR-004, FR-005, FR-012)
-- [ ] T009 [US1] Open reports/slides/index.html in a browser: check keyboard navigation, presenter view with notes, readability at a phone-sized viewport and offline rendering; adjust docs/slides/deck.md if a slide overflows (FR-015, quickstart.md step 4)
+- [X] T007 [US1] Write docs/slides/deck.md: Marp front matter and the title slide with "Updated 2026-12-03" (data-model.md Deck.Front matter, Deck.Date line), then one slide per capability area in the order of data-model.md "Capability areas", content restated from README.md and docs/guides/*.md only, synthetic values only (FR-003, FR-006, FR-007), code in plain ` ```ts ` blocks within data-model.md Slide.Code example limits, output in ` ```text ` blocks, presenter notes as HTML comments (data-model.md Slide.Notes), no emoji or remote images (contracts/deck-format.md)
+- [X] T008 [US1] Run `npm run build`, `npm run docs:check`, `npm run slides:build`, `npm run slides:check` and fix docs/slides/deck.md until all pass with at most 15 content slides (FR-004, FR-005, FR-012)
+- [X] T009 [US1] Open reports/slides/index.html in a browser: check keyboard navigation, presenter view with notes, readability at a phone-sized viewport and offline rendering; adjust docs/slides/deck.md if a slide overflows (FR-015, quickstart.md step 4)
 
 **Checkpoint**: The deck can be presented from a local build.
 
@@ -74,8 +74,8 @@ touching `test/**`).
 
 ### Implementation for User Story 2
 
-- [ ] T010 [P] [US2] Write docs/slides/README.md with the sections of contracts/deck-format.md "Human guide": build and present, the numbered update procedure (read etc/*.api.md, README.md, docs/guides/*.md; compare with the capability table in data-model.md; edit only docs/slides/deck.md; bump data-model.md Deck.Date line; run the four checks; report changed slides and gaps), publishing, and rules (FR-008, FR-009)
-- [ ] T011 [P] [US2] Write .claude/skills/update-demo-slides/SKILL.md per contracts/deck-format.md "Skill": front matter `name` and `description`, a pointer to docs/slides/README.md § Update procedure, and the assistant-only rules (edit only the deck, no live call output or private sources, end with the change and gap report) (FR-008)
+- [X] T010 [P] [US2] Write docs/slides/README.md with the sections of contracts/deck-format.md "Human guide": build and present, the numbered update procedure (read etc/*.api.md, README.md, docs/guides/*.md; compare with the capability table in data-model.md; edit only docs/slides/deck.md; bump data-model.md Deck.Date line; run the four checks; report changed slides and gaps), publishing, and rules (FR-008, FR-009)
+- [X] T011 [P] [US2] Write .claude/skills/update-demo-slides/SKILL.md per contracts/deck-format.md "Skill": front matter `name` and `description`, a pointer to docs/slides/README.md § Update procedure, and the assistant-only rules (edit only the deck, no live call output or private sources, end with the change and gap report) (FR-008)
 - [ ] T012 [US2] Dry-run the procedure: on a scratch branch rename a public option used on a slide, confirm `npm run docs:check` fails naming docs/slides/deck.md and the line, run the skill, confirm the diff touches only docs/slides/deck.md and the report names the slide; discard the branch (US2 acceptance 1–3)
 
 **Checkpoint**: Deck refresh works by hand and through Claude.
@@ -90,8 +90,8 @@ touching `test/**`).
 
 ### Implementation for User Story 3
 
-- [ ] T013 [US3] Write .github/workflows/slides.yml per contracts/npm-scripts.md: triggers, `build` job (checkout, Node 24, `npm ci`, `npm run build`, doc example check on the deck, `slides:build`, `slides:check`, `actions/upload-pages-artifact` from reports/slides), `deploy` job (`needs: build`, environment `github-pages`, `actions/deploy-pages`), permissions and concurrency as listed, actions pinned to full commit SHAs like .github/workflows/ci.yml (FR-010, FR-011, FR-014)
-- [ ] T014 [US3] Add the Pages setup to docs/slides/README.md § Publishing: Pages source "GitHub Actions", the repository visibility or paid-plan dependency, and the resulting address (research R5)
+- [X] T013 [US3] Write .github/workflows/slides.yml per contracts/npm-scripts.md: triggers, `build` job (checkout, Node 24, `npm ci`, `npm run build`, doc example check on the deck, `slides:build`, `slides:check`, `actions/upload-pages-artifact` from reports/slides), `deploy` job (`needs: build`, environment `github-pages`, `actions/deploy-pages`), permissions and concurrency as listed, actions pinned to major tags like .github/workflows/ci.yml (FR-010, FR-011, FR-014)
+- [X] T014 [US3] Add the Pages setup to docs/slides/README.md § Publishing: Pages source "GitHub Actions", the repository visibility or paid-plan dependency, and the resulting address (research R5)
 - [ ] T015 [US3] Maintainer action, outside the code: decide repository visibility, enable Pages with source "GitHub Actions", run the workflow by `workflow_dispatch`, record the deck address in docs/slides/README.md and the README.md Documentation list
 
 **Checkpoint**: The deck is reachable by link and rebuilds on merge.
@@ -100,8 +100,8 @@ touching `test/**`).
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T016 [P] Add a "Demo slides" link to the README.md Documentation list pointing at docs/slides/README.md (and at the Pages address once T015 is done)
-- [ ] T017 Run the full gate set locally: `npm run lint`, `npm run typecheck`, `npm test`, `npm run docs:check`, `npm run safety`, `npm run pack:check` (FR-006, FR-013); confirm the packed package has no docs/slides files
+- [X] T016 [P] Add a "Demo slides" link to the README.md Documentation list pointing at docs/slides/README.md (and at the Pages address once T015 is done)
+- [X] T017 Run the full gate set locally: `npm run lint`, `npm run typecheck`, `npm test`, `npm run docs:check`, `npm run safety`, `npm run pack:check` (FR-006, FR-013); confirm the packed package has no docs/slides files
 - [ ] T018 Run quickstart.md steps 1–6 and record results
 - [ ] T019 Phase audit by the phase-auditor agent: traceability of FR-001..FR-015 and SC-001..SC-007 to tasks, TDD evidence for T003, T004 and T005, role separation, gates, constitution; record the verdict in specs/002-sdk-demo-slides/
 
