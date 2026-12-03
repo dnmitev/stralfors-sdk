@@ -85,7 +85,7 @@ export function waitForLookup<R extends LookupRead | ExtendedLookupRead>(read: (
 
 export function channelOutcome(status: string): Outcome;
 export function trackedDocument(raw: TrackedDocumentRaw): TrackedDocument; // allow-list, last channel decides
-export function latestDocument(page: TrackPage): TrackedDocumentRaw | undefined; // latest lastChange, else last in order (FR-043)
+export function latestDocument(documents: readonly TrackedDocumentRaw[]): TrackedDocumentRaw | undefined; // latest lastChange, else last in order (FR-043)
 
 export function formatTimestamp(d: Date): string;          // YYYY-MM-DDTHH:mm:ssZ
 export function digitsOnly(s: string): string;             // strips spaces and dashes

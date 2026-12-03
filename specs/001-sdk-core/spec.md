@@ -305,10 +305,10 @@ a fallback from an electronic channel to paper, and an empty result; confirm the
    replaced with `other`, because free text may contain recipient data; status comments
    (`statusComments`) and history messages never appear in helper output; the raw search and history operations
    return both unchanged. There is no separate history helper.
-8. **Given** a search answer with several documents for one invoice number (a resend creates a new
-   document), **When** the latest document is picked, **Then** the document with the latest
+8. **Given** several documents for one invoice number (a resend creates a new document), from one
+   search page or collected across pages, **When** the latest document is picked, **Then** the document with the latest
    `lastChange` is returned (on equal times the later one in server order); when any document lacks
-   a readable `lastChange` the last document in server order is returned; an empty page returns
+   a readable `lastChange` the last document in server order is returned; no documents returns
    nothing (D-TT-RESEND-NEW-DOCUMENT).
 
 ---
@@ -550,8 +550,8 @@ other callers.
   default). When set, a body larger than the limit is refused locally with `request_invalid`
   before any request, naming the largest attachments by file name and size. The vendor's own
   limit is recorded in the drift record once known.
-- **FR-043**: The SDK MUST provide an optional helper that picks the latest document of a search
-  answer as specified in Story 6 #8, and the raw document type MUST name the optional
+- **FR-043**: The SDK MUST provide an optional helper that picks the latest of a list of tracked
+  documents as specified in Story 6 #8, and the raw document type MUST name the optional
   `lastChange`, `fileId` and `documentKeyId` fields and the channel's optional `deliveryTime` and
   `pages` fields.
 - **FR-039**: Every request MUST have a timeout (default 30 seconds) and every response a size limit
