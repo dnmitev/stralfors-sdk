@@ -431,3 +431,4 @@ after Phase 5 if useful (release pipeline is a separate feature).
 - [ ] T133 Limit the test-writer and implementer agent tools to their roles, or state in plan.md that role separation relies on the commit check and the auditor, per plan: Implementation workflow (partial)
 - [ ] T134 Mark the `token_format` error kind as reserved in contracts/errors.md, or define when it is raised, per FR-024 (unrequested)
 - [ ] T135 Record the hand-published 0.1.0 as an accepted one-time exception, or amend Constitution VI, per Constitution VI (contradicts)
+- [ ] T136 Add `latestDocument` to src/helpers/tracking-map.ts (exported from src/helpers.ts) and type `lastChange`, `fileId`, `documentKeyId`, `deliveryTime` and `pages` in src/types/tracking.ts per FR-043, Story 6 #8, D-TT-RESEND-NEW-DOCUMENT
