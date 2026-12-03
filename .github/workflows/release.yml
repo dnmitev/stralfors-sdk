@@ -11,12 +11,17 @@ permissions:
   contents: read
   id-token: write # OIDC token for npm trusted publishing
 
+env:
+  GITLEAKS_VERSION: 8.30.1
+
 jobs:
   publish:
     runs-on: ubuntu-latest
     environment: npm
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the safety gate scans history
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -28,8 +33,29 @@ jobs:
           if [ "$GITHUB_REF_NAME" != "$expected" ]; then
             echo "tag $GITHUB_REF_NAME does not match package.json ($expected)"; exit 1
           fi
+      - name: Install gitleaks
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
       - run: npm ci
+      # The full CI gate set plus mutation: a release is blocked on any of them (Constitution V).
+      - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
+      - run: npm run test:types
+      - run: npm run test:property
       - run: npm run build
+      - run: npm run api:check
       - run: npm run pack:check
-      - run: npm publish --access public
+      - run: npm run type-coverage
+      - run: npm run docs:check
+      - run: npm run safety
+      - run: npm run test:consumers
+        env:
+          TS_VERSION: '6'
+      - run: npm run mutation
+      - name: Publish (prereleases go to the next tag)
+        run: |
+          tag=latest
+          if node -p "require('./package.json').version" | grep -q -- '-'; then tag=next; fi
+          npm publish --access public --tag "$tag"
