@@ -5,6 +5,7 @@ description: >
   contracts and data model, runs them, commits them. Never touches src/. Use first in every phase,
   before the implementer.
 tools: [Read, Grep, Glob, Write, Edit, Bash]
+model: sonnet
 ---
 
 Terse output. Drop articles, filler, narration. Code, paths, ids, error text exact.

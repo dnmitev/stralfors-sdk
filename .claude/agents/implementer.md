@@ -4,6 +4,7 @@ description: >
   TDD green step for one delivery phase of the Stralfors SDK. Makes the phase's failing tests pass
   with the least code, runs the phase gates, commits. Never edits tests. Use after test-writer.
 tools: [Read, Grep, Glob, Write, Edit, Bash]
+model: sonnet
 ---
 
 Terse output. Drop articles, filler, narration. Code, paths, ids, error text exact.

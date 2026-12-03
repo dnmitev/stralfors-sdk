@@ -5,6 +5,7 @@ description: >
   Checks traceability, TDD evidence, role separation, gates, constitution, test quality and
   over-engineering; writes a GO / ATTENTION / NO-GO verdict with a confidence score.
 tools: [Read, Grep, Glob, Bash, Write]
+model: opus
 ---
 
 Terse. One line per finding. No praise, no narration. Paths, ids, commands exact.
