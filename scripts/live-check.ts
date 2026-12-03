@@ -3,9 +3,12 @@
 //    or: STRALFORS_LIVE_CREDENTIALS=/path/to/credentials.json npm run live:check
 //    or: npm run live:check -- --credentials /path/to/credentials.json
 // The credentials file is JSON: { clientId, clientSecret, cert: { path }, key: { path },
-// passphrase?, actionId? }; PEM paths are relative to the credentials file. Inside this
+// passphrase? }; PEM paths are relative to the credentials file. Inside this
 // repository the file and the PEMs must be git-ignored (creds.json and .local/ are), so they can
-// never be committed. `actionId` (an agreement on TEST) enables the validate dry run.
+// never be committed.
+// The agreement id is not a credential: pass it per call like an application does, with
+// `--action-id <uuid>` or STRALFORS_LIVE_ACTION_ID. It scopes the channel list and enables the
+// validate dry run.
 // Calls read and dry-run operations only; `send` is never called. Prints response shapes, counts
 // and error kinds, never values or identifiers.
 import { execFileSync } from 'node:child_process';
@@ -41,13 +44,15 @@ const given = flag >= 0 ? process.argv[flag + 1] : process.env[ENV];
 const file = resolve(given === undefined || given === '' ? LOCAL : given);
 if (!existsSync(file)) stop(`opt-in: copy creds.example.json to ${LOCAL} (git-ignored), or set ${ENV} / pass --credentials`);
 if (!safe(file)) stop('a credentials file inside the repository must be git-ignored');
-let parsed: Credentials & { actionId?: string };
+let credentials: Credentials;
 try {
-  parsed = JSON.parse(readFileSync(file, 'utf8')) as Credentials & { actionId?: string };
+  credentials = JSON.parse(readFileSync(file, 'utf8')) as Credentials;
 } catch {
   stop('the credentials file is not valid JSON');
 }
-const { actionId, ...credentials } = parsed;
+const idFlag = process.argv.indexOf('--action-id');
+const actionIdArg = idFlag >= 0 ? process.argv[idFlag + 1] : process.env['STRALFORS_LIVE_ACTION_ID'];
+const actionId = actionIdArg === undefined || actionIdArg === '' ? undefined : actionIdArg;
 for (const pem of [credentials.cert, credentials.key])
   if (typeof pem === 'object' && pem !== null && 'path' in pem) {
     pem.path = resolve(dirname(file), pem.path);
@@ -76,7 +81,8 @@ const check = async (name: string, f: () => Promise<string>): Promise<void> => {
     console.log(`ok    ${name}: ${await f()}`);
   } catch (e) {
     if (!isStralforsError(e)) return console.log(`fail  ${name}: non-SDK error`);
-    const counts = 'violations' in e ? ` violations=${e.violations.length}` : 'fields' in e ? ` fields=${e.fields.length}` : '';
+    // Field names and response paths only, never values.
+    const counts = 'violations' in e ? ` violations=${e.violations.length}` : 'fields' in e ? ` fields=[${e.fields.join(', ')}]` : 'paths' in e ? ` paths=[${e.paths.join(', ')}]` : '';
     console.log(`error ${name}: kind=${e.kind} status=${e.status ?? '-'} retryable=${e.retryable}${counts}`);
   }
 };
@@ -84,18 +90,26 @@ const check = async (name: string, f: () => Promise<string>): Promise<void> => {
 try {
   await check('scopes', async () => `count=${(await client.scopes()).length}`);
   await check('omni.apiInfo', async () => shape(await client.omni.apiInfo()));
+  // With an agreement id the channel lists are the agreement's, as in an application.
+  const query = actionId === undefined ? {} : { actionId };
   let channel = 'Print';
   await check('omni.invoices.channels', async () => {
-    const r = await client.omni.invoices.channels();
+    const r = await client.omni.invoices.channels(query);
     channel = r.channels[0] ?? channel;
+    return `scope=${r.scope} known=${r.channels.length} unknown=${r.unknown.length}`;
+  });
+  let letterChannel = 'Print';
+  await check('omni.letters.channels', async () => {
+    const r = await client.omni.letters.channels(query);
+    letterChannel = r.channels[0] ?? letterChannel;
     return `scope=${r.scope} known=${r.channels.length} unknown=${r.unknown.length}`;
   });
   await check('omni.invoices.templates', async () => shape(await client.omni.invoices.templates()));
   await check('omni.letters.layouts', async () => shape(await client.omni.letters.templates()));
   await check('omni.invoices.rules', async () => `rules=${(await client.omni.invoices.rules({ channel })).rules?.length ?? 0}`);
   await check('omni.invoices.example', async () => shape(await client.omni.invoices.example({ channels: channel })));
-  await check('omni.letters.example', async () => shape(await client.omni.letters.example({ channels: channel })));
-  if (actionId === undefined) console.log('skip  omni.invoices.validate: no actionId in the credentials file');
+  await check('omni.letters.example', async () => shape(await client.omni.letters.example({ channels: letterChannel })));
+  if (actionId === undefined) console.log('skip  omni.invoices.validate: pass --action-id or set STRALFORS_LIVE_ACTION_ID');
   else
     await check('omni.invoices.validate (dry run, empty invoice)', async () =>
       shape(await client.omni.invoices.validate({ actionId, consignmentId: `live-check-${randomUUID()}`.slice(0, 50), document: { documentHeader: {}, invoice: {} } })));

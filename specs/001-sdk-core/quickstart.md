@@ -95,6 +95,7 @@ try {
 ```bash
 cp creds.example.json creds.json   # fill in; put the PEM files in .local/
 npm run live:check
+npm run live:check -- --action-id <agreement-uuid>   # agreement channels + validate dry run
 ```
 
 `creds.json` and `.local/` are git-ignored; the script refuses any credentials or PEM path inside

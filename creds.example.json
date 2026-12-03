@@ -1,8 +1,11 @@
 {
   "clientId": "replace-with-test-client-id",
   "clientSecret": "replace-with-test-client-secret",
-  "cert": { "path": ".local/client.pem" },
-  "key": { "path": ".local/client.key" },
-  "passphrase": "replace-or-remove-if-key-is-not-encrypted",
-  "actionId": "00000000-0000-4000-8000-000000000000"
+  "cert": {
+    "path": ".local/client.pem"
+  },
+  "key": {
+    "path": ".local/client.key"
+  },
+  "passphrase": "replace-or-remove-if-key-is-not-encrypted"
 }
