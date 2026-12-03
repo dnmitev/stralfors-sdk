@@ -76,6 +76,29 @@ try {
 } catch (e) {
   stop(`client not created: ${isStralforsError(e) && e.kind === 'config' ? `config field ${String((e as { field?: unknown }).field)}` : 'unexpected error'}`);
 }
+const parseOrUndefined = (t: string): unknown => {
+  try {
+    return JSON.parse(t);
+  } catch {
+    return undefined;
+  }
+};
+const keysOf = (o: unknown): string[] => (typeof o === 'object' && o !== null ? Object.keys(Array.isArray(o) ? (o[0] ?? {}) : o) : []);
+
+// Key names of a schema-failed body, two levels deep, never values: enough to see which shape the
+// server sent. A double-encoded JSON string is unwrapped first, as the transport does.
+const keyNames = (raw: string | undefined): string => {
+  let v = raw === undefined ? undefined : parseOrUndefined(raw);
+  if (typeof v === 'string') v = parseOrUndefined(v);
+  const node: unknown = Array.isArray(v) ? v[0] : v;
+  const desc = keysOf(v).map((k) => {
+    const sub = keysOf((node as Record<string, unknown>)[k]);
+    return sub.length === 0 ? k : `${k}{${sub.join(',')}}`;
+  });
+  const list = desc.join(', ');
+  return ` keys=${Array.isArray(v) ? `[${list}]` : list}`;
+};
+
 const check = async (name: string, f: () => Promise<string>): Promise<void> => {
   try {
     console.log(`ok    ${name}: ${await f()}`);
@@ -83,7 +106,8 @@ const check = async (name: string, f: () => Promise<string>): Promise<void> => {
     if (!isStralforsError(e)) return console.log(`fail  ${name}: non-SDK error`);
     // Field names and response paths only, never values.
     const counts = 'violations' in e ? ` violations=${e.violations.length}` : 'fields' in e ? ` fields=[${e.fields.join(', ')}]` : 'paths' in e ? ` paths=[${e.paths.join(', ')}]` : '';
-    console.log(`error ${name}: kind=${e.kind} status=${e.status ?? '-'} retryable=${e.retryable}${counts}`);
+    const keys = e.kind === 'schema' ? keyNames(e.rawBody) : '';
+    console.log(`error ${name}: kind=${e.kind} status=${e.status ?? '-'} retryable=${e.retryable}${counts}${keys}`);
   }
 };
 

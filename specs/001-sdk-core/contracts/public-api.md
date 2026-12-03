@@ -29,7 +29,7 @@ export interface StralforsClient {
   omni: {
     apiInfo(opts?: CallOptions): Promise<ApiInfo>;
     invoices: OmniDocumentApi<InvoiceDocument, InvoiceTemplate>;
-    letters: OmniDocumentApi<LetterDocument, LetterLayout>;
+    letters: OmniDocumentApi<LetterDocument, LetterLayout, 'layoutStandardId'>;
   };
   lookup: {
     start(req: LookupRequest, opts?: CallOptions): Promise<LookupStarted>;
@@ -43,11 +43,12 @@ export interface StralforsClient {
   };
 }
 
-export interface OmniDocumentApi<D, T> {
+export interface OmniDocumentApi<D, T, K extends 'templateStandardId' | 'layoutStandardId' = 'templateStandardId'> {
   channels(q?: { actionId?: string }, opts?: CallOptions): Promise<ChannelList>; // labelled 'client' | 'agreement'
   templates(opts?: CallOptions): Promise<T[]>;   // layouts for letters
-  rules(q: { channel: string; templateStandardId?: number; emailTemplateStandardId?: number; required?: boolean }, opts?: CallOptions): Promise<RulesResponse>; // templateStandardId defaults to 0
-  example(q: { channels: string | string[]; defaultChannel?: string; templateStandardId?: number }, opts?: CallOptions): Promise<D>;
+  // K is 'templateStandardId' for invoices, 'layoutStandardId' for letters; the other key is rejected
+  rules(q: { channel: string; emailTemplateStandardId?: number; required?: boolean } & { [P in K]?: number }, opts?: CallOptions): Promise<RulesResponse>; // K defaults to 0
+  example(q: { channels: string | string[]; defaultChannel?: string } & { [P in K]?: number }, opts?: CallOptions): Promise<D>;
   validate(req: SendRequest<D>, opts?: CallOptions): Promise<ValidateResult>;   // always a dry run
   send(req: SendRequest<D>, opts?: CallOptions & { test?: boolean }): Promise<SendReceipt>; // never stores the document
 }

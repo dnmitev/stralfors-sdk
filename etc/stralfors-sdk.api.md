@@ -849,20 +849,22 @@ export const OMNI_CHANNELS: readonly ["Print", "MinaMeddelanden", "Kivra", "Cust
 export type OmniChannelName = (typeof OMNI_CHANNELS)[number];
 
 // @public
-export interface OmniDocumentApi<D, T> {
+export interface OmniDocumentApi<D, T, K extends StandardIdKey = 'templateStandardId'> {
     channels(q?: {
         actionId?: string;
     }, opts?: CallOptions): Promise<ChannelList>;
     example(q: {
         channels: string | string[];
         defaultChannel?: string;
-        templateStandardId?: number;
+    } & {
+        [P in K]?: number;
     }, opts?: CallOptions): Promise<D>;
     rules(q: {
         channel: string;
-        templateStandardId?: number;
         emailTemplateStandardId?: number;
         required?: boolean;
+    } & {
+        [P in K]?: number;
     }, opts?: CallOptions): Promise<RulesResponse>;
     send(req: SendRequest<D>, opts?: CallOptions & {
         test?: boolean;
@@ -1095,6 +1097,9 @@ export interface SendRequest<D> {
 }
 
 // @public
+export type StandardIdKey = 'templateStandardId' | 'layoutStandardId';
+
+// @public
 export interface StralforsClient {
     close(): Promise<void>;
     readonly environment: 'test' | 'prod';
@@ -1102,7 +1107,7 @@ export interface StralforsClient {
     omni: {
         apiInfo(opts?: CallOptions): Promise<ApiInfo>;
         invoices: OmniDocumentApi<InvoiceDocument, InvoiceTemplate>;
-        letters: OmniDocumentApi<LetterDocument, LetterLayout>;
+        letters: OmniDocumentApi<LetterDocument, LetterLayout, 'layoutStandardId'>;
     };
     scopes(opts?: CallOptions): Promise<string[]>;
     setCredentials(credentials: Credentials): void;

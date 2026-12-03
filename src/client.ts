@@ -27,7 +27,7 @@ export interface StralforsClient {
     /** invoice operations */
     invoices: OmniDocumentApi<InvoiceDocument, InvoiceTemplate>;
     /** letter operations; `templates` reads layouts */
-    letters: OmniDocumentApi<LetterDocument, LetterLayout>;
+    letters: OmniDocumentApi<LetterDocument, LetterLayout, 'layoutStandardId'>;
   };
   /** Channel Lookup: start, then read until done (FR-017) */
   lookup: LookupApi;

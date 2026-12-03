@@ -12,22 +12,26 @@ import type { RulesResponse } from '../types/rules.js';
 import { attachmentDigests } from './attachments.js';
 import { checkSendRequest } from './checks.js';
 
-/** Operations of one document type; `templates` reads layouts for letters. */
-export interface OmniDocumentApi<D, T> {
+/** Query key of the standard template id: invoices take `templateStandardId`, letters `layoutStandardId`. */
+export type StandardIdKey = 'templateStandardId' | 'layoutStandardId';
+
+/** Operations of one document type; `templates` reads layouts for letters, which take `layoutStandardId`. */
+export interface OmniDocumentApi<D, T, K extends StandardIdKey = 'templateStandardId'> {
   /** client-wide catalogue without `actionId`, the agreement's channels with it (D-OMNI-CHANNELS-SCOPE) */
   channels(q?: { actionId?: string }, opts?: CallOptions): Promise<ChannelList>;
   /** invoice templates, or letter layouts */
   templates(opts?: CallOptions): Promise<T[]>;
   /**
-   * Rule tree for one channel, returned as received; `templateStandardId` defaults to 0 (FR-016,
+   * Rule tree for one channel, returned as received; the standard id (`templateStandardId` for
+   * invoices, `layoutStandardId` for letters) defaults to 0 (FR-016,
    * D-RULES-TEMPLATE-HIDDEN). Rules depend on the caller's contract: cache them per environment,
    * agreement, channel and template (D-RULES-CONTRACT-SPECIFIC). A channel list inside a rules
    * answer (such as `ValidChannels`) is not the agreement's channel list; read that from
    * `channels({ actionId })`.
    */
-  rules(q: { channel: string; templateStandardId?: number; emailTemplateStandardId?: number; required?: boolean }, opts?: CallOptions): Promise<RulesResponse>;
+  rules(q: { channel: string; emailTemplateStandardId?: number; required?: boolean } & { [P in K]?: number }, opts?: CallOptions): Promise<RulesResponse>;
   /** example document; its values are placeholders, a shape reference only (D-OMNI-EXAMPLE-PLACEHOLDERS) */
-  example(q: { channels: string | string[]; defaultChannel?: string; templateStandardId?: number }, opts?: CallOptions): Promise<D>;
+  example(q: { channels: string | string[]; defaultChannel?: string } & { [P in K]?: number }, opts?: CallOptions): Promise<D>;
   /** server dry run with a throw-away consignment id; never sends (FR-006, FR-007) */
   validate(req: SendRequest<D>, opts?: CallOptions): Promise<ValidateResult>;
   /**
@@ -48,13 +52,16 @@ export const withQuery = (path: string, q: Record<string, string | number | unde
   return qs === '' ? path : `${path}?${qs}`;
 };
 
-export function omniDocuments<D, T>(
+export function omniDocuments<D, T, Ty extends DocumentType>(
   request: Transport['request'],
-  type: DocumentType,
+  type: Ty,
   { environment, maxRequestBytes }: Pick<ResolvedOptions, 'environment' | 'maxRequestBytes'>,
   schemas: { document: z.ZodType<D>; templates: z.ZodType<T[]> },
-): OmniDocumentApi<D, T> {
+): OmniDocumentApi<D, T, Ty extends 'letters' ? 'layoutStandardId' : 'templateStandardId'> {
   const paths = ENDPOINTS.omni[type];
+  // the public contract names the standard id per type; letters never get `templateStandardId`
+  const key: StandardIdKey = type === 'letters' ? 'layoutStandardId' : 'templateStandardId';
+  const standardId = (q: object): number | undefined => (q as Partial<Record<StandardIdKey, number>>)[key];
   const op = (name: string) => `omni.${type}.${name}`;
   return {
     async channels(q = {}, opts) {
@@ -67,12 +74,17 @@ export function omniDocuments<D, T>(
     },
     templates: (opts) =>
       request({ operation: op('templates'), method: 'GET', path: 'templates' in paths ? paths.templates : paths.layouts, schema: schemas.templates }, opts),
-    rules: ({ channel, templateStandardId = 0, emailTemplateStandardId, required }, opts) =>
+    rules: (q, opts) =>
       request(
         {
           operation: op('rules'),
           method: 'GET',
-          path: withQuery(paths.rules, { channel, templateStandardId, emailTemplateStandardId, required: required === undefined ? undefined : String(required) }),
+          path: withQuery(paths.rules, {
+            channel: q.channel,
+            [key]: standardId(q) ?? 0,
+            emailTemplateStandardId: q.emailTemplateStandardId,
+            required: q.required === undefined ? undefined : String(q.required),
+          }),
           schema: rulesSchema,
         },
         opts,
@@ -82,7 +94,7 @@ export function omniDocuments<D, T>(
         {
           operation: op('example'),
           method: 'GET',
-          path: withQuery(paths.example, { channels: [q.channels].flat().join(','), defaultChannel: q.defaultChannel, templateStandardId: q.templateStandardId }),
+          path: withQuery(paths.example, { channels: [q.channels].flat().join(','), defaultChannel: q.defaultChannel, [key]: standardId(q) }),
           schema: schemas.document,
         },
         opts,

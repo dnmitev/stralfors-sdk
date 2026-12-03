@@ -37,7 +37,7 @@ const timeStamp = formatTimestamp(new Date()); // for example '2026-01-15T09:30:
 `rules()` returns the API's rule tree for one channel as received. Rules depend on your contract:
 cache them per environment, agreement, channel and template, never share them across clients
 ([D-RULES-CONTRACT-SPECIFIC](../drift.md#d-rules-contract-specific)). `templateStandardId`
-defaults to `0`, because without a template the API leaves out template-dependent rules such as
+(invoices) or `layoutStandardId` (letters) defaults to `0`, because without a template the API leaves out template-dependent rules such as
 the mandatory PDF attachment ([D-RULES-TEMPLATE-HIDDEN](../drift.md#d-rules-template-hidden)).
 
 A channel list inside a rules answer (such as `ValidChannels`) is **not** your agreement's channel
