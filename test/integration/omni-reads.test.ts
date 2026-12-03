@@ -87,7 +87,7 @@ describe.each(TYPES)('%s reads (FR-005)', (type) => {
     expect(server.tokenRequests()).toHaveLength(2);
   });
 
-  it('Story 1 #3: channels without an agreement id -> scope client, no actionId sent', async () => {
+  it('Story 1 #3, D-OMNI-CHANNELS-SCOPE: channels without an agreement id -> scope client, no actionId sent', async () => {
     server = await startServer(pki);
     server.route(`GET ${CHANNELS}`, (_q, res) => json(res, 200, ['Print', 'eInvoice']));
     const list = await client().omni[type].channels();
@@ -95,7 +95,7 @@ describe.each(TYPES)('%s reads (FR-005)', (type) => {
     expect(query(0).has('actionId')).toBe(false);
   });
 
-  it('Story 1 #3: channels with an agreement id -> scope agreement, actionId sent', async () => {
+  it('Story 1 #3, D-OMNI-CHANNELS-SCOPE: channels with an agreement id -> scope agreement, actionId sent', async () => {
     server = await startServer(pki);
     server.route(`GET ${CHANNELS}`, (_q, res) => json(res, 200, ['Kivra']));
     const actionId = randomUUID();

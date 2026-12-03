@@ -20,19 +20,19 @@ const onNote = (criteria: string[]) => rawRule('9830', 'Document.Invoice.Note', 
 describe('key presence is case-insensitive, value checks use the exact key', () => {
   const typeCodeRequired = rawRule('9801', 'Document.Letter.TypeCode', ['Required']);
 
-  it('FR-013: Required on Document.Letter.TypeCode with the letter key spelled TypeCode -> no finding', () => {
+  it('FR-013, D-RULES-KEY-CASING: Required on Document.Letter.TypeCode with the letter key spelled TypeCode -> no finding', () => {
     expect(check({ letter: { TypeCode: 'LTR' } }, typeCodeRequired)).toEqual([]);
   });
 
-  it('FR-013: Required on a key absent in every casing -> finding', () => {
+  it('FR-013, D-RULES-KEY-CASING: Required on a key absent in every casing -> finding', () => {
     expect(ids({ letter: { id: 'LTR-1' } }, typeCodeRequired)).toEqual(['9801']);
   });
 
-  it('FR-014: a pattern rule does not check the value under a differently cased key -> no finding', () => {
+  it('FR-014, D-RULES-KEY-CASING: a pattern rule does not check the value under a differently cased key -> no finding', () => {
     expect(check({ letter: { TypeCode: 'not-digits' } }, rawRule('9802', 'Document.Letter.TypeCode', ['ExpectedPattern: ^[0-9]+$']))).toEqual([]);
   });
 
-  it('FR-013: CanNotBeCombinedWith sees the other field under a differently cased key -> finding', () => {
+  it('FR-013, D-RULES-KEY-CASING: CanNotBeCombinedWith sees the other field under a differently cased key -> finding', () => {
     expect(ids({ invoice: { note: 'x', BuyerReference: 'y' } }, rawRule('9803', 'Document.Invoice.Note', ['CanNotBeCombinedWith: BuyerReference']))).toEqual(['9803']);
   });
 });

@@ -134,3 +134,36 @@ describe('trackedDocument (FR-022, FR-023)', () => {
     for (const c of canaries) expect(JSON.stringify(out)).not.toContain(c);
   });
 });
+
+const kept = (status: string) => trackedDocument(doc([channel(status)])).channels[0]!.status;
+
+describe('status pass-through is exact or single word (T132, FR-022, Story 6 #7)', () => {
+  it.each(['Delivered ', ' Delivered', 'Delivered\n', '\tPaid', 'Paid  ', ' Printing '])(
+    'T132, FR-022: a padded status %j is not an exact name and not a single word -> other',
+    (status) => {
+      expect(kept(status)).toBe('other');
+    },
+  );
+
+  it.each(['Payment Registered', 'payment registered', 'Production file created', 'Registered In File', 'Sign Order'])(
+    'T132, FR-022: a multi-word or spaced variant %j of a known name -> other',
+    (status) => {
+      expect(kept(status)).toBe('other');
+    },
+  );
+
+  it.each(['Delivered by post', 'Delivered-', 'Delivered2', 'Re-Registered', 'Registered.'])(
+    'T132, FR-022: a status %j that only starts or ends like a known name -> other',
+    (status) => {
+      expect(kept(status)).toBe('other');
+    },
+  );
+
+  it.each(TRACKING_STATUSES)('T132, FR-022: the exact name %s is kept as received', (status) => {
+    expect(kept(status)).toBe(status);
+  });
+
+  it.each(['delivered', 'DELIVERED', 'VerifiedDelivered'])('T132, FR-022: the single word %j is kept as received', (status) => {
+    expect(kept(status)).toBe(status);
+  });
+});
