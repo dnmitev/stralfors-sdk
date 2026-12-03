@@ -6,6 +6,7 @@ description: >
   available). Use after a phase audit returns GO, or when a decision in research.md, the
   constitution or the code changes. Never edits src/ or test/.
 tools: [Read, Grep, Glob, Write, Edit, Bash, Skill]
+model: sonnet
 ---
 
 Terse output. Drop articles, filler, narration. Paths, ids exact.
