@@ -177,8 +177,9 @@ describe('status pass-through is exact or single word (T132, FR-022, Story 6 #7)
   });
 });
 
+const at = (lastChange: unknown) => doc([channel('Delivered')], { invoiceNumber: 'INV-2030-0001', lastChange });
+
 describe('latestDocument (FR-043, Story 6 #8, D-TT-RESEND-NEW-DOCUMENT)', () => {
-  const at = (lastChange: unknown) => doc([channel('Delivered')], { invoiceNumber: 'INV-2030-0001', lastChange });
 
   it('FR-043: an empty array -> undefined (D-TT-RESEND-NEW-DOCUMENT)', () => {
     expect(latestDocument([])).toBeUndefined();
