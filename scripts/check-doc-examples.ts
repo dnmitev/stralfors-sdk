@@ -1,5 +1,5 @@
 // Documentation example checker (SC-011, research R17).
-// Usage: node scripts/check-doc-examples.ts [file.md ...]   (default: README.md and docs/guides/*.md)
+// Usage: node scripts/check-doc-examples.ts [file.md ...]   (default: README.md, docs/guides/*.md and docs/slides/*.md)
 // Every fenced `ts` block is compiled as its own ES module against the built declarations: the
 // package resolves itself by name (`@dnmitev/stralfors-sdk`, `/helpers`) through its `exports`,
 // so run `npm run build` first. Top-level await and `declare const` context lines are allowed.
@@ -15,7 +15,7 @@ interface Block {
 }
 
 const files = process.argv.slice(2);
-if (files.length === 0) files.push(...['README.md'].filter((f) => existsSync(f)), ...globSync('docs/guides/*.md').toSorted());
+if (files.length === 0) files.push(...['README.md'].filter((f) => existsSync(f)), ...globSync('docs/guides/*.md').toSorted(), ...globSync('docs/slides/*.md').toSorted());
 
 const blocks: Block[] = [];
 for (const file of files) {

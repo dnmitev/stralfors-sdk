@@ -153,6 +153,7 @@ The API remembers a consignment id per agreement for a limited time (observed: 3
 - [Track & Trace](docs/guides/tracking.md)
 - [Logging, metrics and tracing](docs/guides/logging-and-tracing.md)
 - [Observed API behaviour](docs/drift.md) and [design decisions](docs/adr/README.md)
+- [Demo slides](docs/slides/README.md): a 15-minute tour of the SDK for developers
 - API reference: generated from the TSDoc comments with `npx typedoc` (output in `reports/api`)
 
 ## Security
