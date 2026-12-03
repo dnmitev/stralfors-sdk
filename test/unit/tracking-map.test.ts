@@ -74,11 +74,20 @@ describe('trackedDocument (FR-022, FR-023)', () => {
     expect(trackedDocument(doc([channel(status)])).channels[0]).toMatchObject({ status, outcome: 'unknown' });
   });
 
-  it.each(['Delivered', 'delivered', 'VERIFIEDDELIVERED', 'Verified Delivered', ' Rejected\t', 'Production file created'])(
+  it.each(['Delivered', 'delivered', 'VERIFIEDDELIVERED'])(
     'Story 6 #7, FR-022: a known status name %j is kept as received',
     (status) => {
       const [c] = trackedDocument(doc([channel(status)])).channels;
       expect(c!.status).toBe(status);
+      expect(c!.outcome).not.toBe('unknown');
+    },
+  );
+
+  it.each(['Verified Delivered', ' Rejected\t', 'Production file created'])(
+    'Story 6 #7, FR-022, phase-11 R1: a spaced or padded variant %j -> status other, outcome still classified',
+    (status) => {
+      const [c] = trackedDocument(doc([channel(status)])).channels;
+      expect(c!.status).toBe('other');
       expect(c!.outcome).not.toBe('unknown');
     },
   );

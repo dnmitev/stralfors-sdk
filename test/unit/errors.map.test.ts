@@ -181,6 +181,10 @@ describe('unlisted 4xx statuses (T125, FR-025)', () => {
     }
   });
 
+  it.each([405, 422])('T125, FR-025, phase-11 R2: status %i with no errors in the body -> bad_request with fields []', (status) => {
+    expect(narrow(mapHttpError(res(status, {}), ctx), 'bad_request').fields).toEqual([]);
+  });
+
   it('FR-025: 408 stays upstream and retryable', () => {
     const e = mapHttpError(res(408, {}), ctx);
     expect({ kind: e.kind, retryable: e.retryable }).toEqual({ kind: 'upstream', retryable: true });
