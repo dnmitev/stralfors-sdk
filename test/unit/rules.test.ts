@@ -8,7 +8,7 @@ const one = (criteria: string[], parameter = 'Document.Invoice.Note') => parseRu
 const kindsTree = () => parseRules(KINDS_TREE);
 
 describe('criterion classification', () => {
-  it.each(Object.entries(CRITERIA) as [KnownKind, string][])('Story 4 #1, FR-012: %s is classified from "%s"', (kind, raw) => {
+  it.each(Object.entries(CRITERIA) as [KnownKind, string][])('Story 4 #1, FR-012, D-RULES-FREE-TEXT: %s is classified from "%s"', (kind, raw) => {
     const id = KINDS_TREE.rules.find((r) => r.ruleCriterias?.[0] === raw)!.id;
     expect(kindsTree().find((r) => r.id === id)?.criteria.map((c) => c.kind)).toEqual([kind]);
   });
@@ -20,7 +20,7 @@ describe('criterion classification', () => {
 });
 
 describe('paths', () => {
-  it('Story 4 #2, FR-012: PascalCase parameter with [] -> camelCase JSON path, parameter kept', () => {
+  it('Story 4 #2, FR-012, D-RULES-PARTY-SEGMENT: PascalCase parameter with [] -> camelCase JSON path, parameter kept', () => {
     const rule = one(['Required'], 'Document.Invoice.PaymentMeans[].PaymentId');
     expect(rule.parameter).toBe('Document.Invoice.PaymentMeans[].PaymentId');
     expect(rule.jsonPath).toBe('document.invoice.paymentMeans[].paymentId');

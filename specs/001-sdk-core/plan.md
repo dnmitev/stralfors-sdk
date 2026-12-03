@@ -23,13 +23,13 @@ Node.js 24+.
 
 **Primary Dependencies**: runtime `undici` (HTTP, mutual TLS) and `zod` (response and request
 schemas). Dev: tsup, Vitest (+ typecheck, coverage-v8), Stryker (Vitest runner), API Extractor,
-@arethetypeswrong/cli, publint, type-coverage, Changesets, oxlint, gitleaks, fast-check, TypeDoc.
+@arethetypeswrong/cli, publint, type-coverage, Changesets, oxlint, gitleaks, TypeDoc.
 No logging or telemetry dependency (R16).
 
 **Storage**: N/A (in-memory token cache and compiled-pattern cache only).
 
 **Testing**: Vitest unit tests; integration tests against an in-process `node:https` server with
-`requestCert` and an openssl-generated throwaway PKI (R11); `*.test-d.ts` type tests; property-based tests with fast-check;
+`requestCert` and an openssl-generated throwaway PKI (R11); `*.test-d.ts` type tests; property-based tests with seeded generators (a small standard-library PRNG, no extra dependency; a failure prints its seed and run index);
 consumer matrix (ESM/CJS × Node 24/latest × TypeScript 6.0/6.x/7) against the packed tarball;
 compiled documentation examples; contract drift check against fetched vendor specs (nightly);
 Stryker on core logic nightly and pre-release (R18).
@@ -121,7 +121,7 @@ test/
 ├── helpers/                 # mtls PKI + server, fixtures (synthetic), canaries
 ├── unit/                    # one file per src module
 ├── integration/             # client against local mTLS server
-├── property/                # fast-check: parsers, mapping, local check, redaction (FR-041b)
+├── property/                # seeded property tests: parsers, mapping, local check, redaction (FR-041b)
 ├── types/                   # *.test-d.ts
 └── consumers/               # esm/ and cjs/ projects installing the packed tarball (FR-041a)
 
@@ -210,7 +210,9 @@ plus a confidence score 0–100 with the reason for any deduction.
 **Enforcement**: role boundaries are checked twice: a pre-commit/CI script rejects a
 `feat(phase-…)` commit that touches `test/**` and a `test(phase-…)` commit that touches `src/**`,
 and the auditor verifies the diffs. Agent definitions live in `.claude/agents/` (test-writer,
-implementer, phase-auditor, adr-writer) with tool access limited to their role.
+implementer, phase-auditor, adr-writer). Their tool lists cannot limit Write or Edit to a path, so
+role separation relies on the commit-role check (any `feat`, `fix` or `test` commit, with or
+without a scope) and on the auditor, not on tool access.
 
 **Initial ADRs**: before phase 1, the ADR writer turns the accepted decisions in
 [research.md](./research.md) (R1–R19) and the constitution's structural choices into ADR 0001

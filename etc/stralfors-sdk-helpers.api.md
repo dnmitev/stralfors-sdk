@@ -102,6 +102,9 @@ export const formatTimestamp: (d: Date) => string;
 export const hintsFor: (rule: Rule) => string[];
 
 // @public
+export function latestDocument(documents: readonly TrackedDocumentRaw[]): TrackedDocumentRaw | undefined;
+
+// @public
 export function localCheck(document: unknown, rules: readonly Rule[], today?: Date): Finding[];
 
 // @public
@@ -220,6 +223,8 @@ export interface TrackedChannelRaw {
     channelId: number;
     // (undocumented)
     channelName: string;
+    deliveryTime?: string | null;
+    pages?: number;
     // (undocumented)
     status: string;
     // (undocumented)
@@ -248,10 +253,13 @@ export interface TrackedDocumentRaw {
     channels: TrackedChannelRaw[];
     // (undocumented)
     documentId: string;
+    documentKeyId?: number;
     // (undocumented)
     extDocumentId?: string | null;
+    fileId?: number;
     // (undocumented)
     invoiceNumber?: string | null;
+    lastChange?: string | null;
 }
 
 // @public

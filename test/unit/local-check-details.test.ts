@@ -325,7 +325,7 @@ describe('document walk and finding shape (FR-013)', () => {
     expect(noteCheck(['NumericExpected'], 'x')[0]).not.toHaveProperty('tag');
   });
 
-  it('FR-013: a rule-level pattern finding carries the pattern as its criterion', () => {
+  it('FR-013, D-RULES-EXPECTED-PATTERN: a rule-level pattern finding carries the pattern as its criterion', () => {
     const r = rules(rawRule('9964', 'Document.Invoice.Note', null, { expectedPattern: '^[0-9]+$' }));
     expect(localCheck({ invoice: { note: 'x' } }, r, TODAY)[0]?.criteria).toEqual(['ExpectedPattern: ^[0-9]+$']);
   });

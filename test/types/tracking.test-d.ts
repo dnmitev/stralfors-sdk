@@ -1,6 +1,6 @@
 import { describe, expectTypeOf, it } from 'vitest';
-import { type DocumentHistory, type StralforsClient, type TrackedDocumentRaw, type TrackPage, type TrackQuery } from '../../src/index.js';
-import { channelOutcome, trackedDocument, type Outcome, type TrackedDocument } from '../../src/helpers.js';
+import { type DocumentHistory, type StralforsClient, type TrackedChannelRaw, type TrackedDocumentRaw, type TrackPage, type TrackQuery } from '../../src/index.js';
+import { channelOutcome, latestDocument, trackedDocument, type Outcome, type TrackedDocument } from '../../src/helpers.js';
 
 declare const client: StralforsClient;
 
@@ -58,5 +58,15 @@ describe('Track & Trace types', () => {
     expectTypeOf(trackedDocument).returns.toEqualTypeOf<TrackedDocument>();
     expectTypeOf<TrackedDocument['outcome']>().toEqualTypeOf<Outcome>();
     expectTypeOf<TrackedDocument['channels'][number]['outcome']>().toEqualTypeOf<Outcome>();
+  });
+
+  it('FR-043: raw tracking fields are typed and latestDocument has exact types', () => {
+    expectTypeOf<TrackedDocumentRaw['lastChange']>().toEqualTypeOf<string | null | undefined>();
+    expectTypeOf<TrackedDocumentRaw['fileId']>().toEqualTypeOf<number | undefined>();
+    expectTypeOf<TrackedDocumentRaw['documentKeyId']>().toEqualTypeOf<number | undefined>();
+    expectTypeOf<TrackedChannelRaw['deliveryTime']>().toEqualTypeOf<string | null | undefined>();
+    expectTypeOf<TrackedChannelRaw['pages']>().toEqualTypeOf<number | undefined>();
+    expectTypeOf(latestDocument).parameter(0).toEqualTypeOf<readonly TrackedDocumentRaw[]>();
+    expectTypeOf(latestDocument).returns.toEqualTypeOf<TrackedDocumentRaw | undefined>();
   });
 });

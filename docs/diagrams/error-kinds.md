@@ -49,6 +49,7 @@ flowchart LR
     s404 -- no --> route_not_found
     s409[409] --> conflict
     s429[429, strict Retry-After] --> rate_limited
+    sother4[other 4xx<br/>fields empty if absent] --> bad_request
     sother[5xx, 408, other] --> upstream
     shape[2xx shape mismatch] --> schema
     send2xx[send answer 2xx but not 201] --> upstream

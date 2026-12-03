@@ -10,16 +10,20 @@ export {
   API_LIFECYCLE_STATES,
   BASE_URLS,
   ENDPOINTS,
+  INVOICE_TYPE_CODE_INFO,
   INVOICE_TYPE_CODES,
   LOOKUP_CHANNELS,
   OMNI_CHANNELS,
+  PAYMENT_MEANS_CODE_INFO,
   PAYMENT_MEANS_CODES,
   POSTAL_CLASSES,
   SCHEME_IDS,
   TEMPLATE_STANDARD_IDS,
   TRACKING_STATUSES,
+  type InvoiceTypeCode,
   type LookupChannel,
   type OmniChannelName,
+  type PaymentMeansCode,
 } from './constants.js';
 export type { Credentials, PemSource } from './credentials.js';
 export {

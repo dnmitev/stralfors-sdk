@@ -1,5 +1,6 @@
-// Role separation (plan "Implementation workflow"): a `feat(phase-…)` commit must not touch
-// test/**, and a `test(phase-…)` commit must not touch src/**.
+// Role separation (plan "Implementation workflow"): `feat` and `fix` commits must not touch
+// test/**, and a `test` commit must not touch src/**. The scope is optional and free-form:
+// `fix:`, `test:`, `fix(ci):` and `feat(phase-11):` are all checked.
 //   commit-msg hook: node scripts/check-commit-roles.ts <message-file>   (checks staged files)
 //   CI:              node scripts/check-commit-roles.ts --range <base>..<head>
 import { execFileSync } from 'node:child_process';
@@ -8,10 +9,10 @@ import { readFileSync } from 'node:fs';
 const git = (...args: string[]): string[] =>
   execFileSync('git', args, { encoding: 'utf8' }).split('\n').filter(Boolean);
 
-const FORBIDDEN: Record<string, string> = { feat: 'test/', test: 'src/' };
+const FORBIDDEN: Record<string, string> = { feat: 'test/', fix: 'test/', test: 'src/' };
 
 function violation(subject: string, files: string[]): string | undefined {
-  const role = /^(feat|test)\(phase-[^)]*\)/.exec(subject)?.[1];
+  const role = /^(feat|fix|test)(\([^)]*\))?!?:/.exec(subject)?.[1];
   const prefix = role === undefined ? undefined : FORBIDDEN[role];
   if (prefix === undefined) return undefined;
   const bad = files.filter((f) => f.startsWith(prefix));

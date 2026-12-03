@@ -554,6 +554,12 @@ export interface Invoice {
 }
 
 // @public
+export const INVOICE_TYPE_CODE_INFO: Readonly<Record<InvoiceTypeCode, {
+    readonly name: string;
+    readonly description: string;
+}>>;
+
+// @public
 export const INVOICE_TYPE_CODES: readonly ["71", "80", "81", "82", "83", "84", "102", "218", "219", "331", "380", "381", "382", "383", "386", "388"];
 
 // @public
@@ -658,6 +664,9 @@ export interface InvoiceTemplate {
         value?: number | undefined;
     } | undefined;
 }
+
+// @public
+export type InvoiceTypeCode = (typeof INVOICE_TYPE_CODES)[number];
 
 // @public
 export type IsoDate = string;
@@ -947,6 +956,12 @@ export interface PayeeParty {
 }
 
 // @public
+export const PAYMENT_MEANS_CODE_INFO: Readonly<Record<PaymentMeansCode, {
+    readonly name: string;
+    readonly description: string;
+}>>;
+
+// @public
 export const PAYMENT_MEANS_CODES: readonly ["2", "3", "30", "31", "49", "59"];
 
 // @public
@@ -969,6 +984,9 @@ export interface PaymentMeans {
     // (undocumented)
     paymentMeansCode?: string;
 }
+
+// @public
+export type PaymentMeansCode = (typeof PAYMENT_MEANS_CODES)[number];
 
 // @public
 export interface PaymentTerms {
@@ -1236,6 +1254,8 @@ export interface TrackedChannelRaw {
     channelId: number;
     // (undocumented)
     channelName: string;
+    deliveryTime?: string | null;
+    pages?: number;
     // (undocumented)
     status: string;
     // (undocumented)
@@ -1249,10 +1269,13 @@ export interface TrackedDocumentRaw {
     channels: TrackedChannelRaw[];
     // (undocumented)
     documentId: string;
+    documentKeyId?: number;
     // (undocumented)
     extDocumentId?: string | null;
+    fileId?: number;
     // (undocumented)
     invoiceNumber?: string | null;
+    lastChange?: string | null;
 }
 
 // @public

@@ -14,6 +14,10 @@ Consequences: Early warning without stored credentials or committed specs.
 
 Alternatives: Nightly live smoke test: needs stored credentials. Spec snapshots: proprietary.
 
+Amendment (phase 11): (b) property tests use seeded standard-library generators (mulberry32, see
+`test/property/*.ts`), not fast-check. No extra dev dependency. A failure prints the seed and run
+index so it can be replayed. Constitution 1.5.1 and plan.md carry the same wording (commit b25be8a).
+
 Amendment (phase 10): (a) `scripts/test-consumers.ts` generates a throwaway PKI per run (the
 test helper from ADR 0014) and passes it to each consumer as JSON in an environment variable, so
 the packed ESM and CJS builds make a real mTLS call to a local server; no certificate is stored.

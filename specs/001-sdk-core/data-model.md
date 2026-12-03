@@ -166,12 +166,13 @@ for the whole lookup is listed once in `failedChannels` and removed from every c
 |---|---|---|
 | `TrackQuery` | exactly one of `invoiceNumber`, `extDocumentId`, `documentId`; optional `lastDocumentId`, `channelId` | XOR enforced in types (FR-031) and at runtime |
 | `TrackPage` | `documents: TrackedDocumentRaw[]` (null read as `[]`), `lastDocuments: boolean` | D-TT-NULL-DOCUMENTS |
-| `TrackedDocumentRaw` | full typed vendor document incl. `channels[] { channelId, channelName, status, statusComments? }` | raw; may hold recipient data (FR-023) |
+| `TrackedDocumentRaw` | full typed vendor document incl. optional `lastChange`, `fileId`, `documentKeyId` and `channels[] { channelId, channelName, status, statusComments?, deliveryTime?, pages? }` (FR-043) | raw; may hold recipient data (FR-023) |
 | `DocumentHistory` | full typed vendor history | raw |
 
 Helper outputs: `Outcome = 'delivered' | 'in_progress' | 'refused' | 'failed' | 'unknown'`;
 `TrackedDocument { documentId?; outcome; channels: { channelId; channelName; status?; outcome }[] }` — `status` is the raw value only when it is a known status name or matches `^[A-Za-z]{1,64}$`, otherwise `'other'` (FR-022, Story 6 #7)
 built from an allow-list; last channel decides the document outcome (FR-022, FR-023).
+`latestDocument(documents)` returns the raw document a resend made current, or `undefined` for no documents (FR-043, D-TT-RESEND-NEW-DOCUMENT).
 
 ## Errors
 

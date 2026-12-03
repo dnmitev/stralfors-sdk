@@ -94,8 +94,8 @@ describe('mapHttpError', () => {
     [500, 'upstream', true],
     [502, 'upstream', true],
     [503, 'upstream', true],
-    [418, 'upstream', true],
-  ] as const)('FR-024: status %i -> %s (retryable %s)', (status, kind, retryable) => {
+    [418, 'bad_request', false],
+  ] as const)('FR-024, phase-11 R2: status %i -> %s (retryable %s)', (status, kind, retryable) => {
     const e = mapHttpError(res(status, { message: 'x' }), ctx);
     expect({ kind: e.kind, retryable: e.retryable }).toEqual({ kind, retryable });
   });
@@ -157,5 +157,36 @@ describe('mapHttpError', () => {
   it.each(['1.5', '2x'])('FR-025: 429 with Retry-After %s -> retryAfterMs undefined', (value) => {
     const e = mapHttpError(res(429, {}, { ...JSON_CT, 'retry-after': value }), ctx);
     expect(narrow(e, 'rate_limited').retryAfterMs).toBeUndefined();
+  });
+});
+
+// T125, FR-025: statuses the contract does not list are client errors the caller can only fix by
+// changing the request, so they map to `bad_request` (non-retryable), never `upstream`.
+// Choice of kind: `bad_request` is the existing non-retryable kind for a request the server refused;
+// contracts/errors.md should say "other 4xx" there and drop "other statuses" from `upstream`.
+describe('unlisted 4xx statuses (T125, FR-025)', () => {
+  it.each([405, 413, 415, 422])('T125, FR-025: status %i -> bad_request, not retryable', (status) => {
+    const e = mapHttpError(res(status, { title: 'x' }), ctx);
+    expect(e.kind).toBe('bad_request');
+    expect(e.retryable).toBe(false);
+    expect(e.status).toBe(status);
+  });
+
+  it('T125, FR-025: every 4xx outside the listed ones and 408 -> a non-retryable kind other than upstream', () => {
+    const listed = new Set([400, 401, 403, 404, 408, 409, 429]);
+    for (let status = 400; status <= 499; status++) {
+      if (listed.has(status)) continue;
+      const e = mapHttpError(res(status, 'not json'), ctx);
+      expect({ status, kind: e.kind, retryable: e.retryable }).toEqual({ status, kind: 'bad_request', retryable: false });
+    }
+  });
+
+  it.each([405, 422])('T125, FR-025, phase-11 R2: status %i with no errors in the body -> bad_request with fields []', (status) => {
+    expect(narrow(mapHttpError(res(status, {}), ctx), 'bad_request').fields).toEqual([]);
+  });
+
+  it('FR-025: 408 stays upstream and retryable', () => {
+    const e = mapHttpError(res(408, {}), ctx);
+    expect({ kind: e.kind, retryable: e.retryable }).toEqual({ kind: 'upstream', retryable: true });
   });
 });

@@ -44,8 +44,9 @@ export function channelOutcome(status: string): Outcome {
 }
 
 // Story 6 #7: a status may be free text holding recipient data. Kept as received only when it is a
-// known name or a single word; anything else is shown as 'other'.
-const safeStatus = (status: string) => (EXACT.has(norm(status)) || /^[A-Za-z]{1,64}$/.test(status) ? status : 'other');
+// single word of letters (every known status name is one, so no separate known-name check, FR-022);
+// anything else is shown as 'other'.
+const safeStatus = (status: string) => (/^[A-Za-z]{1,64}$/.test(status) ? status : 'other');
 
 /** Maps a raw tracked document to its outcome from an allow-list of fields (FR-023). */
 export function trackedDocument(raw: TrackedDocumentRaw): TrackedDocument {
@@ -54,4 +55,18 @@ export function trackedDocument(raw: TrackedDocumentRaw): TrackedDocument {
   // channel never reports delivery, so a print state there stays in_progress.
   const outcome = channels.at(-1)?.outcome ?? 'unknown';
   return { documentId: raw.documentId, outcome, channels };
+}
+
+/**
+ * The newest document of a resent invoice, which comes back as a new document (D-TT-RESEND-NEW-DOCUMENT).
+ * Picks the greatest `lastChange` when every document has a readable one (later wins ties), else the last document.
+ */
+export function latestDocument(documents: readonly TrackedDocumentRaw[]): TrackedDocumentRaw | undefined {
+  const times = documents.map((d) => Date.parse(String(d.lastChange)));
+  if (times.some(Number.isNaN)) return documents[documents.length - 1];
+  let best = 0;
+  times.forEach((t, i) => {
+    if (t >= times[best]!) best = i;
+  });
+  return documents[best];
 }

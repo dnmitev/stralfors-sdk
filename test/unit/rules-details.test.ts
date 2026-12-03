@@ -111,7 +111,7 @@ describe('criterion grammar edges (Story 4 #1)', () => {
     ['See HasDependencies (AnyRequired): #7', 'unknown'],
     ['constructor', 'unknown'],
     ['toString: x', 'unknown'],
-  ])('Story 4 #1: "%s" -> %s', (raw, kind) => {
+  ])('Story 4 #1, D-RULES-FREE-TEXT: "%s" -> %s', (raw, kind) => {
     expect(kindOf(raw)).toEqual([kind]);
   });
 
@@ -132,13 +132,13 @@ describe('criterion grammar edges (Story 4 #1)', () => {
 });
 
 describe('rule-level pattern (FR-012)', () => {
-  it('FR-012: a rule-level expected pattern becomes a pattern criterion when the list has none', () => {
+  it('FR-012, D-RULES-EXPECTED-PATTERN: a rule-level expected pattern becomes a pattern criterion when the list has none', () => {
     const rule = one(['Required'], { expectedPattern: '^[0-9]+$' });
     expect(rule.criteria.map((c) => c.kind)).toEqual(['required', 'pattern']);
     expect(hintsFor(rule).some((h) => h.includes('^[0-9]+$'))).toBe(true);
   });
 
-  it('FR-012: a rule-level pattern is not added again when the list already has one', () => {
+  it('FR-012, D-RULES-EXPECTED-PATTERN: a rule-level pattern is not added again when the list already has one', () => {
     expect(one(['ExpectedPattern: ^[a-z]+$'], { expectedPattern: '^[0-9]+$' }).criteria.map((c) => c.kind)).toEqual(['pattern']);
   });
 });

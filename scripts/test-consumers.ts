@@ -1,6 +1,7 @@
 // Consumer matrix (FR-041 a): packs the package, installs the tarball into temporary copies of
 // test/consumers/{esm,cjs} and runs them. With TS_VERSION set (for example 6.0, 6 or 7) each
-// copy is also type-checked (checkJs) against the published declarations with that compiler.
+// copy is also type-checked (checkJs) against the published declarations with that compiler, with
+// declaration files checked too (no skipLibCheck) so a broken dist/*.d.*ts fails here.
 // Expects `npm run build` to have run. Each consumer talks to a local mTLS server built from a
 // throwaway PKI passed as JSON in STRALFORS_CONSUMER_PKI.
 import { execFileSync } from 'node:child_process';
@@ -35,7 +36,7 @@ try {
     process.stdout.write(`${name}: ${run(dir, 'npm', ['start', '--silent'])}`);
     if (tsVersion !== undefined) {
       run(dir, 'npx', [
-        'tsc', '--noEmit', '--allowJs', '--checkJs', '--strict', '--skipLibCheck',
+        'tsc', '--noEmit', '--allowJs', '--checkJs', '--strict',
         '--module', 'nodenext', '--moduleResolution', 'nodenext', '--target', 'es2023',
         '--types', 'node', entry,
       ]);

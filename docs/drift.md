@@ -450,3 +450,16 @@ Each entry has a `check:` field:
   server order; callers pick the document.
 - tests: test/integration/tracking.test.ts
 - check: none
+
+## D-TT-RESEND-NEW-DOCUMENT
+
+- documented: a document has a status.
+- observed: resending an invoice creates a new document with the same invoice number; a search
+  then returns the old document (for example rejected) and the new one (for example delivered),
+  each with its own `lastChange`. The answer has so far listed the latest document last, but the
+  order is not documented.
+- SDK handling: `latestDocument` returns the document with the latest `lastChange`, the later one in
+  server order on equal times, and the last one in server order when any `lastChange` is missing
+  or unreadable.
+- tests: test/unit/tracking-map.test.ts
+- check: none

@@ -94,7 +94,7 @@ describe('accepted corpus', () => {
     expect(localCheck(document, parseRules(corpusRules(type, channel)), TODAY)).toEqual([]);
   });
 
-  it.each(['invoices', 'letters'] as const)('SC-003: every party rule of the %s corpus reaches a present value in an accepted document', (type) => {
+  it.each(['invoices', 'letters'] as const)('SC-003, D-RULES-PARTY-SEGMENT: every party rule of the %s corpus reaches a present value in an accepted document', (type) => {
     const partyRules = flatten(corpusRules(type).rules).filter((r) => r.parameter.includes('Party.'));
     const docs = ACCEPTED_DOCUMENTS.filter((d) => d.type === type).map((d) => d.document);
     expect(partyRules.length).toBeGreaterThan(0);

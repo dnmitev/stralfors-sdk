@@ -153,6 +153,57 @@ describe('tracking.history (FR-021)', () => {
   });
 });
 
+const withFields = (fields: Record<string, unknown>) => {
+  const doc = rawDoc(`INV-${randomUUID()}`);
+  Object.assign(doc, fields.doc);
+  Object.assign(doc.channels[0]!, fields.channel);
+  return { documents: [doc], lastDocuments: true };
+};
+
+describe('tracking response shape (phase-11 audit findings 5, 6)', () => {
+  it('FR-031: phase-11 audit finding 5: a nested history with statusHistory not an array -> schema', async () => {
+    server = await startServer(pki);
+    const id = randomUUID();
+    const body = rawHistory('Delivered');
+    (body.channels[0]!.deliveryDocuments[0] as Record<string, unknown>).statusHistory = 'not-an-array';
+    server.route(`GET ${HISTORY(id)}`, (_q, res) => json(res, 200, body));
+    const e = narrow(await rejection(client().tracking.history(id)), 'schema');
+    expect(e.operation).toBe('tracking.history');
+  });
+
+  it('FR-031: phase-11 audit finding 5: a well-formed nested history passes', async () => {
+    server = await startServer(pki);
+    const id = randomUUID();
+    const body = rawHistory('Delivered');
+    server.route(`GET ${HISTORY(id)}`, (_q, res) => json(res, 200, body));
+    await expect(client().tracking.history(id)).resolves.toEqual(body);
+  });
+
+  it('FR-043: phase-11 audit finding 6: lastChange, fileId, documentKeyId, deliveryTime and pages pass through', async () => {
+    server = await startServer(pki);
+    const body = withFields({
+      doc: { lastChange: '2030-01-02T03:04:05Z', fileId: 7, documentKeyId: 8 },
+      channel: { deliveryTime: '2030-01-03T00:00:00Z', pages: 2 },
+    });
+    server.route(`GET ${SEARCH}`, (_q, res) => json(res, 200, body));
+    await expect(client().tracking.search({ documentId: randomUUID() })).resolves.toEqual(body);
+  });
+
+  it.each([
+    ['lastChange', { doc: { lastChange: 5 } }],
+    ['fileId', { doc: { fileId: `file-${randomUUID()}` } }],
+    ['documentKeyId', { doc: { documentKeyId: 'x' } }],
+    ['deliveryTime', { channel: { deliveryTime: 5 } }],
+    ['pages', { channel: { pages: 'two' } }],
+  ] as const)('FR-043: phase-11 audit finding 6: a wrong type for %s -> schema', async (_name, fields) => {
+    server = await startServer(pki);
+    const body = withFields(fields);
+    server.route(`GET ${SEARCH}`, (_q, res) => json(res, 200, body));
+    const e = narrow(await rejection(client().tracking.search({ documentId: randomUUID() })), 'schema');
+    expect(e.operation).toBe('tracking.search');
+  });
+});
+
 describe('raw operations never run the helper (FR-034)', () => {
   it('Story 6 #7: free text the raw search keeps is absent from trackedDocument output', async () => {
     server = await startServer(pki);

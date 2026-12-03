@@ -15,5 +15,9 @@ phase; briefs and receipts are kept terse.
 
 Alternatives: One agent writes tests and code: tests follow the implementation.
 
+Amendment (phase 11, T127, T133): the commit check covers `feat`, `fix` and `test` subjects with
+any scope or none (commit 3f3d57d). Agent tools cannot limit Write or Edit to paths, so role
+separation relies on that check and on the auditor. plan.md states this (commit b25be8a).
+
 Links: constitution V, Development Workflow; plan Implementation workflow;
 diagrams/phase-workflow.md; commits 824b155, e326bb6, 3b3dcc6.

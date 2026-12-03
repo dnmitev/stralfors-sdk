@@ -11,7 +11,11 @@
     "src/helpers/rules.ts",
     "src/helpers/local-check.ts",
     "src/helpers/lookup-map.ts",
-    "src/helpers/tracking-map.ts"
+    "src/helpers/tracking-map.ts",
+    "src/tracking/api.ts",
+    "src/lookup/api.ts",
+    "src/omni/attachments.ts",
+    "src/transport/request.ts"
   ],
   "reporters": ["clear-text", "progress", "html"],
   "thresholds": { "high": 90, "low": 80, "break": 80 }

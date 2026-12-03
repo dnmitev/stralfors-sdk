@@ -20,4 +20,14 @@ first version is published by hand, because npm attaches a trusted publisher to 
 package. npm only attaches provenance when the source repository is public. Versioning stays a
 reviewed `release-*` PR running `changeset version`; the changesets bot is not used.
 
-Links: constitution VI; research R12.
+Amendment (phase 11): the release workflow runs the full CI gate set plus mutation testing
+(break threshold 80) before publishing. A version with a prerelease part publishes with
+`--tag next` (commit 4c09809).
+
+Accepted exception (phase 11, T135): version 0.1.0 was published by hand from a maintainer machine,
+before the tag-triggered workflow existed (commit 00a04b7 added it; 0.1.0 was released in PR #3,
+the workflow in PR #4). Version 0.1.1 was the first CI publish. This is a one-time exception to
+constitution VI, which is not amended. It cannot recur: every later version goes through the
+workflow.
+
+Links: constitution VI; research R12; CHANGELOG 0.1.0, 0.1.1; commits 4c09809, 00a04b7, 7302bd9, ed3e254.

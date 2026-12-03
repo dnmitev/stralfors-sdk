@@ -13,6 +13,8 @@ const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : und
 // D-OMNI-FAULT-PARAMS: `param` is `#<ruleId>[:<tag>]:<path>`, `value` is criteria joined by ` | `,
 // and a rule the engine failed on carries this exception text.
 const PARAM = /^#(\d+)(?::([^:]+))?:(.+)$/;
+// D-OMNI-ENGINE-EXCEPTION: that text marks a rule the engine itself failed on (`serverFault`), not
+// a fault in the caller's document.
 const ENGINE = 'Unexpected error occurred';
 
 function violation(pv: unknown): Violation {
@@ -46,6 +48,11 @@ function retryAfterMs(value: string): number | undefined {
   return Number.isNaN(ms) ? undefined : Math.max(0, ms);
 }
 
+function badRequest(base: ConstructorParameters<typeof StralforsError>[1], j: Rec | undefined): StralforsError {
+  const errors = rec(j?.['errors']);
+  return new StralforsError('bad_request', { ...base, fields: fieldNames(errors), ...(errors ? { errors } : {}) });
+}
+
 /** Maps a non-2xx response; vendor text is kept only in non-enumerable fields. */
 export function mapHttpError(res: RawResponse, ctx: { operation: string; actionId?: string }): StralforsError {
   let json: unknown;
@@ -66,12 +73,7 @@ export function mapHttpError(res: RawResponse, ctx: { operation: string; actionI
         });
         return new StralforsError('validation_failed', { ...base, faults, violations: pvs.map(violation) });
       }
-      const errors = rec(j?.['errors']);
-      return new StralforsError('bad_request', {
-        ...base,
-        fields: fieldNames(errors),
-        ...(errors ? { errors } : {}),
-      });
+      return badRequest(base, j);
     }
     case 401:
       return new StralforsError('auth', base);
@@ -89,6 +91,9 @@ export function mapHttpError(res: RawResponse, ctx: { operation: string; actionI
       return new StralforsError('rate_limited', { ...base, retryAfterMs: retryAfterMs(String([res.headers['retry-after']].flat()[0])) });
     }
     default:
+      // FR-025: any other 4xx (405, 413, 415, 422, ...) is a refusal of the request as sent, so it is
+      // not retryable; 408, 5xx and other statuses stay `upstream`.
+      if (res.status >= 400 && res.status < 500 && res.status !== 408) return badRequest(base, j);
       return new StralforsError('upstream', base);
   }
 }
