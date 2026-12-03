@@ -1,6 +1,6 @@
 {
   "name": "@dnmitev/stralfors-sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Unofficial TypeScript SDK for the Stralfors APIs; not affiliated with Stralfors",
   "license": "Apache-2.0",
   "type": "module",
