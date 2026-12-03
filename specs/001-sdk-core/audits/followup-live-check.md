@@ -18,3 +18,31 @@ Conditions (no weakened assertions):
 - letters example test in bd968bc also sends `defaultChannel: 'Print'` and expects it in the exact query object (lost from :200 for letters).
 - invoices tests keep exact-equality assertions; add `has('layoutStandardId') === false` optional, not required.
 owner: test-writer.
+
+### D2: `example()` returns the send request, not a bare document — AGREE (with conditions)
+
+Evidence: maintainer's live:check on TEST (key names only): `GET .../v2/invoices/document` 200 top-level keys
+`actionId, consignmentId, document{documentHeader, invoice}`; letters `... document{documentHeader, letter}`.
+Public contract types the 200 as `string`, so live evidence is the only shape source. phase-03.md risk realised
+(loud `schema`, not silent). Existing tests pin a shape the API never sends.
+
+Ruling: `example()` returns `Promise<SendRequest<D>>` as received; double-encoded string unwrapped as today.
+Schema checks `document` is an object with `documentHeader` + body part (`invoice` | `letter`); `actionId`
+and `consignmentId` are kept as received and not format-checked (placeholders, D-OMNI-EXAMPLE-PLACEHOLDERS).
+
+Tests to change (test-writer, shape only):
+- test/integration/omni-reads.test.ts:41 `exampleOf`: wrap as `{ actionId, consignmentId, document: {documentHeader, [body]} }`
+  with synthetic placeholder values. Covers :121, :129 (exact `toEqual` kept), :190-197, :203, :210 (bodies only).
+- test/integration/omni-reads.test.ts:158-159 malformed cases: serve wrapped bodies missing the body part
+  (`document: {documentHeader: {}}`) and with the wrong part for letters (`document: {documentHeader: {}, invoice: {}}`).
+- Add to that table: a bare-document answer (`{documentHeader: {}, invoice: {}}`) for invoices.example -> `schema`.
+- Add to test/types/standard-id.test-d.ts (or omni-reads type test): `example` returns
+  `Promise<SendRequest<InvoiceDocument>>` / `Promise<SendRequest<LetterDocument>>` via `toEqualTypeOf`.
+- Unchanged: :170-180 rawBody test (`{invoice:{...}}` still wrong shape), test/integration/cancel.test.ts:57-58
+  (no body asserted), test/types/standard-id.test-d.ts existing lines (`not.toBeAny`).
+
+Conditions: no assertion loosened (`toEqual` stays exact); test commit before impl commit.
+Implementer: src/schemas/omni.ts:21-22, src/omni/documents.ts:33-34 (type + JSDoc), docs/drift.md:119-123
+(D-OMNI-EXAMPLE-PLACEHOLDERS: answer is a full send request with a placeholder agreement id; never send as-is).
+Spec Story 1 #6 wording ("same object") still holds; no spec change.
+owner: test-writer, then implementer.
