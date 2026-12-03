@@ -67,6 +67,28 @@ describe.each(TYPES)('%s rules', (type) => {
   });
 });
 
+const serveLetterRules = async () => {
+  server = await startServer(pki);
+  server.route(`GET ${OMNI}/letters/rules`, (_q, res) => json(res, 200, corpusRules('letters', 'Kivra')));
+};
+
+describe('letters rules query (FR-016, D-RULES-TEMPLATE-HIDDEN)', () => {
+
+  it('FR-016, D-RULES-TEMPLATE-HIDDEN: letters rules with no layout given -> layoutStandardId=0, no templateStandardId', async () => {
+    await serveLetterRules();
+    await client().omni.letters.rules({ channel: 'Kivra' });
+    expect(query(0).get('layoutStandardId')).toBe('0');
+    expect(query(0).has('templateStandardId')).toBe(false);
+  });
+
+  it('FR-016: letters rules with an explicit layout -> layoutStandardId as given, no templateStandardId', async () => {
+    await serveLetterRules();
+    await client().omni.letters.rules({ channel: 'Kivra', layoutStandardId: 2 });
+    expect(query(0).get('layoutStandardId')).toBe('2');
+    expect(query(0).has('templateStandardId')).toBe(false);
+  });
+});
+
 describe('nullable rules answer fields (FR-016, Story 4 #5)', () => {
   const NULL_NODE = { id: null, tag: null, parameter: null, ruleCriterias: ['Required'], expectedPattern: null, exampleValue: null, hasDependencies: false, dependencyOperator: null, dependencies: null };
   const bodies = {

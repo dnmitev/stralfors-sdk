@@ -1,6 +1,7 @@
 // API Omni read operations through the public client against the local mTLS server
 // (Story 1 #1-#7, FR-005, FR-010, FR-011, FR-037). Rules defaults (FR-016) are pinned in phase 06.
 import { randomUUID } from 'node:crypto';
+import { inspect } from 'node:util';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { API_LIFECYCLE_STATES, createClient, type RequestEvent, type StralforsClient } from '../../src/index.ts';
 import { narrow } from '../helpers/kinds.ts';
@@ -165,6 +166,20 @@ describe('malformed answers (FR-028)', () => {
   });
 });
 
+describe('schema errors keep the raw body (FR-028)', () => {
+  it('FR-028: a wrong-shape invoices.example answer -> schema with rawBody readable by name, absent from every rendering', async () => {
+    const sentinel = `raw-${randomUUID()}`;
+    const raw = JSON.stringify({ invoice: { id: sentinel } });
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/invoices/document`, (_q, res) => json(res, 200, { invoice: { id: sentinel } }));
+    const e = narrow(await rejection(client().omni.invoices.example({ channels: 'Print' })), 'schema');
+    expect(e.rawBody).toBe(raw);
+    expect(Object.keys(e)).not.toContain('rawBody');
+    const rendered = `${e.message} ${JSON.stringify(e)} ${JSON.stringify({ ...e })} ${Object.keys(e).join(',')} ${inspect(e, { depth: 10 })}`;
+    expect(rendered).not.toContain(sentinel);
+  });
+});
+
 describe('operation names and example query (FR-027, FR-034)', () => {
   it.each(TYPES)('FR-027: %s reads report their operation names', async (type) => {
     server = await startServer(pki);
@@ -187,5 +202,12 @@ describe('operation names and example query (FR-027, FR-034)', () => {
     server.route(`GET ${OMNI}/${type}/document`, (_q, res) => json(res, 200, exampleOf(type)));
     await client().omni[type].example({ channels: ['Kivra', 'Print'], defaultChannel: 'Print', templateStandardId: 2 });
     expect(Object.fromEntries(query(0))).toEqual({ channels: 'Kivra,Print', defaultChannel: 'Print', templateStandardId: '2' });
+  });
+
+  it('FR-034, FR-016: letters example sends layoutStandardId as given, no templateStandardId', async () => {
+    server = await startServer(pki);
+    server.route(`GET ${OMNI}/letters/document`, (_q, res) => json(res, 200, exampleOf('letters')));
+    await client().omni.letters.example({ channels: ['Kivra', 'Print'], layoutStandardId: 2 });
+    expect(Object.fromEntries(query(0))).toEqual({ channels: 'Kivra,Print', layoutStandardId: '2' });
   });
 });
