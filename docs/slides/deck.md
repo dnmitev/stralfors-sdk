@@ -193,13 +193,13 @@ if (read.state === 'done') {
 
 ```ts
 import type { StralforsClient } from '@dnmitev/stralfors-sdk';
-import { latestDocument, trackedDocument } from '@dnmitev/stralfors-sdk/helpers';
+import { trackedDocument } from '@dnmitev/stralfors-sdk/helpers';
 
 declare const client: StralforsClient;
 
 const page = await client.tracking.search({ invoiceNumber: '900001' });
-const latest = latestDocument(page.documents);
-console.log(latest === undefined ? 'not found' : trackedDocument(latest).outcome);
+const first = page.documents[0];
+console.log(first === undefined ? 'not found' : trackedDocument(first).outcome);
 ```
 
 - Search by exactly one key (invoice number, external document id, ...); page with `lastDocumentId`
