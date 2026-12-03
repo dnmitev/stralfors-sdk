@@ -46,3 +46,12 @@ Implementer: src/schemas/omni.ts:21-22, src/omni/documents.ts:33-34 (type + JSDo
 (D-OMNI-EXAMPLE-PLACEHOLDERS: answer is a full send request with a placeholder agreement id; never send as-is).
 Spec Story 1 #6 wording ("same object") still holds; no spec change.
 owner: test-writer, then implementer.
+
+### D2a: existing example type test — CHANGE (shape-only), not remove
+
+test/types/omni-reads.test-d.ts:70-71 pins `InvoiceDocument` / `LetterDocument`; D2 missed it. Change both to
+`SendRequest<InvoiceDocument>` / `SendRequest<LetterDocument>` (keep `returns.resolves.toEqualTypeOf`), import
+`SendRequest`, retitle to "resolves to the send request of its document type". Keep :72 (channels parameter) as is,
+so the test is not removed. Drop the duplicate added in 256c20b (test/types/standard-id.test-d.ts "FR-005: example
+resolves to the full send request …") and its now-unused imports; FR-005 return types live in omni-reads.test-d.ts.
+owner: test-writer.
