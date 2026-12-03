@@ -62,11 +62,11 @@ export function trackedDocument(raw: TrackedDocumentRaw): TrackedDocument {
  * Picks the greatest `lastChange` when every document has a readable one (later wins ties), else the last document.
  */
 export function latestDocument(documents: readonly TrackedDocumentRaw[]): TrackedDocumentRaw | undefined {
-  const times = documents.map((d) => (typeof d.lastChange === 'string' ? Date.parse(d.lastChange) : NaN));
+  const times = documents.map((d) => Date.parse(String(d.lastChange)));
   if (times.some(Number.isNaN)) return documents[documents.length - 1];
-  let best = -1;
+  let best = 0;
   times.forEach((t, i) => {
-    if (best < 0 || t >= times[best]!) best = i;
+    if (t >= times[best]!) best = i;
   });
   return documents[best];
 }
