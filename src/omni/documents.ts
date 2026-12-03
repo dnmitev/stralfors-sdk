@@ -30,8 +30,12 @@ export interface OmniDocumentApi<D, T, K extends StandardIdKey = 'templateStanda
    * `channels({ actionId })`.
    */
   rules(q: { channel: string; emailTemplateStandardId?: number; required?: boolean } & { [P in K]?: number }, opts?: CallOptions): Promise<RulesResponse>;
-  /** example document; its values are placeholders, a shape reference only (D-OMNI-EXAMPLE-PLACEHOLDERS) */
-  example(q: { channels: string | string[]; defaultChannel?: string } & { [P in K]?: number }, opts?: CallOptions): Promise<D>;
+  /**
+   * Example send request: `actionId`, `consignmentId` and `document`. Its ids and values are
+   * placeholders, a shape reference only; fill in real values before `validate` or `send`, never
+   * send it as-is (D-OMNI-EXAMPLE-PLACEHOLDERS).
+   */
+  example(q: { channels: string | string[]; defaultChannel?: string } & { [P in K]?: number }, opts?: CallOptions): Promise<SendRequest<D>>;
   /** server dry run with a throw-away consignment id; never sends (FR-006, FR-007) */
   validate(req: SendRequest<D>, opts?: CallOptions): Promise<ValidateResult>;
   /**
@@ -56,7 +60,7 @@ export function omniDocuments<D, T, Ty extends DocumentType>(
   request: Transport['request'],
   type: Ty,
   { environment, maxRequestBytes }: Pick<ResolvedOptions, 'environment' | 'maxRequestBytes'>,
-  schemas: { document: z.ZodType<D>; templates: z.ZodType<T[]> },
+  schemas: { example: z.ZodType<SendRequest<D>>; templates: z.ZodType<T[]> },
 ): OmniDocumentApi<D, T, Ty extends 'letters' ? 'layoutStandardId' : 'templateStandardId'> {
   const paths = ENDPOINTS.omni[type];
   // the public contract names the standard id per type; letters never get `templateStandardId`
@@ -95,7 +99,7 @@ export function omniDocuments<D, T, Ty extends DocumentType>(
           operation: op('example'),
           method: 'GET',
           path: withQuery(paths.example, { channels: [q.channels].flat().join(','), defaultChannel: q.defaultChannel, [key]: standardId(q) }),
-          schema: schemas.document,
+          schema: schemas.example,
         },
         opts,
       ),

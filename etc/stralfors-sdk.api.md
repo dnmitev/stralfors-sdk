@@ -858,7 +858,7 @@ export interface OmniDocumentApi<D, T, K extends StandardIdKey = 'templateStanda
         defaultChannel?: string;
     } & {
         [P in K]?: number;
-    }, opts?: CallOptions): Promise<D>;
+    }, opts?: CallOptions): Promise<SendRequest<D>>;
     rules(q: {
         channel: string;
         emailTemplateStandardId?: number;

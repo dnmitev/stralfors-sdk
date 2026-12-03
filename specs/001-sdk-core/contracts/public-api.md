@@ -48,7 +48,7 @@ export interface OmniDocumentApi<D, T, K extends 'templateStandardId' | 'layoutS
   templates(opts?: CallOptions): Promise<T[]>;   // layouts for letters
   // K is 'templateStandardId' for invoices, 'layoutStandardId' for letters; the other key is rejected
   rules(q: { channel: string; emailTemplateStandardId?: number; required?: boolean } & { [P in K]?: number }, opts?: CallOptions): Promise<RulesResponse>; // K defaults to 0
-  example(q: { channels: string | string[]; defaultChannel?: string } & { [P in K]?: number }, opts?: CallOptions): Promise<D>;
+  example(q: { channels: string | string[]; defaultChannel?: string } & { [P in K]?: number }, opts?: CallOptions): Promise<SendRequest<D>>; // full send request, placeholder ids: never send as-is
   validate(req: SendRequest<D>, opts?: CallOptions): Promise<ValidateResult>;   // always a dry run
   send(req: SendRequest<D>, opts?: CallOptions & { test?: boolean }): Promise<SendReceipt>; // never stores the document
 }
