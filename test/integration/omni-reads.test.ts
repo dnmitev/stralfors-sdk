@@ -37,10 +37,14 @@ const client = (onEvent?: (e: RequestEvent) => void) => {
 const rejection = (p: Promise<unknown>) => p.then(() => { throw new Error('expected a rejection'); }, (e: unknown) => e);
 const query = (i: number) => new URL(server.apiRequests()[i]!.url, 'https://x').searchParams;
 
-// Synthetic example document; the field values are placeholders, not vendor data.
+// Synthetic example answer, a full send request; the field values are placeholders, not vendor data.
 const exampleOf = (type: (typeof TYPES)[number]) => ({
-  documentHeader: { timeStamp: '2026-01-01T00:00:00Z', channelPriority: ['Print'], sTT: { externalDocId: 'ext-0001' } },
-  [BODY[type]]: { id: 'example-0001', note: 'placeholder' },
+  actionId: '00000000-0000-4000-8000-000000000000',
+  consignmentId: 'example-consignment-0001',
+  document: {
+    documentHeader: { timeStamp: '2026-01-01T00:00:00Z', channelPriority: ['Print'], sTT: { externalDocId: 'ext-0001' } },
+    [BODY[type]]: { id: 'example-0001', note: 'placeholder' },
+  },
 });
 
 beforeAll(async () => {
@@ -155,8 +159,9 @@ describe('malformed answers (FR-028)', () => {
     ['apiInfo', `GET ${OMNI}/apiinfo`, ['active'], (c: StralforsClient) => c.omni.apiInfo()],
     ['invoices.channels', `GET ${OMNI}/invoices/channels`, { channels: ['Print'] }, (c: StralforsClient) => c.omni.invoices.channels()],
     ['invoices.templates', `GET ${OMNI}/invoices/templates`, [1, 2], (c: StralforsClient) => c.omni.invoices.templates()],
-    ['invoices.example', `GET ${OMNI}/invoices/document`, { documentHeader: {} }, (c: StralforsClient) => c.omni.invoices.example({ channels: 'Print' })],
-    ['letters.example', `GET ${OMNI}/letters/document`, { documentHeader: {}, invoice: {} }, (c: StralforsClient) => c.omni.letters.example({ channels: 'Print' })],
+    ['invoices.example (no body part)', `GET ${OMNI}/invoices/document`, { actionId: 'a', consignmentId: 'c', document: { documentHeader: {} } }, (c: StralforsClient) => c.omni.invoices.example({ channels: 'Print' })],
+    ['letters.example (invoice body part)', `GET ${OMNI}/letters/document`, { actionId: 'a', consignmentId: 'c', document: { documentHeader: {}, invoice: {} } }, (c: StralforsClient) => c.omni.letters.example({ channels: 'Print' })],
+    ['invoices.example (bare document)', `GET ${OMNI}/invoices/document`, { documentHeader: {}, invoice: {} }, (c: StralforsClient) => c.omni.invoices.example({ channels: 'Print' })],
   ] as const;
 
   it.each(cases)('FR-028: a malformed %s answer -> schema', async (_name, route, body, call) => {
