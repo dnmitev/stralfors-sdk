@@ -1,6 +1,6 @@
 # Contributing
 
-This is an unofficial SDK, not affiliated with or endorsed by Stralfors. Everything in this
+This is an unofficial SDK, not affiliated with or endorsed by PostNord Strålfors. Everything in this
 repository is public: use synthetic data only and never commit credentials, certificates, vendor
 OpenAPI specifications or payloads from live calls.
 

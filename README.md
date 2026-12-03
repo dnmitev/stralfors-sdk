@@ -1,10 +1,11 @@
 # @dnmitev/stralfors-sdk
 
-Unofficial TypeScript SDK for the Stralfors APIs: API Omni (invoices and letters), Channel Lookup
+Unofficial TypeScript SDK for the PostNord Strålfors APIs: API Omni (invoices and letters), Channel Lookup
 and Track & Trace.
 
-> **Not affiliated with or endorsed by Stralfors.** This is an independent open-source project.
-> "Stralfors" is used only to name the APIs it talks to.
+> **Not affiliated with or endorsed by PostNord Strålfors.** This is an independent open-source project.
+> "PostNord Strålfors" is used only to name the APIs it talks to. The package and code names
+> use the ASCII spelling `stralfors`.
 
 - Typed requests, results and errors for every operation.
 - mTLS and OIDC client credentials handled for you; one token fetch shared by concurrent calls.
@@ -71,7 +72,7 @@ try {
 
 ## Credentials
 
-You need an API user from Stralfors: an OIDC client id and secret, and an mTLS client certificate
+You need an API user from PostNord Strålfors: an OIDC client id and secret, and an mTLS client certificate
 with its private key. Pass each PEM item as `{ path }`, PEM text or bytes. The SDK reads and checks
 everything in `createClient`: an unreadable file, a wrong passphrase, a key that does not belong to
 the certificate or an expired certificate throws a `config` error that names the field, never its
