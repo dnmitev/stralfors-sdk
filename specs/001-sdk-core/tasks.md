@@ -432,3 +432,6 @@ after Phase 5 if useful (release pipeline is a separate feature).
 - [x] T134 Mark the `token_format` error kind as reserved in contracts/errors.md, or define when it is raised, per FR-024 (unrequested)
 - [x] T135 Record the hand-published 0.1.0 as an accepted one-time exception, or amend Constitution VI, per Constitution VI (contradicts)
 - [x] T136 Add `latestDocument` to src/helpers/tracking-map.ts (exported from src/helpers.ts) and type `lastChange`, `fileId`, `documentKeyId`, `deliveryTime` and `pages` in src/types/tracking.ts per FR-043, Story 6 #8, D-TT-RESEND-NEW-DOCUMENT
+- [x] T137 Add D-OMNI-AGREEMENT-DEFAULT-CHANNEL, D-RULES-ACCOUNT-IBAN-DIGITS, D-OMNI-NO-COUNTRY-VALUE-CHECK and D-RULES-CREDITNOTE-DUE-DATE to docs/drift.md per FR-040
+- [x] T138 Add docs/guides/countries.md (Sweden and Norway: channels per agreement, digits-only formats, no country check) and link it from README.md
+- [x] T139 State in the `POSTAL_CLASSES` comment in src/constants.ts that the classes belong to `eBrevWeMail` and `WeMailNO` has none

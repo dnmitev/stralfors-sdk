@@ -463,3 +463,44 @@ Each entry has a `check:` field:
   or unreadable.
 - tests: test/unit/tracking-map.test.ts
 - check: none
+
+## D-OMNI-AGREEMENT-DEFAULT-CHANNEL
+
+- documented: `channelPriority` lists the channels to try, in order.
+- observed: dry-run validation refuses a channel the agreement does not allow, and the first entry
+  must be the agreement's default channel (a list that starts with another allowed channel is
+  refused). The channel list and the rules endpoint show a wider catalogue than one agreement allows
+  (see D-OMNI-CHANNELS-SCOPE).
+- SDK handling: none yet; the guide says to read the agreement's channels and to start
+  `channelPriority` with its default channel. The dry run reports a wrong order.
+- tests: none
+- check: none
+
+## D-RULES-ACCOUNT-IBAN-DIGITS
+
+- documented: the account scheme id allows `IBAN`, `BBAN` and `Domestic account`.
+- observed: `payeeFinancialAccount.id.value` must be digits only, so an IBAN with letters is refused
+  whatever the scheme id.
+- SDK handling: the rule-tree helper applies the rule as published; send account numbers digits
+  only (`digitsOnly`), with scheme `BBAN` for an account number.
+- tests: none
+- check: rule-tree
+
+## D-OMNI-NO-COUNTRY-VALUE-CHECK
+
+- documented: not stated.
+- observed: values are not checked against the country of the agreement: identifier schemes,
+  currency, postal code width and country code of one country pass on another country's agreement.
+- SDK handling: none; callers supply values that are correct for the receiving country.
+- tests: none
+- check: none
+
+## D-RULES-CREDITNOTE-DUE-DATE
+
+- documented: the payment due date is optional for a credit note (code 381).
+- observed: the condition compares `invoiceContentTypeCode` with 381, which is an `invoiceTypeCode`
+  value (the content type code allows 01 to 08), so the exemption cannot match.
+- SDK handling: the rule-tree helper evaluates the condition as published; a credit note carries a
+  due date on the channels with this rule until the vendor changes it.
+- tests: none
+- check: rule-tree

@@ -104,7 +104,7 @@ export const SCHEME_IDS = Object.freeze({
   documentReference: ['ANP', 'VN', 'ACD', 'IT', 'AVE', 'AVP'],
 } as const);
 
-/** Postal classes of the Swedish paper channel. */
+/** Postal classes of the `eBrevWeMail` paper channel; `WeMailNO` has none. */
 export const POSTAL_CLASSES = Object.freeze(['A', 'B', 'Q'] as const);
 
 /** Template standard ids: 0 embedded PDF, 2 and 3 customer templates. */
