@@ -1,6 +1,6 @@
 {
   "name": "@dnmitev/stralfors-sdk",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Unofficial TypeScript SDK for the PostNord Strålfors APIs; not affiliated with PostNord Strålfors",
   "license": "Apache-2.0",
   "repository": {
