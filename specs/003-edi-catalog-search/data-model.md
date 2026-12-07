@@ -69,9 +69,9 @@ All route fields are optional in the schema (the vendor spec declares none requi
 
 | Rule | Where | Error |
 |---|---|---|
-| `code`, identifier non-blank strings | `src/catalog/checks.ts` | `request_invalid`, field name |
+| `code` exactly four digits (`^\d{4}$`, never trimmed); identifier non-blank strings | `src/catalog/checks.ts` | `request_invalid`, field name |
 | both or neither identifier (JS callers) | `src/catalog/checks.ts` | `request_invalid`, `organizationNumber` and `address` |
-| list entries inside closed lists | `src/catalog/checks.ts` | `request_invalid`, `directories[i]`-style field name without value |
+| list entries inside closed lists | `src/catalog/checks.ts` | `request_invalid`, bare field name (`directories`, `directoryOrder` or `documentTypes`), never the value |
 | `null` preferredRoute, empty routes means empty selection | `src/schemas/catalog.ts` | none (result) |
 | non-JSON 404 | transport mapping (D-ROUTE-404) | `route_not_found` |
 | catalog 400, including `compositeFault` without `paramValues` | `src/errors/map.ts` (operation `catalog.*`) | `bad_request` |

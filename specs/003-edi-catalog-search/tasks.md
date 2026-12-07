@@ -110,9 +110,9 @@ still missing.
 
 ### Tests for User Story 2 (test-writer, commit first, must fail)
 
-- [ ] T028 [P] [US2] Write test/integration/catalog-address.test.ts: the request line is `GET /rest/edi/v1/catalog/routeselector/addresses` with the `address` parameter; the shared query rules behave as for companies; a `directoryOrder` containing `TIEKE` is sent (Story 2 #2); the answer shape matches Story 1 (Story 2 #1); if T004 found a different no-match shape, the test pins that shape instead
-- [ ] T029 [P] [US2] Write test/unit/catalog-checks-address.test.ts: a blank or non-string `address` names `address` (data-model.md CatalogAddressQuery.address); the code, list and both-or-neither rules apply as in T020 (FR-047)
-- [ ] T030 [P] [US2] Write test/types/catalog-address.test-d.ts: `routeForAddress` returns `Promise<RouteSelection>`; `@ts-expect-error` for a query carrying `organizationNumber`, or both identifiers (contracts/public-api.md)
+- [X] T028 [P] [US2] Write test/integration/catalog-address.test.ts: the request line is `GET /rest/edi/v1/catalog/routeselector/addresses` with the `address` parameter; the shared query rules behave as for companies; a `directoryOrder` containing `TIEKE` is sent (Story 2 #2); the answer shape matches Story 1 (Story 2 #1); if T004 found a different no-match shape, the test pins that shape instead
+- [X] T029 [P] [US2] Write test/unit/catalog-checks-address.test.ts: a blank or non-string `address` names `address` (data-model.md CatalogAddressQuery.address); the code, list and both-or-neither rules apply as in T020 (FR-047)
+- [X] T030 [P] [US2] Write test/types/catalog-address.test-d.ts: `routeForAddress` returns `Promise<RouteSelection>`; `@ts-expect-error` for a query carrying `organizationNumber`, or both identifiers (contracts/public-api.md)
 
 ### Implementation for User Story 2 (implementer, makes T028 to T030 pass)
 
@@ -139,7 +139,7 @@ still missing.
 
 - [X] T036 [US3] Make T033 to T035 pass; change src only where a test fails (expected: `src/catalog/api.ts`, `src/errors/map.ts`, `src/transport/request.ts` untouched unless a canary shows a leak); record any change and its reason in the commit message
 - [X] T037 [US3] Run `npx stryker run` for the three catalog modules and the changed error mapper writing the report to `reports/mutation/` (git-ignored, as the existing mutation run) and quoting the score in the commit message for the auditor to read; the audit file stays auditor-owned (ADR 0023); surviving mutants in `src/catalog/checks.ts` are reported to the test-writer for new tests, never fixed in src (constitution V, threshold 80%)
-- [ ] T038 Phase audit: the phase-auditor writes specs/003-edi-catalog-search/audits/phase-05.md covering phases 3 to 5 (traceability, TDD evidence, role separation, canaries, mutation score, gates, constitution III and IV, the Security and data handling deviation)
+- [X] T038 Phase audit: the phase-auditor writes specs/003-edi-catalog-search/audits/phase-05.md covering phases 3 to 5 (traceability, TDD evidence, role separation, canaries, mutation score, gates, constitution III and IV, the Security and data handling deviation)
 
 **Checkpoint**: Stories 1 to 3 pass; audit GO or accepted ATTENTION.
 

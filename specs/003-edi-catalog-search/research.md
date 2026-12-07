@@ -171,7 +171,7 @@ documented constants, in the style of `INVOICE_TYPE_CODE_INFO` (FR-035, FR-037).
   number). Their descriptions come from the public ICD register (to be checked in review):
   `0007` Swedish organisation number, `0088` GLN, `0192` Norwegian organisation number
   (Enhetsregisteret), `0184` Danish CVR number, `0037` Finnish business id (LY-tunnus), `0213` Finnish VAT number, `0060` DUNS, `9908`
-  Norwegian VAT number, `9925` Belgian VAT number (the last four descriptions are the least
+  (description unconfirmed, a Peppol 99xx scheme code), `9925` Belgian VAT number (the last four descriptions are the least
   certain; the tasks verify each against the public register before they ship, and a code whose
   meaning cannot be confirmed gets the neutral description "ICD code accepted by the API"). All
   nine probed codes were accepted, so the open list is now nine long and still grows by probe.
