@@ -62,5 +62,11 @@ The `slides` workflow (`.github/workflows/slides.yml`) builds and checks the dec
 `main` that changes it, then deploys it to GitHub Pages. A failed build never deploys, so the last
 good deck stays online. It can also be started by hand from the Actions tab.
 
+After each release (a `v*` tag), the `slides-refresh` workflow runs Claude with the update procedure
+above, checks the result and opens a pull request that changes only `docs/slides/deck.md`. Review it
+and merge: the merge redeploys the deck. It needs the repository secret `ANTHROPIC_API_KEY`, and
+Settings → Actions → General must allow workflows to create pull requests. Pull requests opened this
+way do not start CI; the same checks run inside the workflow. It can also be started by hand.
+
 One-time setup by a maintainer: GitHub Pages needs a public repository (or a paid plan), and a
 Pages site is public either way. Then set **Settings → Pages → Source** to **GitHub Actions**.
