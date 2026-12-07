@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+### Minor Changes
+
+- 9051123: Add EDI Catalog Search: `client.catalog.routeForOrganization` and `routeForAddress`, closed value lists with explanations, and the `routeReachability` helper
+
 ## 0.2.0
 
 ### Minor Changes
