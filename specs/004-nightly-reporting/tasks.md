@@ -36,7 +36,7 @@ description: "Task list for nightly run reporting"
 
 - [X] T003 [US1] (test-writer) Write failing `test/unit/mutation-summary.test.ts` for `render()` in [contracts/mutation-summary-cli.md](contracts/mutation-summary-cli.md): `PASS`/`FAIL` against `breakAt`; score per [data-model.md](data-model.md) `FileScore.score` and total (Killed+Timeout count as killed; CompileError, RuntimeError, Ignored excluded); file table sorted by score ascending. Also test `renderFile(path)` for a missing file and an unparseable file: both yield the "no report produced" text. Commit red.
 - [X] T004 [US1] (implementer) Create `scripts/mutation-summary.ts`: pure exported `render(report, { breakAt, top })`, `renderFile(path, opts)` with the fallback, plus CLI (`--report`, `--break` override, `--top`; break defaults to `thresholds.break` in `stryker.config.json`) printing Markdown to stdout, exit 0. Make T003 pass without editing tests.
-- [ ] T005 [US1] Add `npm run mutation:summary` to `package.json` and wire the always-run summary step in `.github/workflows/nightly.yml` (`if: always()`): write the output to `$RUNNER_TEMP/summary.md`, then append that file to `$GITHUB_STEP_SUMMARY`, per the workflow table in [contracts/mutation-summary-cli.md](contracts/mutation-summary-cli.md).
+- [X] T005 [US1] Add `npm run mutation:summary` to `package.json` and wire the always-run summary step in `.github/workflows/nightly.yml` (`if: always()`): write the output to `$RUNNER_TEMP/summary.md`, then append that file to `$GITHUB_STEP_SUMMARY`, per the workflow table in [contracts/mutation-summary-cli.md](contracts/mutation-summary-cli.md).
 
 **Checkpoint**: US1 deliverable alone gives the run page a verdict and table.
 
@@ -49,7 +49,7 @@ description: "Task list for nightly run reporting"
 
 - [X] T006 [US2] (test-writer) Extend `test/unit/mutation-summary.test.ts`: per-file `<details>` lists `line · mutator · replacement` for `Survived` and `NoCoverage` (separate heading), line ascending, capped at `top` with `+N more`, total output under 900 KiB for a 5,000-mutant generated report. Commit red.
 - [X] T007 [US2] (implementer) Implement the survivor/uncovered sections in `scripts/mutation-summary.ts`, including output truncation per [data-model.md](data-model.md) "Rendered summary". Make T006 pass.
-- [ ] T008 [P] [US2] Add the artifact upload step (`mutation-report`, `reports/mutation/mutation.html` and `mutation.json`, `if: always()`, `retention-days: 14`) in `.github/workflows/nightly.yml`.
+- [X] T008 [P] [US2] Add the artifact upload step (`mutation-report`, `reports/mutation/mutation.html` and `mutation.json`, `if: always()`, `retention-days: 14`) in `.github/workflows/nightly.yml`.
 
 ---
 
@@ -58,13 +58,13 @@ description: "Task list for nightly run reporting"
 **Goal**: one de-duplicated issue on mutation failure.
 **Independent Test**: quickstart failure path on the branch.
 
-- [ ] T009 [US3] In `.github/workflows/nightly.yml` give the `mutation` job `issues: write` and add an `if: failure()` step: find an open issue with label `nightly` via `gh issue list`; comment on it, else `gh issue create --label nightly` with `$RUNNER_TEMP/summary.md` plus the run URL as body (research R4). Leave the `contract-drift` job unchanged. Create the `nightly` label with `gh label create` if missing, idempotently.
+- [X] T009 [US3] In `.github/workflows/nightly.yml` give the `mutation` job `issues: write` and add an `if: failure()` step: find an open issue with label `nightly` via `gh issue list`; comment on it, else `gh issue create --label nightly` with `$RUNNER_TEMP/summary.md` plus the run URL as body (research R4). Leave the `contract-drift` job unchanged. Create the `nightly` label with `gh label create` if missing, idempotently.
 
 ---
 
 ## Phase 6: User Story 4 - Quiet logs (P3)
 
-- [ ] T010 [US4] Verify the log shrink: run `npm run mutation` once locally or via `workflow_dispatch` and confirm no per-test lines remain, the score table is present and the log is under 800 lines (SC-002); record line counts before (about 3,000) and after in `specs/004-nightly-reporting/audit.md`. (Config change itself is T002.)
+- [X] T010 [US4] Verify the log shrink: run `npm run mutation` once locally or via `workflow_dispatch` and confirm no per-test lines remain, the score table is present and the log is under 800 lines (SC-002); record line counts before (about 3,000) and after in `specs/004-nightly-reporting/audit.md`. (Config change itself is T002.)
 
 ---
 
