@@ -48,10 +48,10 @@ export interface OmniDocumentApi<D, T, K extends StandardIdKey = 'templateStanda
 // D-OMNI-CHANNEL-CASING: names compare exactly; a miscased known name is unknown.
 const isKnown = (name: string): name is OmniChannelName => (OMNI_CHANNELS as readonly string[]).includes(name);
 
-/** `path` plus the defined query parameters. */
-export const withQuery = (path: string, q: Record<string, string | number | undefined>): string => {
+/** `path` plus the defined query parameters; an array value is appended once per item, an empty one is omitted. */
+export const withQuery = (path: string, q: Record<string, string | number | readonly string[] | undefined>): string => {
   const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(q)) if (v !== undefined) params.set(k, String(v));
+  for (const [k, v] of Object.entries(q)) for (const x of v === undefined ? [] : [v].flat()) params.append(k, String(x));
   const qs = params.toString();
   return qs === '' ? path : `${path}?${qs}`;
 };

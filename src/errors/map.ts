@@ -66,6 +66,11 @@ export function mapHttpError(res: RawResponse, ctx: { operation: string; actionI
   switch (res.status) {
     case 400: {
       const faults = rec(j?.['compositeFault'])?.['faults'];
+      // ponytail: scoped by operation prefix; the audit may generalise this to "faults without paramValues" for every operation (research R4b)
+      if (isList(faults) && ctx.operation.startsWith('catalog.')) {
+        const icd = faults.some((f) => /ICD code not valid/i.test(str(rec(f)?.['faultMessage']) ?? '')) || /ICD code not valid/i.test(str(j?.['message']) ?? '');
+        return new StralforsError('bad_request', { ...base, fields: icd ? ['code'] : [] });
+      }
       if (isList(faults)) {
         const pvs = faults.flatMap((f: unknown) => {
           const pv = rec(f)?.['paramValues'];

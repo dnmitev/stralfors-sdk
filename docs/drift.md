@@ -504,3 +504,62 @@ Each entry has a `check:` field:
   due date on the channels with this rule until the vendor changes it.
 - tests: none
 - check: rule-tree
+
+## D-CATALOG-NO-MATCH-200
+
+- documented: not stated for the catalog route selector when no route matches.
+- observed: a search that matches nothing answers 200 with a null preferred route and an empty
+  routes list; an identifier that does not exist is not an error.
+- SDK handling: the schema turns the null preferred route into an absent property and defaults
+  `routes` to an empty list, so "nothing matched" is a result, not an error.
+- tests: test/unit/catalog-schema.test.ts
+- check: mapping
+
+## D-CATALOG-ERROR-FIELD
+
+- documented: the answer schema has no `error` field.
+- observed: the answer carries an `error` field, null in every answer seen so far. The meaning of a
+  non-null value is unverified.
+- SDK handling: keeps `error` as received and does not interpret it.
+- tests: test/unit/catalog-schema.test.ts
+- check: mapping
+
+## D-CATALOG-ERROR-SHAPE
+
+- documented: not stated for catalog faults.
+- observed: a 400 carries a composite fault holding a fault list without parameter values (no
+  field names, no document), plus a top-level message.
+- SDK handling: a 400 on a catalog operation is `bad_request`, not `validation_failed`; vendor
+  text stays in the non-enumerable raw body.
+- tests: test/unit/errors.catalog.test.ts
+- check: mapping
+
+## D-CATALOG-ICD-CODE
+
+- documented: the scheme code is an ICD code; no format is stated.
+- observed: a code that is not four digits is refused with 400 and a message saying the ICD code is
+  not valid; unknown four-digit codes are refused the same way, known ones are accepted.
+- SDK handling: refuses a code that is not exactly four digits before sending; maps the API's
+  refusal to `bad_request` with the field name `code`. Whether a four-digit code is known stays
+  with the API.
+- tests: test/unit/errors.catalog.test.ts
+- check: mapping
+
+## D-CATALOG-ORDER-INVALID
+
+- documented: `directoryOrder` takes directory names; the allowed list differs between the two
+  operations.
+- observed: a name outside the directory list is refused with 400 and a generic invalid-parameters
+  message that names no field.
+- SDK handling: refuses entries outside the SDK's directory list before sending.
+- tests: none
+- check: none
+
+## D-CATALOG-DIRECTORIES-INVALID
+
+- documented: `directories` takes directory names.
+- observed: a name outside the directory list is refused with 400 and a generic invalid-parameters
+  message that names no field.
+- SDK handling: refuses entries outside the SDK's directory list before sending.
+- tests: none
+- check: none

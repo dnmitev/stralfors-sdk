@@ -122,6 +122,64 @@ export interface CallOptions {
 }
 
 // @public
+export const CATALOG_DIRECTORIES: readonly ["PEPPOL", "NEA", "NEMHANDEL", "INFOLINK", "TIEKE", "KIVRA"];
+
+// @public
+export const CATALOG_DIRECTORY_INFO: Readonly<Record<CatalogDirectory, {
+    readonly name: string;
+    readonly description: string;
+    readonly country?: string;
+}>>;
+
+// @public
+export const CATALOG_DOCUMENT_TYPES: readonly ["INVOICE"];
+
+// @public
+export const CATALOG_SCHEME_CODE_INFO: Readonly<Record<CatalogSchemeCode, {
+    readonly name: string;
+    readonly description: string;
+}>>;
+
+// @public
+export const CATALOG_SCHEME_CODES: readonly ["0007", "0088", "0192", "0184", "0037", "0213", "0060", "9908", "9925"];
+
+// Warning: (ae-forgotten-export) The symbol "CatalogQueryBase" needs to be exported by the entry point index.d.mts
+//
+// @public
+export interface CatalogAddressQuery extends CatalogQueryBase {
+    address: string;
+    // (undocumented)
+    organizationNumber?: never;
+}
+
+// @public
+export type CatalogDirectory = (typeof CATALOG_DIRECTORIES)[number];
+
+// @public
+export type CatalogDocumentType = (typeof CATALOG_DOCUMENT_TYPES)[number];
+
+// @public
+export interface CatalogOrganizationQuery extends CatalogQueryBase {
+    // (undocumented)
+    address?: never;
+    organizationNumber: string;
+}
+
+// @public
+export interface CatalogRoute {
+    // (undocumented)
+    [key: string]: unknown;
+    address?: string;
+    code?: string;
+    directory?: CatalogDirectory | (string & {});
+    format?: string;
+    infolink?: InfolinkRoute;
+}
+
+// @public
+export type CatalogSchemeCode = (typeof CATALOG_SCHEME_CODES)[number];
+
+// @public
 export interface ChannelList {
     channels: OmniChannelName[];
     scope: 'client' | 'agreement';
@@ -394,6 +452,10 @@ export const ENDPOINTS: Readonly<{
         readonly search: "/rest/outputmanagement/tracktrace/v1/document/documents";
         readonly history: "/rest/outputmanagement/tracktrace/v1/document/{documentId}/documentinfohistory";
     };
+    readonly catalog: {
+        readonly company: "/rest/edi/v1/catalog/routeselector/companies";
+        readonly address: "/rest/edi/v1/catalog/routeselector/addresses";
+    };
 }>;
 
 // @public
@@ -463,6 +525,16 @@ export interface ExtendedLookupRequest {
 export interface IdRef {
     // (undocumented)
     id?: string;
+}
+
+// @public
+export interface InfolinkRoute {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    address?: string;
+    // (undocumented)
+    messageType?: string;
 }
 
 // @public
@@ -1037,6 +1109,17 @@ export interface RequestEvent {
     operation: string;
     retried: boolean;
     status?: number;
+}
+
+// @public
+export interface RouteSelection {
+    // (undocumented)
+    [key: string]: unknown;
+    error?: unknown;
+    // (undocumented)
+    preferredRoute?: CatalogRoute;
+    // (undocumented)
+    routes: CatalogRoute[];
 }
 
 // @public
