@@ -92,7 +92,7 @@ touching `test/**`).
 
 - [X] T013 [US3] Write .github/workflows/slides.yml per contracts/npm-scripts.md: triggers, `build` job (checkout, Node 24, `npm ci`, `npm run build`, doc example check on the deck, `slides:build`, `slides:check`, `actions/upload-pages-artifact` from reports/slides), `deploy` job (`needs: build`, environment `github-pages`, `actions/deploy-pages`), permissions and concurrency as listed, actions pinned to major tags like .github/workflows/ci.yml (FR-010, FR-011, FR-014)
 - [X] T014 [US3] Add the Pages setup to docs/slides/README.md § Publishing: Pages source "GitHub Actions", the repository visibility or paid-plan dependency, and the resulting address (research R5)
-- [ ] T015 [US3] Maintainer action, outside the code: decide repository visibility, enable Pages with source "GitHub Actions", run the workflow by `workflow_dispatch`, record the deck address in docs/slides/README.md and the README.md Documentation list
+- [X] T015 [US3] Maintainer action, outside the code: decide repository visibility, enable Pages with source "GitHub Actions", run the workflow by `workflow_dispatch`, record the deck address in docs/slides/README.md and the README.md Documentation list — done: repository public, Pages source GitHub Actions, deck at https://dnmitev.github.io/stralfors-sdk/
 
 **Checkpoint**: The deck is reachable by link and rebuilds on merge.
 
