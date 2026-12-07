@@ -126,6 +126,8 @@ observations it automates were already made by hand (research R4, R4b, R13).
 
 ## Complexity Tracking
 
+**Maintainer decision 2026-12-07 (T006)**: PATCH 1.5.2 accepted as proposed below and applied to the constitution.
+
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | Organisation number and electronic address travel in the query string (Security and data handling: personal data only in bodies) | The vendor spec defines both operations as `GET` with query parameters only; there is no body or POST variant | Sending a POST or moving values to headers would not be understood by the API. Not offering the feature loses the main use case. Mitigation: values never reach errors, events, `inspect` or logs (canaries, FR-050); the guide warns that gateways and proxies may log URLs. The values identify companies, not natural persons, yet the rule names addresses, so a constitution PATCH (1.5.2) is proposed: "where the vendor API offers no body alternative, identifiers travel in the query and are covered by redaction canaries" |

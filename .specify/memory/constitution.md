@@ -155,7 +155,9 @@ publishable.
   consumer at runtime; the SDK never reads environment variables or files implicitly unless the
   consumer opts in, and never logs them.
 - Personal data in requests (lookup candidates, recipient data, addresses) travels only in request
-  bodies, never in URLs, query strings, log lines or error output.
+  bodies, never in URLs, query strings, log lines or error output. Exception: where the vendor API
+  offers no body alternative, identifiers travel in the query and are covered by redaction canaries
+  (never in log lines or error output).
 - Requests that create documents are never retried automatically; a request whose outcome is
   unknown is reported as such, never assumed failed.
 - Every request accepts an `AbortSignal`; cancellation never leaves a create request in an unknown
@@ -187,4 +189,4 @@ request that updates this file, states the reason, and bumps the version:
 
 Compliance is checked in every review and before every release.
 
-**Version**: 1.5.1 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-03
+**Version**: 1.5.2 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-07
