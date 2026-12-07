@@ -30,8 +30,14 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+        env:
+          VITEST_REPORT_TITLE: Unit and integration tests
       - run: npm run test:types
+        env:
+          VITEST_REPORT_TITLE: Type tests
       - run: npm run test:property
+        env:
+          VITEST_REPORT_TITLE: Property tests
       - run: npm run build
       - run: npm run api:check
       - run: npm run pack:check
