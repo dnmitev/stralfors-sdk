@@ -35,4 +35,26 @@ describe('catalog response schema', () => {
   it.each([['string', 'nope'], ['null', null], ['array', []]])('FR-048: a non-object answer (%s) fails', (_n, v) => {
     expect(routeSelectionSchema.safeParse(v).success).toBe(false);
   });
+
+  // Fields are typed in the public types, so a wrong-typed value is a schema error (unknown extras stay tolerated).
+  it.each([
+    ['directory', { directory: 5 }],
+    ['address', { address: 5 }],
+    ['format', { format: {} }],
+    ['code', { code: 7 }],
+    ['infolink', { infolink: 'x' }],
+    ['infolink.address', { infolink: { address: 5 } }],
+    ['infolink.messageType', { infolink: { messageType: [] } }],
+  ])('FR-048: wrong-typed route field %s fails (preferredRoute and routes[])', (_n, route) => {
+    expect(routeSelectionSchema.safeParse({ preferredRoute: route }).success).toBe(false);
+    expect(routeSelectionSchema.safeParse({ routes: [route] }).success).toBe(false);
+  });
+
+  it.each([['string', 'x'], ['object', {}], ['number', 1]])('FR-048: routes of type %s fails', (_n, routes) => {
+    expect(routeSelectionSchema.safeParse({ routes }).success).toBe(false);
+  });
+
+  it('FR-048: preferredRoute that is not an object fails', () => {
+    expect(routeSelectionSchema.safeParse({ preferredRoute: 'x' }).success).toBe(false);
+  });
 });

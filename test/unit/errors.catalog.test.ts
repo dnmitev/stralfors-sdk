@@ -12,6 +12,11 @@ const fault = (faultMessage: string) => ({
   headers: JSON_CT,
   body: JSON.stringify({ compositeFault: { faults: [{ faultCode: FAKE_FAULT_CODE, faultMessage }] } }),
 });
+const withTop = (message: string, faultMessages: string[]) => ({
+  status: 400,
+  headers: JSON_CT,
+  body: JSON.stringify({ compositeFault: { faults: faultMessages.map((faultMessage) => ({ faultCode: FAKE_FAULT_CODE, faultMessage })) }, message }),
+});
 const renderings = (e: Error): string[] => [JSON.stringify(e), inspect(e, { showHidden: false, depth: 10 }), JSON.stringify({ ...e }), Object.values(e).map(String).join('|')];
 
 describe('catalog error mapping', () => {
@@ -28,6 +33,31 @@ describe('catalog error mapping', () => {
 
   it('FR-049 D-CATALOG-ICD-CODE: any other message -> fields []', () => {
     expect(narrow(mapHttpError(fault('Something else'), CATALOG), 'bad_request').fields).toEqual([]);
+  });
+
+  it('FR-049 D-CATALOG-ICD-CODE: phrase only in the top-level message (observed shape) -> fields [code]', () => {
+    const res = withTop('Request failed: ICD code not valid', ['generic']);
+    expect(narrow(mapHttpError(res, CATALOG), 'bad_request').fields).toEqual(['code']);
+  });
+
+  it('FR-049 D-CATALOG-ICD-CODE: generic top-level message and generic fault -> fields []', () => {
+    const res = withTop('Invalid parameters', ['generic']);
+    expect(narrow(mapHttpError(res, CATALOG), 'bad_request').fields).toEqual([]);
+  });
+
+  it('FR-049 D-CATALOG-ICD-CODE: phrase in the second fault only -> fields [code]', () => {
+    const res = withTop('Invalid parameters', ['generic', 'ICD code not valid']);
+    expect(narrow(mapHttpError(res, CATALOG), 'bad_request').fields).toEqual(['code']);
+  });
+
+  it('FR-049 D-CATALOG-ICD-CODE: two faults, no phrase anywhere -> fields []', () => {
+    const res = withTop('Invalid parameters', ['generic', 'other']);
+    expect(narrow(mapHttpError(res, CATALOG), 'bad_request').fields).toEqual([]);
+  });
+
+  it('FR-049 D-CATALOG-ICD-CODE: a non-object fault entry is skipped, top-level phrase still found', () => {
+    const body = JSON.stringify({ compositeFault: { faults: [null, 'text'] }, message: 'ICD code not valid' });
+    expect(narrow(mapHttpError({ status: 400, headers: JSON_CT, body }, CATALOG), 'bad_request').fields).toEqual(['code']);
   });
 
   it('FR-050: vendor message and faultCode are absent from every rendering', () => {
