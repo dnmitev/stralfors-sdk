@@ -46,7 +46,7 @@ contract-drift pair and an opt-in live probe. No new runtime dependency, no new 
 | V. Test-first, mutation | Role-separated phases (test-writer, then implementer, then audit); new `src/catalog/checks.ts`, `src/catalog/api.ts`, `src/helpers/catalog-map.ts` and `src/schemas/catalog.ts` added to the Stryker target list; CI makes no vendor calls | Pass |
 | VI. Versioning and release | Additive exports, no new error kind: minor under `0.x`; Changesets entry in the PR | Pass |
 | VII. Drift as generic facts | `D-CATALOG-*` entries written from observed behaviour, no vendor correspondence or customer facts | Pass |
-| Security and data handling | "Personal data in requests travels only in request bodies, never in URLs": the vendor API accepts only query parameters | **Deviation, justified below; amendment proposed** |
+| Security and data handling | "Personal data in requests travels only in request bodies, never in URLs": the vendor API accepts only query parameters | **Deviation, justified below; amendment 1.5.2 accepted 2026-12-07** |
 | Workflow gates | Spec, plan, tasks precede work; phase audit; PR states principles touched | Pass |
 
 **Post-design re-check (after Phase 1)**: unchanged. The design adds no dependency, no error kind
