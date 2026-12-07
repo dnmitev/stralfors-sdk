@@ -124,7 +124,12 @@ const driftTestsLine = (id: string) =>
     ?.match(/^- tests:(.*)$/m)?.[1] ?? '';
 
 /** Automatic drift checks whose passing and failing cases live in their own test file. */
-const COVERED_ELSEWHERE: Record<string, string> = { 'D-LOOKUP-ID-FORMAT': 'test/unit/lookup-checks.test.ts' };
+const COVERED_ELSEWHERE: Record<string, string> = {
+  'D-LOOKUP-ID-FORMAT': 'test/unit/lookup-checks.test.ts',
+  'D-CATALOG-ICD-CODE': 'test/unit/catalog-checks.test.ts',
+  'D-CATALOG-ORDER-INVALID': 'test/unit/catalog-checks.test.ts',
+  'D-CATALOG-DIRECTORIES-INVALID': 'test/unit/catalog-checks.test.ts',
+};
 
 /** Test titles (the string literal passed to `it(...)` or `it.each(...)(...)`) in a repository file. */
 const testTitles = (file: string) =>
