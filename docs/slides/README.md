@@ -3,6 +3,8 @@
 A short deck that demos the SDK to developers: [`deck.md`](deck.md), written in
 [Marp](https://marp.app/) Markdown and built into one self-contained HTML file.
 
+Live deck: <https://dnmitev.github.io/stralfors-sdk/>
+
 ## Build and present
 
 ```sh
