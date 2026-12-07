@@ -11,6 +11,9 @@ permissions:
 jobs:
   mutation:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -19,6 +22,38 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run mutation
+      # Verdict, per-file scores and surviving mutants on the run page; the same text is the issue body.
+      - name: Mutation summary
+        if: always()
+        run: |
+          npm run --silent mutation:summary > "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: |
+            reports/mutation/mutation.html
+            reports/mutation/mutation.json
+          if-no-files-found: ignore
+          retention-days: 14
+      # One open `nightly` issue at a time: later failures comment on it instead of opening more.
+      - name: Report mutation failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create nightly --description "Nightly run failed" --color B60205 2>/dev/null || true
+          # GitHub rejects issue bodies over 65,536 characters: use a short list (--top 5) and cap the bytes.
+          { npm run --silent mutation:summary -- --top 5 | head -c 60000; printf '\n\n[Full run and report](%s)\n' "$RUN_URL"; } > "$RUNNER_TEMP/issue.md"
+          existing=$(gh issue list --label nightly --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --label nightly --title "Nightly mutation run failed" --body-file "$RUNNER_TEMP/issue.md"
+          fi
 
   contract-drift:
     runs-on: ubuntu-latest
