@@ -33,6 +33,15 @@ describe('routeReachability', () => {
     });
   });
 
+  it('FR-051: Story 4: only string route fields are copied, missing or non-string ones are left out', () => {
+    const malformed = { directory: 42, address: 'example.com:0000' } as unknown as Selection['routes'][number];
+    expect(routeReachability({ preferredRoute: malformed, routes: [] })).toStrictEqual({
+      reachable: true,
+      source: 'preferred',
+      address: 'example.com:0000',
+    });
+  });
+
   it('FR-051: without a preferred route the first route is used with source first-route', () => {
     const selection: Selection = { routes: [other, preferred] };
     expect(routeReachability(selection)).toStrictEqual({
