@@ -82,3 +82,5 @@
 - omni.sendLetter document.documentHeader.channelMetadata.edi.senderEdiAddressId
 - omni.sendLetter document.documentHeader.channelMetadata.edi.senderEdiAddressId.schemeId
 - omni.sendLetter document.documentHeader.channelMetadata.edi.senderEdiAddressId.value
+# catalog.route: the answer carries an `error` field the vendor schema does not declare (D-CATALOG-ERROR-FIELD).
+- catalog.route error

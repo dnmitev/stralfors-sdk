@@ -563,3 +563,13 @@ Each entry has a `check:` field:
 - SDK handling: refuses entries outside the SDK's directory list before sending.
 - tests: test/unit/catalog-checks.test.ts
 - check: automatic
+
+## D-CATALOG-TENANT-OPTIONAL
+
+- documented: `tenantId` is described as the sender's Kivra tenant id.
+- observed: a search limited to the Kivra directory without `tenantId` or `sender` is accepted and
+  answers like any other search.
+- SDK handling: both are optional and passed through unchecked; the SDK sends neither unless the
+  caller supplies them.
+- tests: test/integration/catalog-tenant.test.ts
+- check: none

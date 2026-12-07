@@ -1,7 +1,7 @@
 # @dnmitev/stralfors-sdk
 
-Unofficial TypeScript SDK for the PostNord Strålfors APIs: API Omni (invoices and letters), Channel Lookup
-and Track & Trace.
+Unofficial TypeScript SDK for the PostNord Strålfors APIs: API Omni (invoices and letters), Channel Lookup,
+Track & Trace and EDI Catalog Search.
 
 > **Not affiliated with or endorsed by PostNord Strålfors.** This is an independent open-source project.
 > "PostNord Strålfors" is used only to name the APIs it talks to. The package and code names
@@ -69,6 +69,15 @@ try {
   await client.close();
 }
 ```
+
+## Operations
+
+| Group | Calls |
+|---|---|
+| `client.omni.invoices`, `client.omni.letters` | `channels`, `templates`, `rules`, `example`, `validate`, `send` |
+| `client.lookup` | `start`, `read`, `startExtended`, `readExtended` |
+| `client.tracking` | `search`, `history` |
+| `client.catalog` | `routeForOrganization`, `routeForAddress` ([guide](docs/guides/catalog.md)) |
 
 ## Credentials
 
@@ -151,6 +160,7 @@ The API remembers a consignment id per agreement for a limited time (observed: 3
 - [Validation](docs/guides/validation.md): automatic checks, rule trees and `localCheck`, dry run
 - [Channel Lookup](docs/guides/lookup.md)
 - [Track & Trace](docs/guides/tracking.md)
+- [EDI Catalog Search](docs/guides/catalog.md): `client.catalog.routeForOrganization` and `routeForAddress` pick a delivery route for a recipient
 - [Sweden and Norway](docs/guides/countries.md): what differs per agreement, and what the API does not check
 - [Logging, metrics and tracing](docs/guides/logging-and-tracing.md)
 - [Observed API behaviour](docs/drift.md) and [design decisions](docs/adr/README.md)
