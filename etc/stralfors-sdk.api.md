@@ -143,8 +143,6 @@ export const CATALOG_SCHEME_CODE_INFO: Readonly<Record<CatalogSchemeCode, {
 // @public
 export const CATALOG_SCHEME_CODES: readonly ["0007", "0088", "0192", "0184", "0037", "0213", "0060", "9908", "9925"];
 
-// Warning: (ae-forgotten-export) The symbol "CatalogQueryBase" needs to be exported by the entry point index.d.mts
-//
 // @public
 export interface CatalogAddressQuery extends CatalogQueryBase {
     address: string;
@@ -163,6 +161,16 @@ export interface CatalogOrganizationQuery extends CatalogQueryBase {
     // (undocumented)
     address?: never;
     organizationNumber: string;
+}
+
+// @public
+export interface CatalogQueryBase {
+    code: CatalogSchemeCode | (string & {});
+    directories?: CatalogDirectory[];
+    directoryOrder?: CatalogDirectory[];
+    documentTypes?: CatalogDocumentType[];
+    sender?: string;
+    tenantId?: string;
 }
 
 // @public

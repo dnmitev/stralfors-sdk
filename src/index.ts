@@ -57,7 +57,7 @@ export type {
 } from './types/lookup.js';
 export type { OmniDocumentApi, StandardIdKey } from './omni/documents.js';
 export type { RuleNode, RulesResponse } from './types/rules.js';
-export type { CatalogAddressQuery, CatalogOrganizationQuery, CatalogRoute, InfolinkRoute, RouteSelection } from './types/catalog.js';
+export type { CatalogAddressQuery, CatalogOrganizationQuery, CatalogQueryBase, CatalogRoute, InfolinkRoute, RouteSelection } from './types/catalog.js';
 export type { TrackingApi } from './tracking/api.js';
 export type { DocumentHistory, TrackedChannelRaw, TrackedDocumentRaw, TrackPage, TrackPaging, TrackQuery, TrackStatusComment } from './types/tracking.js';
 export type {

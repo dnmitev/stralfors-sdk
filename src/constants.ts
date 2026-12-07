@@ -148,12 +148,12 @@ export const CATALOG_DOCUMENT_TYPES = Object.freeze(['INVOICE'] as const);
 /** A document type from `CATALOG_DOCUMENT_TYPES`. */
 export type CatalogDocumentType = (typeof CATALOG_DOCUMENT_TYPES)[number];
 
-/** ICD scheme codes observed accepted by the catalog API; other four-digit codes may be accepted too. */
+/** Scheme codes (ISO 6523 ICDs and Peppol 99xx codes) observed accepted by the catalog API; other four-digit codes may be accepted too. */
 export const CATALOG_SCHEME_CODES = Object.freeze(['0007', '0088', '0192', '0184', '0037', '0213', '0060', '9908', '9925'] as const);
 /** A scheme code from `CATALOG_SCHEME_CODES`. */
 export type CatalogSchemeCode = (typeof CATALOG_SCHEME_CODES)[number];
 
-/** Name and description of each code in `CATALOG_SCHEME_CODES` (public ICD register). */
+/** Name and description of each code in `CATALOG_SCHEME_CODES` (public ICD and Peppol scheme registers). */
 export const CATALOG_SCHEME_CODE_INFO: Readonly<Record<CatalogSchemeCode, { readonly name: string; readonly description: string }>> = Object.freeze({
   '0007': { name: 'Swedish organisation number', description: 'Organisationsnummer of a Swedish legal entity.' },
   '0088': { name: 'GLN', description: 'EAN Location Code (Global Location Number).' },
@@ -162,6 +162,6 @@ export const CATALOG_SCHEME_CODE_INFO: Readonly<Record<CatalogSchemeCode, { read
   '0037': { name: 'Finnish business id', description: 'LY-tunnus, the business id of a Finnish legal entity.' },
   '0213': { name: 'Finnish VAT number', description: 'Value added tax identification number, Finland.' },
   '0060': { name: 'DUNS number', description: 'Dun & Bradstreet D-U-N-S number.' },
-  '9908': { name: 'ICD 9908', description: 'ICD code accepted by the API.' },
+  '9908': { name: 'Scheme 9908', description: 'Scheme code accepted by the API.' },
   '9925': { name: 'Belgian VAT number', description: 'Value added tax identification number, Belgium.' },
 });
