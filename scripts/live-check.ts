@@ -9,6 +9,12 @@
 // The agreement id is not a credential: pass it per call like an application does, with
 // `--action-id <uuid>` or STRALFORS_LIVE_ACTION_ID. It scopes the channel list and enables the
 // validate dry run.
+// Optional catalog probe (inputs from arguments or environment, never committed): `--catalog-code <4 digits>`
+// (STRALFORS_LIVE_CATALOG_CODE) with `--catalog-organization <id>` or `--catalog-address <address>`
+// (when both are passed, the organisation wins and the address is ignored)
+// (STRALFORS_LIVE_CATALOG_ORGANIZATION / _ADDRESS); `--catalog-probe-codes <a,b,...>`
+// (STRALFORS_LIVE_CATALOG_PROBE_CODES) tries each code with the identifier and reports accepted (200)
+// or refused (400). It prints status, route count, directory names and error kinds, never values.
 // Calls read and dry-run operations only; `send` is never called. Prints response shapes, counts
 // and error kinds, never values or identifiers.
 import { execFileSync } from 'node:child_process';
@@ -53,6 +59,15 @@ try {
 const idFlag = process.argv.indexOf('--action-id');
 const actionIdArg = idFlag >= 0 ? process.argv[idFlag + 1] : process.env['STRALFORS_LIVE_ACTION_ID'];
 const actionId = actionIdArg === undefined || actionIdArg === '' ? undefined : actionIdArg;
+const arg = (name: string, env: string): string | undefined => {
+  const i = process.argv.indexOf(`--${name}`);
+  const v = i >= 0 ? process.argv[i + 1] : process.env[env];
+  return v === undefined || v === '' ? undefined : v;
+};
+const catalogCode = arg('catalog-code', 'STRALFORS_LIVE_CATALOG_CODE');
+const catalogOrganization = arg('catalog-organization', 'STRALFORS_LIVE_CATALOG_ORGANIZATION');
+const catalogAddress = arg('catalog-address', 'STRALFORS_LIVE_CATALOG_ADDRESS');
+const probeCodes = arg('catalog-probe-codes', 'STRALFORS_LIVE_CATALOG_PROBE_CODES')?.split(',').map((c) => c.trim()).filter((c) => c !== '') ?? [];
 for (const pem of [credentials.cert, credentials.key])
   if (typeof pem === 'object' && pem !== null && 'path' in pem) {
     pem.path = resolve(dirname(file), pem.path);
@@ -148,6 +163,25 @@ try {
       shape(await client.omni.invoices.validate({ actionId, consignmentId: `live-check-${randomUUID()}`.slice(0, 50), document: { documentHeader: {}, invoice: {} } })));
   await check('lookup.read (random id)', async () => `state=${(await client.lookup.read(randomUUID())).state}`);
   await check('tracking.search (random invoice number)', async () => `documents=${(await client.tracking.search({ invoiceNumber: `live-check-${randomUUID()}` })).documents.length}`);
+  // Catalog probe, opt-in: needs an identifier plus a code, or probe codes.
+  const search = (code: string) =>
+    catalogOrganization !== undefined ? client.catalog.routeForOrganization({ code, organizationNumber: catalogOrganization }) : client.catalog.routeForAddress({ code, address: catalogAddress ?? '' });
+  if (catalogOrganization === undefined && catalogAddress === undefined) console.log('skip  catalog: pass --catalog-organization or --catalog-address (organisation wins if both) with --catalog-code');
+  else {
+    if (catalogCode === undefined) console.log('skip  catalog.route: pass --catalog-code');
+    else
+      await check('catalog.route', async () => {
+        const r = await search(catalogCode);
+        return `status=200 routes=${r.routes.length} preferred=${r.preferredRoute !== undefined} directories=[${[...new Set(r.routes.map((x) => String(x.directory)))].join(', ')}] error=${r.error === null || r.error === undefined ? 'none' : typeof r.error}`;
+      });
+    for (const code of probeCodes)
+      try {
+        await search(code);
+        console.log(`ok    catalog.probe ${code}: accepted (200)`);
+      } catch (e) {
+        console.log(isStralforsError(e) ? `${e.kind === 'bad_request' ? 'ok   ' : 'error'} catalog.probe ${code}: ${e.kind === 'bad_request' ? 'refused (400)' : `kind=${e.kind} status=${e.status ?? '-'}`}` : `fail  catalog.probe ${code}: non-SDK error`);
+      }
+  }
 } finally {
   await client.close();
 }

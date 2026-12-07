@@ -10,7 +10,7 @@ description: What the unofficial TypeScript SDK for the PostNord Strålfors APIs
 # Stralfors SDK
 
 Unofficial TypeScript SDK for the PostNord Strålfors APIs:
-API Omni (invoices and letters), Channel Lookup, Track & Trace
+API Omni (invoices and letters), Channel Lookup, Track & Trace, EDI Catalog Search
 
 `@dnmitev/stralfors-sdk` · Updated 2026-12-07
 
@@ -208,6 +208,51 @@ console.log(latest === undefined ? 'not found' : trackedDocument(latest).outcome
 
 ---
 
+## EDI Catalog Search
+
+```ts
+import type { StralforsClient } from '@dnmitev/stralfors-sdk';
+
+declare const client: StralforsClient;
+
+const org = await client.catalog.routeForOrganization({ code: '0007', organizationNumber: '0000000000' });
+const adr = await client.catalog.routeForAddress({ code: '0007', address: 'example.com:0000' });
+
+if (org.preferredRoute === undefined) console.log('no route'); // a match-less search is a 200, not an error
+else console.log(org.preferredRoute.directory, org.preferredRoute.address);
+console.log(adr.routes.length);
+```
+
+- Which route reaches a recipient (directory, address, format) before you send an e-invoice; needs the `catalogsearch.read` scope
+- `code` is the scheme code of the identifier: four digits, checked before sending
+- Found-route fields and a non-null `error` are **unverified**: only the empty answer has been observed. Check before relying on them
+
+<!-- The vendor takes the identifier in the query string, so gateway logs may hold it; the SDK never puts it in errors or events. An unknown identifier looks like an empty selection. -->
+
+---
+
+## Catalog value lists and reachability
+
+```ts
+import { CATALOG_DIRECTORIES, CATALOG_DIRECTORY_INFO, type StralforsClient } from '@dnmitev/stralfors-sdk';
+import { routeReachability } from '@dnmitev/stralfors-sdk/helpers';
+
+declare const client: StralforsClient;
+
+for (const d of CATALOG_DIRECTORIES) console.log(d, CATALOG_DIRECTORY_INFO[d].description);
+
+const r = routeReachability(await client.catalog.routeForOrganization({
+  code: '0007', organizationNumber: '0000000000', directories: ['PEPPOL', 'KIVRA'],
+}));
+console.log(r.reachable ? `${r.source} ${r.directory} ${r.address}` : 'not reachable');
+```
+
+- Closed lists with explanations: `CATALOG_DIRECTORIES` and `CATALOG_DIRECTORY_INFO`; other names are refused locally (`request_invalid`)
+- `CATALOG_SCHEME_CODES` and `CATALOG_SCHEME_CODE_INFO`: codes observed accepted; any four digits compile, the API decides (`bad_request`)
+- `routeReachability`: the preferred route, else the first listed; pure, never throws
+
+---
+
 ## Typed errors
 
 <style scoped>table { font-size: 0.8em; }</style>
@@ -264,7 +309,7 @@ omni.invoices.send 201 412.7 ok
 ## Read more
 
 - README: install, quickstart, credentials, errors
-- Guides in `docs/guides/`: sending, validation, Channel Lookup, Track & Trace, logging and tracing
+- Guides in `docs/guides/`: sending, validation, Channel Lookup, Track & Trace, EDI Catalog Search, logging and tracing
 - `docs/drift.md`: where the API differs from its documentation, and how the SDK handles it
 - `docs/adr/`: design decisions
 - API reference: `npx typedoc`

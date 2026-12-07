@@ -37,6 +37,10 @@ export const ENDPOINTS = Object.freeze({
     search: `${TRACK}/documents`,
     history: `${TRACK}/{documentId}/documentinfohistory`,
   },
+  catalog: {
+    company: '/rest/edi/v1/catalog/routeselector/companies',
+    address: '/rest/edi/v1/catalog/routeselector/addresses',
+  },
 } as const);
 
 /** Omni delivery channel names; case-sensitive in requests. */
@@ -123,3 +127,41 @@ export const TRACKING_STATUSES = Object.freeze([
 
 /** API lifecycle states reported by API info; unknown values are kept as given. */
 export const API_LIFECYCLE_STATES = Object.freeze(['active', 'deprecated', 'retired'] as const);
+
+/** EDI Catalog directories the route selector searches; `INFOLINK` is the vendor's internal directory. */
+export const CATALOG_DIRECTORIES = Object.freeze(['PEPPOL', 'NEA', 'NEMHANDEL', 'INFOLINK', 'TIEKE', 'KIVRA'] as const);
+/** A directory name from `CATALOG_DIRECTORIES`. */
+export type CatalogDirectory = (typeof CATALOG_DIRECTORIES)[number];
+
+/** Name, description and (where it applies) country of each catalog directory. */
+export const CATALOG_DIRECTORY_INFO: Readonly<Record<CatalogDirectory, { readonly name: string; readonly description: string; readonly country?: string }>> = Object.freeze({
+  PEPPOL: { name: 'Peppol', description: 'The pan-European Peppol network for electronic documents.' },
+  NEA: { name: 'NEA', description: 'The vendor gives no explanation of this directory.' },
+  NEMHANDEL: { name: 'NemHandel', description: 'The Danish infrastructure for electronic commerce documents.', country: 'DK' },
+  INFOLINK: { name: 'Infolink', description: "The vendor's internal address directory." },
+  TIEKE: { name: 'Tieke', description: 'The Finnish e-invoice address directory.', country: 'FI' },
+  KIVRA: { name: 'Kivra', description: 'The Swedish digital mailbox; the API documents an optional `tenantId` (the sender\'s Kivra tenant id).', country: 'SE' },
+});
+
+/** Document types a catalog search can ask for. */
+export const CATALOG_DOCUMENT_TYPES = Object.freeze(['INVOICE'] as const);
+/** A document type from `CATALOG_DOCUMENT_TYPES`. */
+export type CatalogDocumentType = (typeof CATALOG_DOCUMENT_TYPES)[number];
+
+/** Scheme codes (ISO 6523 ICDs and Peppol 99xx codes) observed accepted by the catalog API; other four-digit codes may be accepted too. */
+export const CATALOG_SCHEME_CODES = Object.freeze(['0007', '0088', '0192', '0184', '0037', '0213', '0060', '9908', '9925'] as const);
+/** A scheme code from `CATALOG_SCHEME_CODES`. */
+export type CatalogSchemeCode = (typeof CATALOG_SCHEME_CODES)[number];
+
+/** Name and description of each code in `CATALOG_SCHEME_CODES` (public ICD and Peppol scheme registers). */
+export const CATALOG_SCHEME_CODE_INFO: Readonly<Record<CatalogSchemeCode, { readonly name: string; readonly description: string }>> = Object.freeze({
+  '0007': { name: 'Swedish organisation number', description: 'Organisationsnummer of a Swedish legal entity.' },
+  '0088': { name: 'GLN', description: 'EAN Location Code (Global Location Number).' },
+  '0192': { name: 'Norwegian organisation number', description: 'Enhetsregisteret organisation number, Norway.' },
+  '0184': { name: 'Danish CVR number', description: 'Central Business Register (CVR) number, Denmark.' },
+  '0037': { name: 'Finnish business id', description: 'LY-tunnus, the business id of a Finnish legal entity.' },
+  '0213': { name: 'Finnish VAT number', description: 'Value added tax identification number, Finland.' },
+  '0060': { name: 'DUNS number', description: 'Dun & Bradstreet D-U-N-S number.' },
+  '9908': { name: 'Scheme 9908', description: 'Scheme code accepted by the API.' },
+  '9925': { name: 'Belgian VAT number', description: 'Value added tax identification number, Belgium.' },
+});

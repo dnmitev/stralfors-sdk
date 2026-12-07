@@ -34,6 +34,7 @@ const PAIRS: [string, string, string, string, string[]][] = [
   ['lookup.readExtended', 'channellookup__production_', 'PollExtendedLookupResponse', "Extract<ExtendedLookupRead, { state: 'done' }>", ['state']],
   ['tracking.search', 'track_and_trace__production_', 'DocumentsResponse', 'TrackPage', []],
   ['tracking.history', 'track_and_trace__production_', 'DocumentInfoWithHistoryResponse', 'DocumentHistory', []],
+  ['catalog.route', 'edi_catalog_search', 'SelectedRoute', 'RouteSelection', []],
 ];
 
 type Kind = 'string' | 'number' | 'boolean' | 'object' | 'array' | 'unknown';
@@ -85,7 +86,7 @@ const parent = (p: string): string => (p.endsWith('[]') ? p.slice(0, -2) : p.sli
 function sdkPaths(): Map<string, { paths: Paths; open: Set<string> }> {
   const file = resolve('src/__contract_drift__.ts');
   const text = [
-    "import type { ApiInfo, DocumentHistory, ExtendedLookupRead, ExtendedLookupRequest, InvoiceDocument, InvoiceTemplate, LetterDocument, LookupRead, LookupRequest, LookupStarted, RulesResponse, SendRequest, TrackPage } from './index.js';",
+    "import type { ApiInfo, DocumentHistory, ExtendedLookupRead, ExtendedLookupRequest, InvoiceDocument, InvoiceTemplate, LetterDocument, LookupRead, LookupRequest, LookupStarted, RouteSelection, RulesResponse, SendRequest, TrackPage } from './index.js';",
     ...PAIRS.map(([, , , expr], i) => `export type T${i} = ${expr};`),
   ].join('\n');
   const options: ts.CompilerOptions = { strict: true, noEmit: true, skipLibCheck: true, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2023, types: [] };

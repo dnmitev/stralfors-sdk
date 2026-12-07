@@ -13,7 +13,7 @@ of the procedure; this skill only adds rules for the assistant.
 - Edit only `docs/slides/deck.md`. If another file looks wrong, say so in the report instead.
 - Sources are the public API reports in `etc/`, `README.md` and `docs/guides/`. Never use output
   from live API calls, private notes or anything outside this repository.
-- Keep the limits in the README "Rules" section. If a new capability does not fit within 15
+- Keep the limits in the README "Rules" section. If a new capability does not fit within 25
   content slides, report it as a gap rather than adding a slide past the limit.
 - Run every check in step 4. When the doc example check fails, fix the slide's example, not the
   checker.

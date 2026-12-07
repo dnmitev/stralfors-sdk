@@ -102,6 +102,16 @@ export const formatTimestamp: (d: Date) => string;
 export const hintsFor: (rule: Rule) => string[];
 
 // @public
+export interface InfolinkRoute {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    address?: string;
+    // (undocumented)
+    messageType?: string;
+}
+
+// @public
 export function latestDocument(documents: readonly TrackedDocumentRaw[]): TrackedDocumentRaw | undefined;
 
 // @public
@@ -159,6 +169,34 @@ export function pdfAttachment(bytes: Uint8Array, filename: string): {
     sha256: string;
     size: number;
 };
+
+// @public
+export type Reachability = {
+    reachable: false;
+} | {
+    reachable: true;
+    directory?: string;
+    format?: string;
+    address?: string;
+    infolink?: InfolinkRoute;
+    source: 'preferred' | 'first-route';
+};
+
+// @public
+export function routeReachability(selection: RouteSelection): Reachability;
+
+// @public
+export interface RouteSelection {
+    // (undocumented)
+    [key: string]: unknown;
+    error?: unknown;
+    // Warning: (ae-forgotten-export) The symbol "CatalogRoute" needs to be exported by the entry point helpers.d.mts
+    //
+    // (undocumented)
+    preferredRoute?: CatalogRoute;
+    // (undocumented)
+    routes: CatalogRoute[];
+}
 
 // @public
 export interface Rule {

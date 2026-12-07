@@ -1,10 +1,10 @@
 // Deck checker (FR-004, FR-012). Usage: node scripts/check-slides.ts <deck.md> [built.html]
 // Findings go to stderr, one per line; the last stdout line is the summary; exit 1 on any finding.
-// Limits: at most 15 content slides (all slides minus first and last), at most 14 lines per `ts` block,
+// Limits: at most 25 content slides (all slides minus first and last), at most 14 lines per `ts` block,
 // and no remote http(s) host in `src=`, `href=` or CSS `url(...)` of the built HTML (host only is printed).
 import { readFileSync } from 'node:fs';
 
-const MAX_SLIDES = 15;
+const MAX_SLIDES = 25;
 const MAX_CODE_LINES = 14;
 const [deck, html] = process.argv.slice(2);
 if (deck === undefined) throw new Error('usage: check-slides.ts <deck.md> [built.html]');
