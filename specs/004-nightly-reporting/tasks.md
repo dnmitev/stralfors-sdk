@@ -19,11 +19,11 @@ description: "Task list for nightly run reporting"
 
 ## Phase 1: Setup
 
-- [ ] T001 (test-writer) Create synthetic fixture `test/fixtures/mutation-report.json` in the Stryker JSON shape from [data-model.md](data-model.md) (`MutationReport`, `Mutant`): 3 files, every `Mutant.status` value, one file with more than 10 non-killed mutants, one fully killed. Synthetic names only (constitution I).
+- [X] T001 (test-writer) Create synthetic fixture `test/fixtures/mutation-report.json` in the Stryker JSON shape from [data-model.md](data-model.md) (`MutationReport`, `Mutant`): 3 files, every `Mutant.status` value, one file with more than 10 non-killed mutants, one fully killed. Synthetic names only (constitution I).
 
 ## Phase 2: Foundational
 
-- [ ] T002 (implementer) Add the `json` reporter and `clearTextReporter: { reportTests: false, logTests: false, allowColor: false }` to `stryker.config.json`; leave `thresholds` untouched (constitution V; research R2, R5).
+- [X] T002 (implementer) Add the `json` reporter and `clearTextReporter: { reportTests: false, logTests: false, allowColor: false }` to `stryker.config.json`; leave `thresholds` untouched (constitution V; research R2, R5).
 
 **Checkpoint**: `npx stryker run --mutate src/errors/map.ts` writes `reports/mutation/mutation.json`.
 
@@ -34,8 +34,8 @@ description: "Task list for nightly run reporting"
 **Goal**: verdict, score vs threshold and per-file table.
 **Independent Test**: unit test renders the fixture and asserts header, counts and table order.
 
-- [ ] T003 [US1] (test-writer) Write failing `test/unit/mutation-summary.test.ts` for `render()` in [contracts/mutation-summary-cli.md](contracts/mutation-summary-cli.md): `PASS`/`FAIL` against `breakAt`; score per [data-model.md](data-model.md) `FileScore.score` and total (Killed+Timeout count as killed; CompileError, RuntimeError, Ignored excluded); file table sorted by score ascending. Also test `renderFile(path)` for a missing file and an unparseable file: both yield the "no report produced" text. Commit red.
-- [ ] T004 [US1] (implementer) Create `scripts/mutation-summary.ts`: pure exported `render(report, { breakAt, top })`, `renderFile(path, opts)` with the fallback, plus CLI (`--report`, `--break` override, `--top`; break defaults to `thresholds.break` in `stryker.config.json`) printing Markdown to stdout, exit 0. Make T003 pass without editing tests.
+- [X] T003 [US1] (test-writer) Write failing `test/unit/mutation-summary.test.ts` for `render()` in [contracts/mutation-summary-cli.md](contracts/mutation-summary-cli.md): `PASS`/`FAIL` against `breakAt`; score per [data-model.md](data-model.md) `FileScore.score` and total (Killed+Timeout count as killed; CompileError, RuntimeError, Ignored excluded); file table sorted by score ascending. Also test `renderFile(path)` for a missing file and an unparseable file: both yield the "no report produced" text. Commit red.
+- [X] T004 [US1] (implementer) Create `scripts/mutation-summary.ts`: pure exported `render(report, { breakAt, top })`, `renderFile(path, opts)` with the fallback, plus CLI (`--report`, `--break` override, `--top`; break defaults to `thresholds.break` in `stryker.config.json`) printing Markdown to stdout, exit 0. Make T003 pass without editing tests.
 - [ ] T005 [US1] Add `npm run mutation:summary` to `package.json` and wire the always-run summary step in `.github/workflows/nightly.yml` (`if: always()`): write the output to `$RUNNER_TEMP/summary.md`, then append that file to `$GITHUB_STEP_SUMMARY`, per the workflow table in [contracts/mutation-summary-cli.md](contracts/mutation-summary-cli.md).
 
 **Checkpoint**: US1 deliverable alone gives the run page a verdict and table.
@@ -47,8 +47,8 @@ description: "Task list for nightly run reporting"
 **Goal**: capped, readable survivor and uncovered lists.
 **Independent Test**: fixture file with more than 10 non-killed mutants shows 10 plus "+N more".
 
-- [ ] T006 [US2] (test-writer) Extend `test/unit/mutation-summary.test.ts`: per-file `<details>` lists `line · mutator · replacement` for `Survived` and `NoCoverage` (separate heading), line ascending, capped at `top` with `+N more`, total output under 900 KiB for a 5,000-mutant generated report. Commit red.
-- [ ] T007 [US2] (implementer) Implement the survivor/uncovered sections in `scripts/mutation-summary.ts`, including output truncation per [data-model.md](data-model.md) "Rendered summary". Make T006 pass.
+- [X] T006 [US2] (test-writer) Extend `test/unit/mutation-summary.test.ts`: per-file `<details>` lists `line · mutator · replacement` for `Survived` and `NoCoverage` (separate heading), line ascending, capped at `top` with `+N more`, total output under 900 KiB for a 5,000-mutant generated report. Commit red.
+- [X] T007 [US2] (implementer) Implement the survivor/uncovered sections in `scripts/mutation-summary.ts`, including output truncation per [data-model.md](data-model.md) "Rendered summary". Make T006 pass.
 - [ ] T008 [P] [US2] Add the artifact upload step (`mutation-report`, `reports/mutation/mutation.html` and `mutation.json`, `if: always()`, `retention-days: 14`) in `.github/workflows/nightly.yml`.
 
 ---
