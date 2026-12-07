@@ -15,7 +15,11 @@
     "src/tracking/api.ts",
     "src/lookup/api.ts",
     "src/omni/attachments.ts",
-    "src/transport/request.ts"
+    "src/transport/request.ts",
+    "src/catalog/checks.ts",
+    "src/catalog/api.ts",
+    "src/helpers/catalog-map.ts",
+    "src/schemas/catalog.ts"
   ],
   "reporters": ["clear-text", "progress", "html"],
   "thresholds": { "high": 90, "low": 80, "break": 80 }
