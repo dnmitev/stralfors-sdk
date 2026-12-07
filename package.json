@@ -59,6 +59,7 @@
     "safety": "node scripts/safety.ts",
     "commit-roles": "node scripts/check-commit-roles.ts",
     "mutation": "stryker run",
+    "mutation:summary": "node scripts/mutation-summary.ts",
     "docs:check": "npm run build && node scripts/check-doc-examples.ts && typedoc --emit none",
     "contract-drift": "node scripts/contract-drift.ts",
     "live:check": "npm run build && node scripts/live-check.ts",
