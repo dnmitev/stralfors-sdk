@@ -152,6 +152,7 @@ export interface CatalogAddressQuery extends CatalogQueryBase {
 
 // @public
 export interface CatalogApi {
+    routeForAddress(query: CatalogAddressQuery, opts?: CallOptions): Promise<RouteSelection>;
     routeForOrganization(query: CatalogOrganizationQuery, opts?: CallOptions): Promise<RouteSelection>;
 }
 

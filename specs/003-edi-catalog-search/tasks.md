@@ -116,8 +116,8 @@ still missing.
 
 ### Implementation for User Story 2 (implementer, makes T028 to T030 pass)
 
-- [ ] T031 [US2] Add `checkAddressQuery` to src/catalog/checks.ts sharing the common rules of T024 (data-model.md CatalogAddressQuery.address)
-- [ ] T032 [US2] Add `routeForAddress` to src/catalog/api.ts using `ENDPOINTS.catalog.address` and operation name `catalog.routeForAddress` (FR-044)
+- [X] T031 [US2] Add `checkAddressQuery` to src/catalog/checks.ts sharing the common rules of T024 (data-model.md CatalogAddressQuery.address)
+- [X] T032 [US2] Add `routeForAddress` to src/catalog/api.ts using `ENDPOINTS.catalog.address` and operation name `catalog.routeForAddress` (FR-044)
 
 **Checkpoint**: both operations work independently and together.
 
