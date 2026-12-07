@@ -12,7 +12,7 @@ description: What the unofficial TypeScript SDK for the PostNord Strålfors APIs
 Unofficial TypeScript SDK for the PostNord Strålfors APIs:
 API Omni (invoices and letters), Channel Lookup, Track & Trace
 
-`@dnmitev/stralfors-sdk` · Updated 2026-12-03
+`@dnmitev/stralfors-sdk` · Updated 2026-12-07
 
 <!-- Not affiliated with or endorsed by PostNord Strålfors. All values on these slides are synthetic. -->
 
@@ -193,16 +193,17 @@ if (read.state === 'done') {
 
 ```ts
 import type { StralforsClient } from '@dnmitev/stralfors-sdk';
-import { trackedDocument } from '@dnmitev/stralfors-sdk/helpers';
+import { latestDocument, trackedDocument } from '@dnmitev/stralfors-sdk/helpers';
 
 declare const client: StralforsClient;
 
 const page = await client.tracking.search({ invoiceNumber: '900001' });
-const first = page.documents[0];
-console.log(first === undefined ? 'not found' : trackedDocument(first).outcome);
+const latest = latestDocument(page.documents); // a resend adds a document; pick the newest
+console.log(latest === undefined ? 'not found' : trackedDocument(latest).outcome);
 ```
 
 - Search by exactly one key (invoice number, external document id, ...); page with `lastDocumentId`
+- A resend creates a new document, so one invoice number can match several: `latestDocument` picks the current one, `documents[0]` may be the old rejected attempt
 - `trackedDocument` maps raw statuses to a small outcome model
 
 ---
