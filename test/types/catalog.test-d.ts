@@ -17,42 +17,43 @@ describe('catalog client types', () => {
   });
 
   it('FR-047: a complete query with lists type-checks', () => {
-    void client.catalog.routeForOrganization({ code, organizationNumber, documentTypes: ['INVOICE'], directories: ['PEPPOL', 'KIVRA'], directoryOrder: ['PEPPOL', 'INFOLINK'], sender: 'example', tenantId: 'tenant-0001' });
+    expectTypeOf(client.catalog.routeForOrganization({ code, organizationNumber, documentTypes: ['INVOICE'], directories: ['PEPPOL', 'KIVRA'], directoryOrder: ['PEPPOL', 'INFOLINK'], sender: 'example', tenantId: 'tenant-0001' })).toEqualTypeOf<Promise<RouteSelection>>();
   });
 
   it('FR-047: both identifiers do not type-check', () => {
     // @ts-expect-error organisation number and address are exclusive
-    void client.catalog.routeForOrganization({ code, organizationNumber, address: 'example.com:0000' });
+    expectTypeOf(client.catalog.routeForOrganization({ code, organizationNumber, address: 'example.com:0000' })).toEqualTypeOf<Promise<RouteSelection>>();
   });
 
   it('FR-047: neither identifier does not type-check', () => {
     // @ts-expect-error one identifier is required
-    void client.catalog.routeForOrganization({ code });
+    expectTypeOf(client.catalog.routeForOrganization({ code })).toEqualTypeOf<Promise<RouteSelection>>();
   });
 
   it('FR-047: an unknown document type does not type-check', () => {
     // @ts-expect-error PAYSLIP is not a catalog document type
-    void client.catalog.routeForOrganization({ code, organizationNumber, documentTypes: ['PAYSLIP'] });
+    expectTypeOf(client.catalog.routeForOrganization({ code, organizationNumber, documentTypes: ['PAYSLIP'] })).toEqualTypeOf<Promise<RouteSelection>>();
   });
 
   it('FR-047: an unknown directory does not type-check', () => {
     // @ts-expect-error NOPE is not a directory
-    void client.catalog.routeForOrganization({ code, organizationNumber, directories: ['NOPE'] });
+    expectTypeOf(client.catalog.routeForOrganization({ code, organizationNumber, directories: ['NOPE'] })).toEqualTypeOf<Promise<RouteSelection>>();
   });
 
   it('FR-047: an unknown directory in directoryOrder does not type-check', () => {
     // @ts-expect-error NOPE is not a directory
-    void client.catalog.routeForOrganization({ code, organizationNumber, directoryOrder: ['NOPE'] });
+    expectTypeOf(client.catalog.routeForOrganization({ code, organizationNumber, directoryOrder: ['NOPE'] })).toEqualTypeOf<Promise<RouteSelection>>();
   });
 
   it('FR-046: a four-digit string outside CatalogSchemeCode still type-checks', () => {
     const other: string = '1234';
     expectTypeOf<'1234'>().not.toExtend<CatalogSchemeCode>();
-    void client.catalog.routeForOrganization({ code: other, organizationNumber });
+    expectTypeOf(client.catalog.routeForOrganization({ code: other, organizationNumber })).toEqualTypeOf<Promise<RouteSelection>>();
   });
 
   it('FR-049: a caught catalog error narrows by kind', () => {
     if (!isStralforsError(caught)) return;
+    expectTypeOf(caught.kind).toBeString();
     if (caught.kind === 'bad_request') expectTypeOf(caught.fields).toExtend<readonly string[]>();
     if (caught.kind === 'request_invalid') expectTypeOf(caught.fields).toExtend<readonly string[]>();
     if (caught.kind === 'forbidden') expectTypeOf(caught.status).toEqualTypeOf<number | undefined>();

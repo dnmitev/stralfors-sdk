@@ -56,10 +56,7 @@ describe('checkOrganizationQuery properties', () => {
       } catch (e) {
         caught = e;
       }
-      if (caught !== undefined) {
-        expect(isStralforsError(caught)).toBe(true);
-        expect((caught as { kind: string }).kind).toBe('request_invalid');
-      }
+      expect(caught === undefined || (isStralforsError(caught) && caught.kind === 'request_invalid')).toBe(true);
     });
   });
 
@@ -121,8 +118,7 @@ describe('routeSelectionSchema properties', () => {
       const v = r() < 0.5 ? anyValue(r) : { preferredRoute: anyValue(r), routes: anyValue(r), error: anyValue(r) };
       let result: ReturnType<typeof routeSelectionSchema.safeParse> | undefined;
       expect(() => (result = routeSelectionSchema.safeParse(v))).not.toThrow();
-      if (result!.success) expect(Array.isArray(result!.data.routes)).toBe(true);
-      else expect(result!.error.issues.length).toBeGreaterThan(0);
+      expect(result!.success ? Array.isArray(result!.data.routes) : result!.error.issues.length > 0).toBe(true);
     });
   });
 });
