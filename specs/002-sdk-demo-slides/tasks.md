@@ -103,7 +103,7 @@ touching `test/**`).
 - [X] T016 [P] Add a "Demo slides" link to the README.md Documentation list pointing at docs/slides/README.md (and at the Pages address once T015 is done)
 - [X] T017 Run the full gate set locally: `npm run lint`, `npm run typecheck`, `npm test`, `npm run docs:check`, `npm run safety`, `npm run pack:check` (FR-006, FR-013); confirm the packed package has no docs/slides files
 - [X] T018 Run quickstart.md steps 1–6 and record results
-- [ ] T019 Phase audit by the phase-auditor agent: traceability of FR-001..FR-015 and SC-001..SC-007 to tasks, TDD evidence for T003, T004 and T005, role separation, gates, constitution; record the verdict in specs/002-sdk-demo-slides/
+- [X] T019 Phase audit by the phase-auditor agent: traceability of FR-001..FR-015 and SC-001..SC-007 to tasks, TDD evidence for T003, T004 and T005, role separation, gates, constitution; record the verdict in specs/002-sdk-demo-slides/ — verdict ATTENTION (82), findings fixed, see audit.md
 
 ---
 
