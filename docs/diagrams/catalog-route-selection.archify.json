@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Catalog: route selection or typed error",
+    "output": "docs/diagrams/catalog-route-selection.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/dnmitev/stralfors-sdk.git",
+      "provider": "github",
+      "revision": "fe734e7359b9e9df596130a2ddb79b9bf1fed41f"
+    }
+  },
+  "lanes": [
+    { "id": "caller", "label": "Caller" },
+    { "id": "sdk", "label": "SDK" },
+    { "id": "errors", "label": "Typed errors", "variant": "exception" }
+  ],
+  "mainPath": ["query", "check", "request", "answer", "selection"],
+  "nodes": [
+    { "id": "query", "lane": "caller", "col": 0, "type": "external", "label": "Caller", "sublabel": "organisation or address query" },
+    { "id": "check", "lane": "sdk", "col": 1, "type": "security", "label": "Local checks", "sublabel": "closed lists, code is four digits", "sources": [ { "path": "src/catalog/checks.ts", "line": 9, "end_line": 12 } ] },
+    { "id": "request", "lane": "sdk", "col": 2, "type": "backend", "label": "GET", "sublabel": "identifiers in the query string", "sources": [ { "path": "src/catalog/api.ts", "line": 18 } ] },
+    { "id": "answer", "lane": "sdk", "col": 3, "type": "backend", "label": "Answer", "sublabel": "200, 400, 403, other" },
+    { "id": "selection", "lane": "caller", "col": 4, "type": "frontend", "label": "RouteSelection", "sublabel": "empty routes = no match, error as received" },
+    { "id": "invalid", "lane": "errors", "col": 1, "type": "security", "label": "request_invalid", "sublabel": "field names, never values" },
+    { "id": "badreq", "lane": "errors", "col": 3, "type": "security", "label": "bad_request", "sublabel": "fields: code or empty", "sources": [ { "path": "src/errors/map.ts", "line": 54, "end_line": 54 } ] },
+    { "id": "forbidden", "lane": "errors", "col": 4, "type": "security", "label": "forbidden / other kinds", "sublabel": "existing mapping" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "query", "to": "check", "variant": "emphasis" },
+    { "id": "e2", "from": "check", "to": "request", "label": "passes", "variant": "emphasis" },
+    { "id": "e3", "from": "check", "to": "invalid", "label": "fails, no request", "variant": "security", "role": "error" },
+    { "id": "e4", "from": "request", "to": "answer", "variant": "emphasis" },
+    { "id": "e5", "from": "answer", "to": "selection", "label": "200", "variant": "emphasis" },
+    { "id": "e6", "from": "answer", "to": "badreq", "label": "400", "variant": "security", "role": "error" },
+    { "id": "e7", "from": "answer", "to": "forbidden", "label": "403, other", "variant": "security", "role": "error" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "No match", "items": ["HTTP 200 with empty routes is a result, not an error", "The error field is kept as received"] },
+    { "dot": "rose", "title": "Redaction", "items": ["Identifiers never reach errors, events or inspect", "Catalog 400 never exposes vendor keys or text (ADR 0046)"] }
+  ]
+}

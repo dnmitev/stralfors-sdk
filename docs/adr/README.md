@@ -50,3 +50,4 @@ points to its successor. Template and rules: `.claude/agents/adr-writer.md`.
 | [0043](0043-typedoc-property-kind-excluded.md) | API reference: every export documented, vendor document fields exempt | Accepted | 2026-12-03 |
 | [0044](0044-version-injected-at-build.md) | VERSION injected from package.json at build time | Accepted | 2026-12-03 |
 | [0045](0045-live-check-opt-in.md) | Live check is opt-in, TEST only, and never sends | Accepted | 2026-12-03 |
+| [0046](0046-catalog-no-match-and-query-identifiers.md) | Catalog: no-match is a result, 400 is bad_request, identifiers travel in the query | Accepted | 2026-12-07 |
