@@ -18,6 +18,6 @@
     "src/transport/request.ts"
   ],
   "reporters": ["clear-text", "progress", "html", "json"],
-  "clearTextReporter": { "reportTests": false, "logTests": false, "allowColor": false },
+  "clearTextReporter": { "reportTests": false, "reportMutants": false, "logTests": false, "allowColor": false },
   "thresholds": { "high": 90, "low": 80, "break": 80 }
 }
