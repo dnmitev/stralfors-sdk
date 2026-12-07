@@ -2,7 +2,7 @@
 
 **Feature Branch**: `004-nightly-reporting`
 **Created**: 2026-12-07
-**Status**: Draft
+**Status**: Implemented (SC-002 pending a full-size run)
 **Input**: "On the nightly runs in GitHub it seems I have some failing tests ... but those are all Vitest Test Report. The reporting should be improved so I know at a glance what went wrong."
 
 ## Observed problem (run 47642828795)

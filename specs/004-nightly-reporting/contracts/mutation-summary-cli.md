@@ -15,7 +15,7 @@ node scripts/mutation-summary.ts [--report reports/mutation/mutation.json] [--br
 
 | Step | Condition | Effect |
 |---|---|---|
-| `npm run mutation` (id `mutation`) | — | produces `reports/mutation/{mutation.json,mutation.html}` |
-| Summary | `always()` | `node scripts/mutation-summary.ts >> "$GITHUB_STEP_SUMMARY"` |
+| `npm run mutation` | — | produces `reports/mutation/{mutation.json,mutation.html}` |
+| Summary | `always()` | `npm run --silent mutation:summary > "$RUNNER_TEMP/summary.md"`, then appended to `$GITHUB_STEP_SUMMARY` |
 | Upload artifact `mutation-report` | `always()` | html+json, retention 14 days |
-| Issue | `failure()` | open issue label `nightly`, or comment on the open one; body = summary + run URL |
+| Issue | `failure()` | open issue label `nightly`, or comment on the open one; body = summary regenerated with `--top 5`, capped at 60,000 bytes (GitHub's issue limit is 65,536 characters), plus the run URL |

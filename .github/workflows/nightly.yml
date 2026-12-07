@@ -46,7 +46,8 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh label create nightly --description "Nightly run failed" --color B60205 2>/dev/null || true
-          { cat "$RUNNER_TEMP/summary.md" 2>/dev/null || echo "No summary was produced."; printf '\n[Run %s](%s)\n' "$GITHUB_RUN_ID" "$RUN_URL"; } > "$RUNNER_TEMP/issue.md"
+          # GitHub rejects issue bodies over 65,536 characters: use a short list (--top 5) and cap the bytes.
+          { npm run --silent mutation:summary -- --top 5 | head -c 60000; printf '\n\n[Full run and report](%s)\n' "$RUN_URL"; } > "$RUNNER_TEMP/issue.md"
           existing=$(gh issue list --label nightly --state open --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body-file "$RUNNER_TEMP/issue.md"

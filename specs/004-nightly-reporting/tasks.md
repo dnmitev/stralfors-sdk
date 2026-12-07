@@ -23,7 +23,7 @@ description: "Task list for nightly run reporting"
 
 ## Phase 2: Foundational
 
-- [X] T002 (implementer) Add the `json` reporter and `clearTextReporter: { reportTests: false, logTests: false, allowColor: false }` to `stryker.config.json`; leave `thresholds` untouched (constitution V; research R2, R5).
+- [X] T002 (implementer) Add the `json` reporter and `clearTextReporter: { reportTests: false, reportMutants: false, logTests: false, allowColor: false }` to `stryker.config.json` (survivors live in the summary and HTML report, not the log); leave `thresholds` untouched (constitution V; research R2, R5).
 
 **Checkpoint**: `npx stryker run --mutate src/errors/map.ts` writes `reports/mutation/mutation.json`.
 
