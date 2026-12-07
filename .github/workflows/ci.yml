@@ -45,7 +45,14 @@ jobs:
       - name: Changesets status
         # A release PR (branch release-*) consumes the changesets, so it has none to report.
         if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release-')
-        run: npx changeset status --since="origin/${{ github.base_ref }}"
+        # Only changes that reach the published package need a changeset: src/, package.json, README.md.
+        # Docs, specs, tests and CI-only PRs are exempt.
+        run: |
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src/|package\.json$|README\.md$)'; then
+            npx changeset status --since="origin/${{ github.base_ref }}"
+          else
+            echo "No published-package files changed; changeset not required."
+          fi
 
   consumers:
     name: consumers (node ${{ matrix.node }}, ts ${{ matrix.typescript }})
