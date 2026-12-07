@@ -50,7 +50,9 @@ function retryAfterMs(value: string): number | undefined {
 
 function badRequest(base: ConstructorParameters<typeof StralforsError>[1], j: Rec | undefined): StralforsError {
   const errors = rec(j?.['errors']);
-  return new StralforsError('bad_request', { ...base, fields: fieldNames(errors), ...(errors ? { errors } : {}) });
+  // Catalog keys can echo request values (organisation number, address), so `fields` stays empty there.
+  const fields = base.operation.startsWith('catalog.') ? [] : fieldNames(errors);
+  return new StralforsError('bad_request', { ...base, fields, ...(errors ? { errors } : {}) });
 }
 
 /** Maps a non-2xx response; vendor text is kept only in non-enumerable fields. */
@@ -66,7 +68,7 @@ export function mapHttpError(res: RawResponse, ctx: { operation: string; actionI
   switch (res.status) {
     case 400: {
       const faults = rec(j?.['compositeFault'])?.['faults'];
-      // ponytail: scoped by operation prefix; the audit may generalise this to "faults without paramValues" for every operation (research R4b)
+      // ponytail: scoped by operation prefix (here and in `badRequest`, which also blanks `fields` for catalog); the audit may generalise this to "faults without paramValues" for every operation (research R4b)
       if (isList(faults) && ctx.operation.startsWith('catalog.')) {
         const icd = faults.some((f) => /ICD code not valid/i.test(str(rec(f)?.['faultMessage']) ?? '')) || /ICD code not valid/i.test(str(j?.['message']) ?? '');
         return new StralforsError('bad_request', { ...base, fields: icd ? ['code'] : [] });

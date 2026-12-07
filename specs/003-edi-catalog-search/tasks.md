@@ -137,8 +137,8 @@ still missing.
 
 ### Implementation for User Story 3 (implementer)
 
-- [ ] T036 [US3] Make T033 to T035 pass; change src only where a test fails (expected: `src/catalog/api.ts`, `src/errors/map.ts`, `src/transport/request.ts` untouched unless a canary shows a leak); record any change and its reason in the commit message
-- [ ] T037 [US3] Run `npx stryker run` for the three catalog modules and the changed error mapper writing the report to `reports/mutation/` (git-ignored, as the existing mutation run) and quoting the score in the commit message for the auditor to read; the audit file stays auditor-owned (ADR 0023); surviving mutants in `src/catalog/checks.ts` are reported to the test-writer for new tests, never fixed in src (constitution V, threshold 80%)
+- [X] T036 [US3] Make T033 to T035 pass; change src only where a test fails (expected: `src/catalog/api.ts`, `src/errors/map.ts`, `src/transport/request.ts` untouched unless a canary shows a leak); record any change and its reason in the commit message
+- [X] T037 [US3] Run `npx stryker run` for the three catalog modules and the changed error mapper writing the report to `reports/mutation/` (git-ignored, as the existing mutation run) and quoting the score in the commit message for the auditor to read; the audit file stays auditor-owned (ADR 0023); surviving mutants in `src/catalog/checks.ts` are reported to the test-writer for new tests, never fixed in src (constitution V, threshold 80%)
 - [ ] T038 Phase audit: the phase-auditor writes specs/003-edi-catalog-search/audits/phase-05.md covering phases 3 to 5 (traceability, TDD evidence, role separation, canaries, mutation score, gates, constitution III and IV, the Security and data handling deviation)
 
 **Checkpoint**: Stories 1 to 3 pass; audit GO or accepted ATTENTION.
