@@ -50,6 +50,11 @@ The commit-msg hook and CI reject a `feat(phase-…)` commit that touches `test/
 3. `.github/workflows/release.yml` checks that the tag matches `package.json`, runs the tests,
    build and pack check, and publishes with npm trusted publishing. No npm token is stored.
 
+4. Optional, after a release: refresh the demo deck locally. A person or an agent runs the
+   `update-demo-slides` skill (or the procedure in `docs/slides/README.md`) on a branch from `main`,
+   checks the result and opens a pull request that changes only `docs/slides/deck.md`, with an empty
+   changeset. Merging it redeploys the deck. Nothing runs this in CI.
+
 One-time setup: the first version is published by hand (`npm login`, then `npm publish --access
 public`), because npm configures a trusted publisher per existing package. Then, on npmjs.com,
 add a trusted publisher for this repository, workflow `release.yml` and environment `npm`.
