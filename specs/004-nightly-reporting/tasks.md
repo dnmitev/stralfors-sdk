@@ -70,9 +70,9 @@ description: "Task list for nightly run reporting"
 
 ## Phase 7: Polish
 
-- [ ] T011 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run safety`, `npm run docs:check`; fix findings in the new script only.
-- [ ] T012 Execute [quickstart.md](quickstart.md) on GitHub: `workflow_dispatch` on the branch, confirm summary, artifact and the failure path (temporary `thresholds.break` raised, then reverted).
-- [ ] T013 Phase audit by the phase-auditor, then PR. No changeset needed (no `src/` or published-file change).
+- [X] T011 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run safety`, `npm run docs:check`; fix findings in the new script only.
+- [X] T012 Execute [quickstart.md](quickstart.md) on GitHub: `workflow_dispatch` on the branch, confirm summary, artifact and the failure path (temporary `thresholds.break` raised, then reverted).
+- [X] T013 Phase audit by the phase-auditor, then PR. No changeset needed (no `src/` or published-file change).
 
 ---
 
