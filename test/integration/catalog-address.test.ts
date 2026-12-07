@@ -53,7 +53,7 @@ describe('request shape (Story 2 #1-#2)', () => {
     expect([...params().keys()].toSorted()).toEqual(['address', 'code', 'documentTypes']);
   });
 
-  it('Story 2 #1, FR-044: directories repeat, directoryOrder is comma-joined, sender and tenantId pass through', async () => {
+  it('Story 2 #1, FR-044, FR-045: directories repeat, directoryOrder is comma-joined, sender and tenantId pass through', async () => {
     server = await startServer(pki);
     server.route(`GET ${PATH}`, (_q, res) => json(res, 200, NO_MATCH));
     const tenantId = randomUUID();

@@ -69,7 +69,7 @@ describe('request shape (Story 1 #1-#3)', () => {
     expect(sent().url).toContain('directories=PEPPOL&directories=NEMHANDEL');
   });
 
-  it('Story 1 #3, FR-044: directoryOrder arrives comma-joined as one parameter while directories repeat', async () => {
+  it('Story 1 #3, FR-044, FR-045: directoryOrder arrives comma-joined as one parameter while directories repeat', async () => {
     server = await startServer(pki);
     server.route(`GET ${PATH}`, (_q, res) => json(res, 200, NO_MATCH));
     await client().catalog.routeForOrganization({ code: '0007', organizationNumber: ORG, directories: ['PEPPOL', 'INFOLINK'], directoryOrder: ['PEPPOL', 'INFOLINK'] });

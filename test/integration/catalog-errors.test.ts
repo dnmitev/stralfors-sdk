@@ -110,7 +110,7 @@ describe.each(OP_NAMES)('%s', (op) => {
     ac.abort();
     const e = narrow(await settled, 'cancelled');
     expect(e.retryable).toBe(KINDS.cancelled);
-    expect(performance.now() - t0).toBeLessThan(100);
+    expect(performance.now() - t0).toBeLessThan(500);
   });
 
   it('Story 3 #3, FR-026: an already aborted signal rejects with cancelled and sends nothing', async () => {

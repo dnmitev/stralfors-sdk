@@ -87,7 +87,7 @@ describe('checkOrganizationQuery properties', () => {
     });
   });
 
-  it('constitution V: planted identifiers never appear in a thrown error rendering', () => {
+  it('FR-047, SC-013: planted identifiers never appear in a thrown error rendering', () => {
     runs((r) => {
       const planted = [`org-${randomUUID()}`, `addr-${randomUUID()}`, `code-${randomUUID()}`, `sender-${randomUUID()}`];
       const q = {
