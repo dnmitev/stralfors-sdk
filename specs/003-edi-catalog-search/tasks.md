@@ -158,9 +158,9 @@ still missing.
 
 ### Implementation for User Story 4 (implementer, makes T039 and T040 pass)
 
-- [ ] T041 [US4] Create src/helpers/catalog-map.ts with `Reachability` and `routeReachability` (pure, no I/O, never throws) per research R8 and data-model.md Reachability.reachable, Reachability.source, Reachability.directory, Reachability.format, Reachability.address, Reachability.infolink, with doc comments
-- [ ] T042 [US4] Re-export `routeReachability` and `Reachability` from src/helpers.ts (FR-051)
-- [ ] T043 [US4] Run `npm run api:update` and review the diff of the API reports for additions only; commit the updated report files (constitution II; SC-015)
+- [X] T041 [US4] Create src/helpers/catalog-map.ts with `Reachability` and `routeReachability` (pure, no I/O, never throws) per research R8 and data-model.md Reachability.reachable, Reachability.source, Reachability.directory, Reachability.format, Reachability.address, Reachability.infolink, with doc comments
+- [X] T042 [US4] Re-export `routeReachability` and `Reachability` from src/helpers.ts (FR-051)
+- [X] T043 [US4] Run `npm run api:update` and review the diff of the API reports for additions only; commit the updated report files (constitution II; SC-015)
 
 **Checkpoint**: all four stories pass; API report shows additions only.
 
