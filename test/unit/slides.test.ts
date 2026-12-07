@@ -7,6 +7,7 @@ const CHECKER = 'scripts/check-slides.ts';
 const DIR = 'test/fixtures/slides';
 const OK = `${DIR}/ok.md`;
 const TOO_MANY = `${DIR}/too-many.md`;
+const AT_LIMIT = `${DIR}/at-limit.md`;
 const LONG_SNIPPET = `${DIR}/long-snippet.md`;
 const REMOTE = `${DIR}/remote.html`;
 
@@ -22,10 +23,16 @@ describe('slides checker', () => {
     expect(stdout).toContain('slides: 3 content slide(s), 0 finding(s)');
   });
 
-  it('FR-004: 16 content slides -> exit 1 naming 16 and the limit 15', () => {
+  it('FR-004: exactly 25 content slides -> exit 0', () => {
+    const { code, stdout } = check(AT_LIMIT);
+    expect(code).toBe(0);
+    expect(stdout).toContain('slides: 25 content slide(s), 0 finding(s)');
+  });
+
+  it('FR-004: 26 content slides -> exit 1 naming 26 and the limit 25', () => {
     const { code, output } = check(TOO_MANY);
     expect(code).toBe(1);
-    expect(output).toContain(`${TOO_MANY}: 16 content slides, limit 15`);
+    expect(output).toContain(`${TOO_MANY}: 26 content slides, limit 25`);
   });
 
   it('FR-004: a 15-line ts block -> exit 1 naming file:fence line and 15 lines', () => {
