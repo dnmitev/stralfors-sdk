@@ -45,6 +45,8 @@ export {
   type StralforsErrorKind,
   type Violation,
 } from './errors/error.js';
+/** EDI Catalog operations: `client.catalog`. */
+export type { CatalogApi } from './catalog/api.js';
 export type { LookupApi } from './lookup/api.js';
 export type {
   ExtendedLookupCandidate,

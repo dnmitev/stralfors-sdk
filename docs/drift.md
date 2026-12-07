@@ -542,8 +542,8 @@ Each entry has a `check:` field:
 - SDK handling: refuses a code that is not exactly four digits before sending; maps the API's
   refusal to `bad_request` with the field name `code`. Whether a four-digit code is known stays
   with the API.
-- tests: test/unit/errors.catalog.test.ts
-- check: mapping
+- tests: test/unit/catalog-checks.test.ts, test/unit/errors.catalog.test.ts
+- check: automatic
 
 ## D-CATALOG-ORDER-INVALID
 
@@ -552,8 +552,8 @@ Each entry has a `check:` field:
 - observed: a name outside the directory list is refused with 400 and a generic invalid-parameters
   message that names no field.
 - SDK handling: refuses entries outside the SDK's directory list before sending.
-- tests: none
-- check: none
+- tests: test/unit/catalog-checks.test.ts
+- check: automatic
 
 ## D-CATALOG-DIRECTORIES-INVALID
 
@@ -561,5 +561,5 @@ Each entry has a `check:` field:
 - observed: a name outside the directory list is refused with 400 and a generic invalid-parameters
   message that names no field.
 - SDK handling: refuses entries outside the SDK's directory list before sending.
-- tests: none
-- check: none
+- tests: test/unit/catalog-checks.test.ts
+- check: automatic

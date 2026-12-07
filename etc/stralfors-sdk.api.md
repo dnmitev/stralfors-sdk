@@ -151,6 +151,11 @@ export interface CatalogAddressQuery extends CatalogQueryBase {
 }
 
 // @public
+export interface CatalogApi {
+    routeForOrganization(query: CatalogOrganizationQuery, opts?: CallOptions): Promise<RouteSelection>;
+}
+
+// @public
 export type CatalogDirectory = (typeof CATALOG_DIRECTORIES)[number];
 
 // @public
@@ -1210,6 +1215,7 @@ export type StandardIdKey = 'templateStandardId' | 'layoutStandardId';
 
 // @public
 export interface StralforsClient {
+    catalog: CatalogApi;
     close(): Promise<void>;
     readonly environment: 'test' | 'prod';
     lookup: LookupApi;

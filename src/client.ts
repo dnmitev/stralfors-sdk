@@ -1,5 +1,6 @@
 // The client: credentials, connection pool and the operation groups (FR-001, FR-003, FR-004, FR-005).
 import { resolveOptions, type CallOptions, type ClientOptions } from './config.js';
+import { catalogApi, type CatalogApi } from './catalog/api.js';
 import { ENDPOINTS } from './constants.js';
 import type { Credentials } from './credentials.js';
 import { StralforsError } from './errors/error.js';
@@ -29,6 +30,8 @@ export interface StralforsClient {
     /** letter operations; `templates` reads layouts */
     letters: OmniDocumentApi<LetterDocument, LetterLayout, 'layoutStandardId'>;
   };
+  /** EDI Catalog: route selection by organisation number (FR-044) */
+  catalog: CatalogApi;
   /** Channel Lookup: start, then read until done (FR-017) */
   lookup: LookupApi;
   /** Track & Trace: search and history, returned as received (FR-021, FR-023) */
@@ -72,6 +75,7 @@ export function createClient(options: ClientOptions): StralforsClient {
       invoices: omniDocuments(request, 'invoices', resolved, { example: invoiceExampleSchema, templates: templatesSchema }),
       letters: omniDocuments(request, 'letters', resolved, { example: letterExampleSchema, templates: templatesSchema }),
     },
+    catalog: catalogApi(request),
     lookup: lookupApi(request),
     tracking: trackingApi(request),
   };
