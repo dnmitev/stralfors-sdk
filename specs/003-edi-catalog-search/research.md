@@ -91,6 +91,20 @@ an explanation text and a fault code, plus a top-level `message` string. No `err
 Also observed: with a valid `code` (`0007`) a placeholder organisation number is **not** rejected
 and answers a no-match (R4), so the API checks no organisation-number format for that scheme.
 
+**Addresses operation (maintainer probe, PROD, 2026-12-07, placeholder values; T004)**: the same
+shapes as companies, so FR-048, FR-049 and `RouteSelection` stand unchanged.
+
+| Probe (values synthetic) | Status | Reading |
+|---|---|---|
+| valid `code`, placeholder address | 200 | no-match: `preferredRoute` null, `routes` empty, `error` null (as companies, `D-CATALOG-NO-MATCH-200`) |
+| `code` of 8 digits | 400 | `compositeFault` shape; message `Invalid address format error: ICD code not valid` (contains the phrase, so the `/ICD code not valid/i` match holds; the prefix differs from companies) |
+| `directories=NOPE` | 400 | generic invalid-parameters message, same as companies |
+
+Also observed on TEST with an API user lacking the catalog scope: valid-parameter calls answer 403
+`Access Denied` (same `compositeFault` shape, maps to `forbidden`), while an unknown `directories`
+value answers 400 before the access check; an invalid `code` answers 403, so `code` is validated
+after authorisation.
+
 - **Decision (error mapping)**: today's mapper turns any 400 with `compositeFault.faults` into
   `validation_failed` (documents, with `paramValues` violations). These catalog faults carry no
   `paramValues` and there is no document, so that kind would mislead. Catalog operations map a 400
@@ -117,7 +131,7 @@ and answers a no-match (R4), so the API checks no organisation-number format for
 
 - `directoryOrder` valid values read `PEPPOL,NEMHANDEL,NEA,INFOLINK,KIVRA` on the companies
   operation (no `TIEKE`) and `...,INFOLINK,TIEKE,KIVRA` on the addresses operation, while the
-  `directories` enum lists all six for both. Candidate `D-CATALOG-ORDER-VALUES`: **live** check
+  `directories` enum lists all six for both. **Observed (maintainer probe, PROD, 2026-12-07, T005): `TIEKE` in `directoryOrder` on the companies operation is accepted (200, no match), so `D-CATALOG-ORDER-VALUES` is not needed.** Candidate `D-CATALOG-ORDER-VALUES` (dropped): **live** check
   whether `TIEKE` in the order is accepted on companies. Until observed the SDK accepts all six
   everywhere (no local rejection it is not certain of, Principle IV).
 - `directoryOrder` "will only search these directories", so it also filters. No local cross-check
