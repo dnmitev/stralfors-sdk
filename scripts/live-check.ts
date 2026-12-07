@@ -11,6 +11,7 @@
 // validate dry run.
 // Optional catalog probe (inputs from arguments or environment, never committed): `--catalog-code <4 digits>`
 // (STRALFORS_LIVE_CATALOG_CODE) with `--catalog-organization <id>` or `--catalog-address <address>`
+// (when both are passed, the organisation wins and the address is ignored)
 // (STRALFORS_LIVE_CATALOG_ORGANIZATION / _ADDRESS); `--catalog-probe-codes <a,b,...>`
 // (STRALFORS_LIVE_CATALOG_PROBE_CODES) tries each code with the identifier and reports accepted (200)
 // or refused (400). It prints status, route count, directory names and error kinds, never values.
@@ -165,7 +166,7 @@ try {
   // Catalog probe, opt-in: needs an identifier plus a code, or probe codes.
   const search = (code: string) =>
     catalogOrganization !== undefined ? client.catalog.routeForOrganization({ code, organizationNumber: catalogOrganization }) : client.catalog.routeForAddress({ code, address: catalogAddress ?? '' });
-  if (catalogOrganization === undefined && catalogAddress === undefined) console.log('skip  catalog: pass --catalog-organization or --catalog-address with --catalog-code');
+  if (catalogOrganization === undefined && catalogAddress === undefined) console.log('skip  catalog: pass --catalog-organization or --catalog-address (organisation wins if both) with --catalog-code');
   else {
     if (catalogCode === undefined) console.log('skip  catalog.route: pass --catalog-code');
     else

@@ -46,8 +46,8 @@ the `update-demo-slides` skill).
 
 ## Rules
 
-- At most 15 content slides (all slides except the title and the closing slide). The deck is at
-  the limit: a new capability needs a slide merged or dropped first. Decide that with the
+- At most 25 content slides (all slides except the title and the closing slide). When a new
+  capability does not fit, a slide must be merged or dropped first: decide that with the
   maintainer, and report the capability as a gap until then.
 - Code in plain ` ```ts ` blocks of at most 14 lines; they are compiled against the public types by
   `npm run docs:check`, so a stale example fails CI and names its line. Use `declare const` for

@@ -22,7 +22,7 @@ if (selection.preferredRoute === undefined) console.log('no route');
 else console.log(selection.preferredRoute.directory, selection.preferredRoute.address);
 ```
 
-`code` is the ICD scheme code of the identifier: exactly four digits, checked before sending.
+`code` is the scheme code of the identifier (an ISO 6523 ICD code or a Peppol 99xx scheme code): exactly four digits, checked before sending.
 `documentTypes` defaults to `['INVOICE']`.
 
 ## Route by address
