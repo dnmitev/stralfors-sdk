@@ -153,8 +153,8 @@ still missing.
 
 ### Tests for User Story 4 (test-writer, commit first, must fail)
 
-- [ ] T039 [P] [US4] Write test/unit/catalog-map.test.ts: a selection with `preferredRoute` is `{ reachable: true, source: 'preferred', directory, format, address }` plus `infolink` when present; routes without a preferred route use the first route with `source: 'first-route'`; an empty selection, an empty object and a selection whose only content is a non-null `error` are `{ reachable: false }`; garbage input (null, strings, arrays) never throws and is `{ reachable: false }` (Story 4 #1, #2, FR-051, research R8; data-model.md Helper result)
-- [ ] T040 [P] [US4] Write test/types/catalog-map.test-d.ts: `routeReachability` takes `RouteSelection` and returns the exact `Reachability` union, narrowable on `reachable`; it is exported from the helpers entry point only (data-model.md Helper result; constitution II)
+- [X] T039 [P] [US4] Write test/unit/catalog-map.test.ts: a selection with `preferredRoute` is `{ reachable: true, source: 'preferred', directory, format, address }` plus `infolink` when present; routes without a preferred route use the first route with `source: 'first-route'`; an empty selection, an empty object and a selection whose only content is a non-null `error` are `{ reachable: false }`; garbage input (null, strings, arrays) never throws and is `{ reachable: false }` (Story 4 #1, #2, FR-051, research R8; data-model.md Helper result)
+- [X] T040 [P] [US4] Write test/types/catalog-map.test-d.ts: `routeReachability` takes `RouteSelection` and returns the exact `Reachability` union, narrowable on `reachable`; it is exported from the helpers entry point only (data-model.md Helper result; constitution II)
 
 ### Implementation for User Story 4 (implementer, makes T039 and T040 pass)
 
