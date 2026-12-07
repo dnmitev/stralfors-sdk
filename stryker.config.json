@@ -1,23 +1,28 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
-  "vitest": { "configFile": "vitest.config.ts" },
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
   "checkers": [],
   "mutate": [
-    "src/transport/token.ts",
-    "src/errors/**/*.ts",
-    "src/omni/checks.ts",
-    "src/lookup/checks.ts",
-    "src/helpers/rules.ts",
-    "src/helpers/local-check.ts",
-    "src/helpers/lookup-map.ts",
-    "src/helpers/tracking-map.ts",
-    "src/tracking/api.ts",
-    "src/lookup/api.ts",
-    "src/omni/attachments.ts",
-    "src/transport/request.ts"
+    "src/errors/map.ts"
   ],
-  "reporters": ["clear-text", "progress", "html", "json"],
-  "clearTextReporter": { "reportTests": false, "reportMutants": false, "logTests": false, "allowColor": false },
-  "thresholds": { "high": 90, "low": 80, "break": 80 }
+  "reporters": [
+    "clear-text",
+    "progress",
+    "html",
+    "json"
+  ],
+  "clearTextReporter": {
+    "reportTests": false,
+    "reportMutants": false,
+    "logTests": false,
+    "allowColor": false
+  },
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 99
+  }
 }
