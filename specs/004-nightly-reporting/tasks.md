@@ -64,7 +64,7 @@ description: "Task list for nightly run reporting"
 
 ## Phase 6: User Story 4 - Quiet logs (P3)
 
-- [ ] T010 [US4] Verify the log shrink: run `npm run mutation` once locally or via `workflow_dispatch` and confirm no per-test lines remain, the score table is present and the log is under 800 lines (SC-002); record line counts before (about 3,000) and after in `specs/004-nightly-reporting/audit.md`. (Config change itself is T002.)
+- [X] T010 [US4] Verify the log shrink: run `npm run mutation` once locally or via `workflow_dispatch` and confirm no per-test lines remain, the score table is present and the log is under 800 lines (SC-002); record line counts before (about 3,000) and after in `specs/004-nightly-reporting/audit.md`. (Config change itself is T002.)
 
 ---
 
