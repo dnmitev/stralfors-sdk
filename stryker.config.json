@@ -1,8 +1,9 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
-  "vitest": { "configFile": "vitest.config.ts" },
+  "vitest": { "configFile": "vitest.stryker.config.ts" },
   "checkers": [],
+  "incremental": true,
   "mutate": [
     "src/transport/token.ts",
     "src/errors/**/*.ts",
