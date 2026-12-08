@@ -24,4 +24,17 @@ findings:
 - specs/004-nightly-reporting/spec.md:5: minor Status still "Draft"; tasks.md cites no FR/SC ids. fix: set delivered status; add ids to T003/T006 (FR-003, SC-001), T005 (FR-001), T008 (FR-002), T002/T010 (FR-004, SC-002), T009 (FR-005, SC-003). owner: implementer (docs).
 - T011, T012, T013: open by design; T011 gates and T012 quickstart are already evidenced above and by runs 47807755645, 47817697149, 47818802584, so both can be ticked. owner: implementer.
 
+follow-up 2026-12-08: finding 3 (SC-002) and T010 are closed, see the section at the end.
+
 deductions: -6 test gaps on escaping/truncation/empty report (script mutation 58.90%); -4 issue body can exceed GitHub's 65,536-char limit; -4 SC-002 unverified (T010 open); -3 red run failed on import, not on asserted behaviour; -2 docs drift (contract table, plan, Draft status, task ids).
+
+## Follow-up, 2026-12-08: T010 closed
+
+Finding 3 (SC-002 unverified) is resolved. Two full-size runs on `main` after the log trim (`reportTests`, `reportMutants` and `logTests` off) both passed with a mutation job log under the 800-line target:
+
+| Run | Commit | Log lines | Notes |
+|---|---|---|---|
+| 47831198553 (workflow_dispatch) | 87dafc8 | 489 | 228 are Stryker progress ticks |
+| 48012563966 (workflow_dispatch) | 6db0519 | 583 | `mutation-report` artifact uploaded |
+
+Before the change the log was about 3,000 lines (run 47642828795). No per-test lines or survivor diffs remain, and the score table is present.
