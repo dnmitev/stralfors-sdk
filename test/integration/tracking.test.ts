@@ -64,8 +64,9 @@ beforeAll(() => {
 });
 afterAll(() => pki.cleanup());
 afterEach(async () => {
-  await Promise.all(open.splice(0).map((c) => c.close()));
+  // server first: destroying its sockets ends stalled requests that a graceful client close would wait on
   await server?.close();
+  await Promise.all(open.splice(0).map((c) => c.close()));
 });
 
 describe('tracking.search (FR-021)', () => {
